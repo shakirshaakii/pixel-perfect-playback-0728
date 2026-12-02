@@ -262,12 +262,16 @@ export const reviewStyles: { id: ReviewStyle; name: string }[] = [
   { id: "card", name: "Card" },
 ];
 
-export type CoverLayout = "centered" | "left" | "split" | "full";
+export type CoverLayout = "centered" | "left" | "split" | "full" | "frame" | "stripe" | "divider" | "minimal";
 export const coverLayouts: { id: CoverLayout; name: string }[] = [
   { id: "centered", name: "Centered" },
-  { id: "left", name: "Left aligned" },
+  { id: "left", name: "Left" },
   { id: "split", name: "Split" },
   { id: "full", name: "Full bleed" },
+  { id: "frame", name: "Frame" },
+  { id: "stripe", name: "Stripe" },
+  { id: "divider", name: "Divider" },
+  { id: "minimal", name: "Minimal" },
 ];
 
 export type CoverCrop = { id: string; name: string; x: number; y: number; zoom: number };
@@ -279,14 +283,31 @@ export const suggestedCrops: CoverCrop[] = [
 
 export type FrameId = "heritage" | "thin-gold" | "floral" | "polaroid" | "mat" | "white" | "none";
 export const frames: { id: FrameId; name: string }[] = [
+  { id: "none", name: "None" },
   { id: "heritage", name: "Golden Heritage" },
-  { id: "thin-gold", name: "Thin Gold Line" },
+  { id: "thin-gold", name: "Thin Gold" },
   { id: "floral", name: "Floral Corner" },
   { id: "polaroid", name: "Polaroid" },
   { id: "mat", name: "Album Mat" },
   { id: "white", name: "Minimal White" },
-  { id: "none", name: "None" },
 ];
+
+/** Colour palettes override a template's colours without changing its fonts or grid. */
+export type Palette = { id: string; name: string; bg: string; surface: string; text: string; muted: string; accent: string };
+export const palettes: Palette[] = [
+  { id: "ivory", name: "Ivory", bg: "#FBF8F3", surface: "#FFFFFF", text: "#2B2622", muted: "#6F665F", accent: "#B79A6B" },
+  { id: "champagne", name: "Champagne", bg: "#F6EEDC", surface: "#FFF9EC", text: "#3B2A17", muted: "#7A6446", accent: "#B08A3E" },
+  { id: "blush", name: "Blush", bg: "#FBF0EE", surface: "#FFFFFF", text: "#4A2E2E", muted: "#8E6B68", accent: "#C9897F" },
+  { id: "sage", name: "Sage", bg: "#F1F3EC", surface: "#FFFFFF", text: "#2F3A2E", muted: "#66735F", accent: "#7E9373" },
+  { id: "coastal", name: "Coastal", bg: "#EEF4F6", surface: "#FFFFFF", text: "#1F3440", muted: "#5A7280", accent: "#5D8AA0" },
+  { id: "terracotta", name: "Terracotta", bg: "#FCEEE4", surface: "#FFF8F2", text: "#4A2A1E", muted: "#8C6151", accent: "#D9784E" },
+  { id: "midnight", name: "Midnight", bg: "#0E1424", surface: "#161E33", text: "#E9ECF5", muted: "#9AA3BA", accent: "#C8A97E" },
+  { id: "noir", name: "Noir", bg: "#0F0E0D", surface: "#1A1816", text: "#F3EDE4", muted: "#A39A90", accent: "#C8A97E" },
+];
+
+export function findPalette(id: string | null): Palette | undefined {
+  return id ? palettes.find((palette) => palette.id === id) : undefined;
+}
 
 export type WatermarkStyleId = "serif" | "caps" | "script" | "boxed" | "circle" | "line";
 export const watermarkStyles: { id: WatermarkStyleId; name: string }[] = [

@@ -63,7 +63,7 @@ export type BuildState = {
   gridStyle: GridStyle;
   description: { enabled: boolean; text: string };
   review: { enabled: boolean; style: ReviewStyle };
-  customize: { brandColor: string | null; fontFamily: string | null; logoUrl: string | null; spacing: number };
+  customize: { brandColor: string | null; fontFamily: string | null; logoUrl: string | null; spacing: number; paletteId: string | null };
   myTemplates: MyTemplate[];
   watermark: {
     enabled: boolean;
@@ -156,13 +156,13 @@ export function createBuildState(input: { photos: SourcePhoto[]; events: string[
   const photos = input.photos.map((photo, index) => toBuildPhoto(photo, index, events[index % events.length]!));
   const firstId = photos[0]?.id ?? "";
   return {
-    cover: { photoId: firstId, layout: "centered", focalX: 50, focalY: 40, zoom: 1, overlay: 35 },
+    cover: { photoId: firstId, layout: "centered", focalX: 50, focalY: 30, zoom: 1, overlay: 35 },
     typography: { language: "en", lockupId: "en-1", fontFamily: null, color: "#FBF6EC", size: 1, letterSpacing: null, shadow: true, outline: false, align: "center", customFonts: [] },
     templateId: "ivory",
     gridStyle: "masonry",
     description: { enabled: false, text: "" },
     review: { enabled: true, style: "classic" },
-    customize: { brandColor: null, fontFamily: null, logoUrl: null, spacing: 8 },
+    customize: { brandColor: null, fontFamily: null, logoUrl: null, spacing: 8, paletteId: null },
     myTemplates: [],
     watermark: { enabled: false, mode: "text", text: "Lumen Studio", logoUrl: null, styleId: "serif", position: 8, size: 18, opacity: 60, applyTo: "all", photoIds: [] },
     people: samplePeopleFor(photos),
