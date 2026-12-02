@@ -1,0 +1,40 @@
+<!-- LOVABLE:BEGIN -->
+> [!IMPORTANT]
+> This project is connected to [Lovable](https://lovable.dev). Avoid rewriting
+> published git history — force pushing, or rebasing/amending/squashing commits
+> that are already pushed — as it rewrites history on Lovable's side and the
+> user will likely lose their project history.
+>
+> Commits you push to the connected branch sync back to Lovable and show up in
+> the editor, so keep the branch in a working state.
+
+## What Lovable manages
+
+Rules outside this block are the project's own. Change the pieces below in
+Lovable, not by hand. With the [Lovable MCP](https://mcp.lovable.dev)
+connected, `send_message` asks Lovable to do it; otherwise ask the user to
+use the editor.
+
+- **Database.** Do not add or edit `supabase/migrations/` or `drizzle/`.
+  Ask Lovable to change the schema.
+- **Generated files.** Do not edit a file whose header says it is automatically
+  generated.
+- **AI gateway.** Keep model calls on Lovable's gateway, and keep
+  `LOVABLE_API_KEY` out of browser code.
+- **Connectors.** Lovable provides native connectors. `list_connectors` shows
+  which are enabled; `add_connector` only returns the dashboard link. When a
+  connector is enabled, calls go through the connector gateway and need
+  `LOVABLE_API_KEY`. When Lovable does not provide one, users can bring their
+  own key and store it in Secrets.
+- **Secrets.** Lovable manages them. Do not put secret values in the repo.
+<!-- LOVABLE:END -->
+
+## Dreamshooter architecture
+
+- Keep the initial dashboard and album-creation demo client-side with sample album data until persistent storage is requested, because Phase 1 explicitly has no backend.
+- The create-album flow lives in src/components/album/CreateAlbumFlow.tsx and owns one AlbumDraft so moving between step tabs never loses work; step rules stay in validateStep in src/lib/album-model.ts.
+- The Build step is one editor workspace (src/components/album/build/): all tool state lives in AlbumDraft.build (BuildState in src/lib/build-model.ts) and every change goes through BuildContext.set so Undo/Redo (50 steps) covers all tools; Build is valid only when a cover and template are set.
+- Build tools are registered as rows in build/tools.tsx and presets (templates, text lockups, frames, watermarks) are data in src/lib/build-presets.ts, so new tools and presets need no shell changes.
+- Build fonts load on demand via src/lib/font-loader.ts (one Google Fonts link per family) instead of a giant head link, to keep first load light.
+- Experience presets are data in src/lib/experience-presets.ts driving CSS keyframes in src/styles.css (ds-* names, disabled under reduced motion), so new presets need no new components.
+- Subdomain availability on grooci.com is checked against a sample taken list until a backend exists.
