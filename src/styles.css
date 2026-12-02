@@ -44,6 +44,7 @@
   --color-text-muted: var(--text-muted);
   --color-selected: var(--selected);
   --color-preview-canvas: var(--preview-canvas);
+  --color-border-strong: var(--border-strong);
   --color-accent-text: var(--accent-text);
   --color-accent-hover: var(--accent-hover);
   --color-status-uploading: var(--status-uploading);
@@ -115,6 +116,7 @@
   --accent-hover: oklch(0.6387 0.0710 75.63);
   --selected: oklch(0.9425 0.0205 81.78);
   --preview-canvas: oklch(0.9415 0.0091 78.28);
+  --border-strong: oklch(0.8329 0.0204 79.18);
   --status-uploading: oklch(0.7012 0.0720 79.22);
   --status-complete: oklch(0.6173 0.0563 147.34);
   --status-failed: oklch(0.5952 0.1348 29.04);
@@ -164,6 +166,7 @@
   --accent-hover: oklch(0.7012 0.0720 79.22);
   --selected: oklch(0.2583 0.0071 67.50);
   --preview-canvas: oklch(0.1551 0.0027 67.63);
+  --border-strong: oklch(0.3800 0.0090 67.50);
   --status-uploading: oklch(0.7518 0.0682 75.49);
   --status-complete: oklch(0.6173 0.0563 147.34);
   --status-failed: oklch(0.5952 0.1348 29.04);
@@ -237,3 +240,8 @@
   .ds-xfade, .ds-skeleton { animation: none !important; }
   .ds-blurup { transition: none !important; }
 }
+
+/* Build editor: soft 200ms fade when the preview changes. */
+@keyframes ds-soft { from { opacity: 0.55; } to { opacity: 1; } }
+.ds-soft { animation: ds-soft 200ms ease-out both; }
+@media (prefers-reduced-motion: reduce) { .ds-soft { animation: none !important; } }

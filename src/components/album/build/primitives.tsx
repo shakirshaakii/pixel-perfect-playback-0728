@@ -10,7 +10,7 @@ export function Section({ title, helper, children, action }: { title: string; he
     <section className="space-y-3">
       <div className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-2">
         <div className="min-w-0">
-          <h3 className="text-base font-semibold text-foreground">{title}</h3>
+          <h3 className="text-sm font-medium text-foreground">{title}</h3>
           {helper ? <p className="mt-0.5 text-[13px] leading-5 text-text-secondary">{helper}</p> : null}
         </div>
         {action}
@@ -20,7 +20,7 @@ export function Section({ title, helper, children, action }: { title: string; he
   );
 }
 
-/** One-click choice card. Selected = gold ring + warm tint. */
+/** One-click choice card. Selected = 2px gold outline with a white gap; never tinted. */
 export function PresetCard({
   selected,
   onClick,
@@ -43,14 +43,14 @@ export function PresetCard({
       aria-label={ariaLabel}
       onClick={onClick}
       className={cn(
-        "group flex min-h-11 flex-col overflow-hidden rounded-xl border text-left transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring motion-reduce:transition-none",
-        selected ? "border-primary bg-selected ring-2 ring-primary" : "border-border bg-panel hover:border-primary/60",
+        "group flex min-h-11 flex-col overflow-hidden rounded-lg border bg-panel text-left transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring motion-reduce:transition-none",
+        selected ? "border-border ring-2 ring-primary ring-offset-2 ring-offset-panel" : "border-border hover:border-border-strong",
         className,
       )}
     >
       {children}
       {label ? (
-        <span className={cn("block truncate px-2 py-1.5 text-xs", selected ? "font-semibold text-foreground" : "text-text-secondary")}>
+        <span className={cn("block truncate px-2 py-1.5 text-xs", "text-foreground")}>
           {label}
         </span>
       ) : null}

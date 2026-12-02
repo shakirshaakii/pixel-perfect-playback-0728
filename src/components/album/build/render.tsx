@@ -1,8 +1,8 @@
-import { useEffect, type CSSProperties, type ReactNode } from "react";
+import { useEffect, type CSSProperties, type MouseEvent, type ReactNode } from "react";
 import { Download, Heart, Lock, Play, Star } from "lucide-react";
 
 import { formatAlbumDate, studioProfile } from "@/lib/album-model";
-import { findLockup, findTemplate, type FrameId, type Lockup } from "@/lib/build-presets";
+import { findLockup, findPalette, findTemplate, type FrameId, type Lockup } from "@/lib/build-presets";
 import { findPhoto, formatDuration, livePhotos, type AlbumVideo, type BuildPhoto, type BuildState } from "@/lib/build-model";
 import { loadGoogleFont } from "@/lib/font-loader";
 import { cn } from "@/lib/utils";
@@ -276,7 +276,7 @@ export function VideoTile({ state, video, names, date, narrow }: { state: BuildS
 function PhotoTile({ state, photo, className, narrow }: { state: BuildState; photo: BuildPhoto; className?: string; narrow: boolean }) {
   return (
     <div className={cn("relative overflow-hidden", className)} style={{ borderRadius: findTemplate(state.templateId).radius / 2 }}>
-      <img src={photo.url} alt={`${photo.event} photo`} loading="lazy" className="size-full object-cover" />
+      <img src={photo.url} alt={`${photo.event} photo`} loading="lazy" className="size-full object-cover" style={{ objectPosition: "50% 30%" }} />
       {watermarkApplies(state, photo.id) ? <WatermarkMark watermark={state.watermark} scale={narrow ? 0.6 : 0.8} /> : null}
     </div>
   );
@@ -319,8 +319,22 @@ function PhotoGrid({ state, photos, narrow }: { state: BuildState; photos: Build
 }
 
 /** The album as couples and guests will see it, rendered from the Build state. */
-export function AlbumRender({ state, names, date, events, narrow = false }: { state: BuildState; names: [string, string]; date: string; events: string[]; narrow?: boolean }) {
-  const template = findTemplate(state.templateId);
+export type AlbumRenderProps = {
+  state: BuildState;
+  names: [string, string];
+  date: string;
+  events: string[];
+  narrow?: boolean;
+  /** "cover" renders the cover section alone, large. */
+  only?: "cover" | undefined;
+  /** When set, clicking the cover photo reports the clicked point in percent. */
+  onCoverClick?: ((x: number, y: number) => void) | undefined;
+};
+
+export function AlbumRender({ state, names, date, events, narrow = false, only, onCoverClick }: AlbumRenderProps) {
+  const base = findTemplate(state.templateId);
+  const palette = findPalette(state.customize.paletteId);
+  const template = palette ? { ...base, ...palette, id: base.id, name: base.name } : base;
   const accent = state.customize.brandColor ?? template.accent;
   const display = state.customize.fontFamily ?? template.displayFont;
   const lockup = findLockup(state.typography.lockupId);
@@ -337,11 +351,19 @@ export function AlbumRender({ state, names, date, events, narrow = false }: { st
 
   const typo = state.typography;
   const lockupStyle: LockupStyle = { ...typo, accent };
+  const focalClick = onCoverClick
+    ? (event: MouseEvent<HTMLElement>) => {
+        const rect = event.currentTarget.getBoundingClientRect();
+        onCoverClick(Math.round(((event.clientX - rect.left) / rect.width) * 100), Math.round(((event.clientY - rect.top) / rect.height) * 100));
+      }
+    : undefined;
   const coverImg = cover ? (
     <img
+      onClick={focalClick}
+      data-focal-target={onCoverClick ? "true" : undefined}
       src={cover.url}
       alt={`${names.join(" & ")} cover`}
-      className="size-full object-cover"
+      className={cn("size-full object-cover", onCoverClick && "cursor-crosshair")}
       style={{ objectPosition: `${state.cover.focalX}% ${state.cover.focalY}%`, transform: `scale(${state.cover.zoom})`, transformOrigin: `${state.cover.focalX}% ${state.cover.focalY}%` }}
     />
   ) : (
@@ -352,13 +374,54 @@ export function AlbumRender({ state, names, date, events, narrow = false }: { st
   const coverHeight = narrow ? 520 : 560;
   const pad = narrow ? 16 : 32;
 
+  const lockupDark = { ...lockupStyle, color: template.text, shadow: false };
   let coverSection: ReactNode;
-  if (layout === "split") {
+  if (layout === "frame") {
+    coverSection = (
+      <section style={{ padding: pad }}>
+        <div className="relative border p-3" style={{ borderColor: accent }}>
+          <div className="relative" style={{ height: coverHeight - pad * 2 }}>
+            {coverImg}
+            {overlay}
+            <div className="absolute inset-0 flex items-center justify-center p-8">
+              <LockupView lockup={lockup} names={names} date={dateLabel} base={narrow ? 32 : 50} style={lockupStyle} />
+            </div>
+          </div>
+        </div>
+      </section>
+    );
+  } else if (layout === "stripe") {
+    coverSection = (
+      <section>
+        <div className="relative" style={{ height: coverHeight }}>
+          {coverImg}
+          <div className="absolute inset-x-0 top-1/2 -translate-y-1/2 py-6" style={{ background: `${template.bg}E6` }}>
+            <LockupView lockup={lockup} names={names} date={dateLabel} base={narrow ? 30 : 44} style={lockupDark} />
+          </div>
+        </div>
+      </section>
+    );
+  } else if (layout === "divider") {
+    coverSection = (
+      <section style={{ padding: pad }}>
+        <div className="relative overflow-hidden" style={{ height: coverHeight * 0.62 }}>{coverImg}</div>
+        <div className="mx-auto my-6 h-px w-24" style={{ background: accent }} />
+        <LockupView lockup={lockup} names={names} date={dateLabel} base={narrow ? 30 : 44} style={lockupDark} />
+      </section>
+    );
+  } else if (layout === "minimal") {
+    coverSection = (
+      <section className="text-center" style={{ padding: `${pad * 2}px ${pad}px` }}>
+        <LockupView lockup={lockup} names={names} date={dateLabel} base={narrow ? 30 : 46} style={lockupDark} />
+        <div className="relative mx-auto mt-8 aspect-[3/2] max-w-xl overflow-hidden">{coverImg}</div>
+      </section>
+    );
+  } else if (layout === "split") {
     coverSection = (
       <section className={cn("grid items-center", narrow ? "grid-cols-1" : "grid-cols-2")} style={{ gap: pad, padding: pad, minHeight: narrow ? undefined : coverHeight }}>
         <Framed frameId={state.frameId} accent={accent} className={narrow ? "aspect-[4/5]" : "aspect-[4/5] max-h-[500px]"}>{coverImg}</Framed>
         <div className="py-6">
-          <LockupView lockup={lockup} names={names} date={dateLabel} base={narrow ? 34 : 48} style={{ ...lockupStyle, color: template.text, shadow: false }} />
+          <LockupView lockup={lockup} names={names} date={dateLabel} base={narrow ? 34 : 48} style={lockupDark} />
         </div>
       </section>
     );
@@ -381,9 +444,11 @@ export function AlbumRender({ state, names, date, events, narrow = false }: { st
   }
 
   return (
-    <div key={state.templateId} className="ds-xfade min-h-full" style={{ background: template.bg, color: template.text, fontFamily: `"${template.bodyFont}", Manrope, sans-serif` }}>
-      {coverSection}
-
+    <div className="min-h-full" style={{ background: template.bg, color: template.text, fontFamily: `"${template.bodyFont}", Manrope, sans-serif` }}>
+      <div data-section="cover">{coverSection}</div>
+      {only === "cover" ? null : (
+      <>
+      <div data-section="story" />
       {state.story.enabled && state.story.text.trim() ? (
         <section className={cn("mx-auto grid max-w-3xl items-center", narrow ? "grid-cols-1" : "grid-cols-[2fr_3fr]")} style={{ gap: pad, padding: pad }}>
           {story ? <Framed frameId={state.frameId} accent={accent} className="aspect-[4/5]"><img src={story.url} alt="Our love story" className="size-full object-cover" /></Framed> : null}
@@ -402,7 +467,7 @@ export function AlbumRender({ state, names, date, events, narrow = false }: { st
       </section>
 
       {highlights.length ? (
-        <section style={{ padding: `0 ${pad}px ${pad}px` }}>
+        <section data-section="highlights" style={{ padding: `0 ${pad}px ${pad}px` }}>
           <p className="mb-3 text-[11px] font-semibold uppercase tracking-[0.22em]" style={{ color: accent }}>Highlights</p>
           <div className="flex gap-4 overflow-x-auto pb-3">
             {highlights.map((video) => (
@@ -434,6 +499,7 @@ export function AlbumRender({ state, names, date, events, narrow = false }: { st
         </section>
       ) : null}
 
+      <div data-section="gallery" />
       {events.map((event) => {
         const photos = livePhotos(state, event).filter((photo) => photo.id !== cover?.id || events.length > 1);
         if (!photos.length) return null;
@@ -477,6 +543,8 @@ export function AlbumRender({ state, names, date, events, narrow = false }: { st
           {state.privacy.pinEnabled ? <span className="inline-flex items-center gap-1"><Lock aria-hidden="true" className="size-3.5" strokeWidth={1.6} />PIN protected</span> : null}
         </div>
       </footer>
+      </>
+      )}
     </div>
   );
 }

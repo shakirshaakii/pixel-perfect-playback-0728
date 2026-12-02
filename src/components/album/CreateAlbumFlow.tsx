@@ -154,8 +154,7 @@ export function CreateAlbumFlow({ onBack, onPublished, onDone }: CreateAlbumFlow
 
   if (step === 2) {
     return (
-      <main className="pt-4">
-        {stepTabs}
+      <main>
         <BuildStep draft={draft} update={update} onContinue={() => goTo(3)} onBack={() => goTo(1)} />
       </main>
     );

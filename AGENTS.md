@@ -34,7 +34,8 @@ use the editor.
 - Keep the initial dashboard and album-creation demo client-side with sample album data until persistent storage is requested, because Phase 1 explicitly has no backend.
 - The create-album flow lives in src/components/album/CreateAlbumFlow.tsx and owns one AlbumDraft so moving between step tabs never loses work; step rules stay in validateStep in src/lib/album-model.ts.
 - The Build step is one editor workspace (src/components/album/build/): all tool state lives in AlbumDraft.build (BuildState in src/lib/build-model.ts) and every change goes through BuildContext.set so Undo/Redo (50 steps) covers all tools; Build is valid only when a cover and template are set.
-- Build tools are registered as rows in build/tools.tsx and presets (templates, text lockups, frames, watermarks) are data in src/lib/build-presets.ts, so new tools and presets need no shell changes.
+- Build tools are rows in build/tools.tsx (tab, icon, component, preview focus); Design-tab tools render in the 400px options column via build/design-tools.tsx and ui.tsx (OptionCard, FineTune), other tabs render over the canvas, so new tools need no shell changes. Presets (templates, palettes, cover layouts, frames, watermarks) are data in src/lib/build-presets.ts.
+- The Build editor is a fixed full-viewport overlay (one 64px top bar, 320px nav column, options column, preview canvas) styled Pixieset-thin: 1px borders, no tints, gold only for Continue, selected-card ring and active tab, because the user specified it.
 - Build fonts load on demand via src/lib/font-loader.ts (one Google Fonts link per family) instead of a giant head link, to keep first load light.
 - Experience presets are data in src/lib/experience-presets.ts driving CSS keyframes in src/styles.css (ds-* names, disabled under reduced motion), so new presets need no new components.
 - Subdomain availability on grooci.com is checked against a sample taken list until a backend exists.

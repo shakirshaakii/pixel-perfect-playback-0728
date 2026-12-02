@@ -11,7 +11,8 @@ import { Chips, FieldLabel, PresetCard, Section, SmartImage, ToggleRow } from ".
 
 /* ---------------- 9. Privacy ---------------- */
 
-export function PrivacyTool() {
+/** "downloads" shows only download options; "privacy" shows PIN, contacts and favourites. */
+export function PrivacyTool({ part }: { part: "downloads" | "privacy" }) {
   const { state, set } = useBuild();
   const privacy = state.privacy;
   const [contact, setContact] = useState("");
@@ -27,7 +28,7 @@ export function PrivacyTool() {
 
   return (
     <div className="space-y-7">
-      <Section title="Downloads">
+      {part === "downloads" ? <Section title="Downloads">
         <ToggleRow label="Allow downloads" helper="Guests can save photos to their phone." checked={privacy.allowDownloads} onChange={(value) => patch({ allowDownloads: value })} />
         {privacy.allowDownloads ? (
           <>
@@ -39,8 +40,9 @@ export function PrivacyTool() {
             </div>
           </>
         ) : null}
-      </Section>
+      </Section> : null}
 
+      {part === "privacy" ? <>
       <Section title="PIN protection">
         <ToggleRow label="Require a PIN" helper="Guests enter a 4–6 digit PIN before viewing." checked={privacy.pinEnabled} onChange={(value) => patch({ pinEnabled: value })} />
         {privacy.pinEnabled ? (
@@ -70,6 +72,7 @@ export function PrivacyTool() {
       </Section>
 
       <ToggleRow label="Allow favourites" helper="Guests can heart the photos they love." checked={privacy.allowFavourites} onChange={(value) => patch({ allowFavourites: value })} />
+      </> : null}
     </div>
   );
 }
@@ -132,11 +135,10 @@ export function SettingsTool() {
 
 /* ---------------- 11. Favourites + Love story ---------------- */
 
-export function StoryTool() {
+export function FavouritesTool() {
   const { state, set, draft } = useBuild();
   const photos = livePhotos(state);
   const favourites = photos.filter((photo) => photo.favourite);
-  const patch = (value: Partial<BuildState["story"]>, key?: string) => set((s) => ({ ...s, story: { ...s.story, ...value } }), key);
 
   const downloadList = () => {
     const text = [`Favourites — ${draft.title || "Album"}`, "", ...favourites.map((photo, index) => `${index + 1}. ${photo.name} (${photo.event})`)].join("\n");
@@ -167,28 +169,6 @@ export function StoryTool() {
         </div>
       </Section>
 
-      <Section title="Our love story" helper="A short story shown right after the cover.">
-        <ToggleRow label="Show love story" checked={state.story.enabled} onChange={(value) => patch({ enabled: value })} />
-        <Textarea value={state.story.text} onChange={(event) => patch({ text: event.target.value, enabled: true }, "story-text")} placeholder="How it all began…" aria-label="Love story" rows={4} />
-        <div className="space-y-1.5">
-          <p className="text-[13px] font-medium text-foreground">Starter ideas</p>
-          {storySuggestions.map((suggestion) => (
-            <button key={suggestion} type="button" onClick={() => patch({ text: suggestion, enabled: true })} className="block min-h-11 w-full rounded-xl border border-border px-3 py-2 text-left text-[13px] leading-5 text-text-secondary hover:border-primary hover:text-foreground">
-              {suggestion}
-            </button>
-          ))}
-        </div>
-        <div>
-          <p className="mb-1.5 text-[13px] font-medium text-foreground">Story photo</p>
-          <div className="grid grid-cols-4 gap-1.5">
-            {photos.map((photo) => (
-              <PresetCard key={photo.id} selected={state.story.photoId === photo.id} ariaLabel={`Use ${photo.name} for the story`} className="aspect-square" onClick={() => patch({ photoId: photo.id })}>
-                <SmartImage src={photo.url} alt={photo.name} className="size-full" />
-              </PresetCard>
-            ))}
-          </div>
-        </div>
-      </Section>
     </div>
   );
 }

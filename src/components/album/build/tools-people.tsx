@@ -300,19 +300,6 @@ export function HighlightsTool() {
         </ul>
       </Section>
 
-      <Section title="Frame style" helper="Applies to highlights and the cover, like a printed album.">
-        <div className="grid grid-cols-2 gap-3">
-          {frames.map((frame) => (
-            <PresetCard key={frame.id} selected={state.frameId === frame.id} label={frame.name} onClick={() => set((s) => ({ ...s, frameId: frame.id }))}>
-              <span className="flex aspect-square items-center justify-center bg-preview-canvas p-4">
-                <Framed frameId={frame.id} accent={accent} className="aspect-[4/5] w-full">
-                  {cover ? <img src={cover.url} alt="" className="size-full object-cover" /> : <span className="ds-skeleton block size-full" />}
-                </Framed>
-              </span>
-            </PresetCard>
-          ))}
-        </div>
-      </Section>
     </div>
   );
 }

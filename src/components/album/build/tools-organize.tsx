@@ -10,9 +10,9 @@ import { BarButton, Chips, PresetCard, Section, SelectionBar, SmartImage, Tabs }
 
 const ALL = "All";
 
-export function OrganizeTool() {
+export function OrganizeTool({ initialView = "photos" }: { initialView?: "photos" | "trash" } = {}) {
   const { state, set, events, notify } = useBuild();
-  const [view, setView] = useState<"photos" | "trash">("photos");
+  const [view, setView] = useState<"photos" | "trash">(initialView);
   const [active, setActive] = useState<string>(ALL);
   const [selected, setSelected] = useState<string[]>([]);
   const [anchor, setAnchor] = useState<string | null>(null);
