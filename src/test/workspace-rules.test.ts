@@ -1,6 +1,9 @@
 import { describe, expect, it } from "vitest";
 
 import * as Q from "@/lib/upload-queue";
+import { samplePhotos } from "@/lib/album-model";
+import { decodeFileUrls, encodeFileUrls } from "@/lib/repos/demo/local-store";
+import { isFlakyDemoFile } from "@/lib/repos/demo/uploads";
 import {
   albumDraftFromProject,
   archiveProject,
@@ -101,26 +104,29 @@ describe("Event flow", () => {
 describe("Upload Manager", () => {
   const file = (id: string, size = 2 * Q.CHUNK_BYTES): Q.QueueItem => ({ id, projectId: "p", event: "Wedding", name: `${id}.jpg`, size, type: "image/jpeg", url: "", isSample: false, status: "queued", sent: 0, attempts: 0 });
   it("uploads at most 3 files in parallel", () => {
-    const items = Q.tick([file("a"), file("b"), file("c"), file("d")], 1, { online: true, bytesPerSecond: 1 });
-    expect(items.filter((i) => i.status === "uploading").length).toBe(3);
-    expect(items[3]!.status).toBe("queued");
+    const items = [file("a"), file("b"), file("c"), file("d")];
+    expect(Q.startable(items, { online: true })).toEqual(["a", "b", "c"]);
+    const moving = Q.markUploading(items, ["a", "b", "c"]);
+    expect(Q.startable(moving, { online: true })).toEqual([]);
   });
   it("never shows success before a file is verified", () => {
-    const sent = Q.tick([file("a")], 10_000, { online: true, bytesPerSecond: 10 * Q.CHUNK_BYTES });
+    const sent = Q.sent(Q.markUploading([file("a")], ["a"]), "a");
     expect(sent[0]!.status).toBe("verifying");
     expect(Q.stats(sent).phase).toBe("verifying");
     expect(Q.stats(Q.markVerified(sent, "a", { ok: true })).phase).toBe("done");
     const bad = Q.markVerified(sent, "a", { ok: false, error: "broken" });
     expect(Q.stats(bad).phase).toBe("partial");
   });
-  it("waits while offline and continues once back online", () => {
-    const start = Q.tick([file("a")], 100, { online: true, bytesPerSecond: Q.CHUNK_BYTES });
-    const offline = Q.tick(start, 5_000, { online: false, bytesPerSecond: Q.CHUNK_BYTES });
-    expect(offline).toEqual(start);
-    expect(Q.tick(offline, 100, { online: true, bytesPerSecond: Q.CHUNK_BYTES })[0]!.sent).toBeGreaterThan(start[0]!.sent);
+  it("waits while offline and continues from the last whole chunk once back online", () => {
+    const moving = Q.progress(Q.markUploading([file("a", 4 * Q.CHUNK_BYTES)], ["a"]), "a", 1.5 * Q.CHUNK_BYTES);
+    expect(Q.startable([file("b")], { online: false })).toEqual([]);
+    const waiting = Q.interrupt(moving, "a");
+    expect(waiting[0]!.status).toBe("queued");
+    expect(waiting[0]!.sent).toBe(Q.CHUNK_BYTES);
+    expect(Q.startable(waiting, { online: true })).toEqual(["a"]);
   });
   it("pause resumes from the last whole chunk; retry starts a failed file again", () => {
-    const moving = Q.tick([file("a", 4 * Q.CHUNK_BYTES)], 1500, { online: true, bytesPerSecond: Q.CHUNK_BYTES });
+    const moving = Q.progress(Q.markUploading([file("a", 4 * Q.CHUNK_BYTES)], ["a"]), "a", 1.5 * Q.CHUNK_BYTES);
     const paused = Q.pause(moving);
     expect(paused[0]!.status).toBe("paused");
     expect(paused[0]!.sent).toBe(Q.CHUNK_BYTES);
@@ -131,9 +137,42 @@ describe("Upload Manager", () => {
     expect(retried[0]!.sent).toBe(0);
     expect(retried[0]!.attempts).toBe(1);
   });
+  it("a dropped transfer retries by itself twice, then shows as failed with a reason", () => {
+    let items = Q.markUploading([file("a")], ["a"]);
+    for (let attempt = 0; attempt < Q.MAX_AUTO_RETRIES; attempt += 1) {
+      items = Q.fail(items, "a", "Connection dropped", true);
+      expect(items[0]!.status).toBe("queued");
+      items = Q.markUploading(items, ["a"]);
+    }
+    items = Q.fail(items, "a", "Connection dropped", true);
+    expect(items[0]!.status).toBe("failed");
+    expect(items[0]!.error).toContain("Connection dropped");
+    expect(Q.fail(Q.markUploading([file("b")], ["b"]), "b", "Too large", false)[0]!.status).toBe("failed");
+  });
+  it("after a reload unfinished uploads wait as paused instead of restarting", () => {
+    const moving = Q.progress(Q.markUploading([file("a", 4 * Q.CHUNK_BYTES), file("b")], ["a"]), "a", 2.2 * Q.CHUNK_BYTES);
+    const restored = Q.restoreAfterReload(moving);
+    expect(restored.map((i) => i.status)).toEqual(["paused", "paused"]);
+    expect(restored[0]!.sent).toBe(2 * Q.CHUNK_BYTES);
+  });
   it("only photos and videos are accepted", () => {
     expect(Q.isSupportedType("image/heic")).toBe(true);
     expect(Q.isSupportedType("video/mp4")).toBe(true);
     expect(Q.isSupportedType("application/pdf")).toBe(false);
+  });
+});
+
+describe("Demo storage", () => {
+  it("saves picked-file links as tokens and turns them back into working links after a reload", () => {
+    const project = { cover: "blob:http://x/1", album: { photos: [{ url: "blob:http://x/1" }, { url: "https://cdn/a.jpg" }] } };
+    const stored = encodeFileUrls(project, (url) => (url === "blob:http://x/1" ? "f1" : undefined));
+    expect(stored.cover).toBe("dsfile:f1");
+    expect(stored.album.photos[1]!.url).toBe("https://cdn/a.jpg");
+    const restored = decodeFileUrls(stored, (id) => (id === "f1" ? "blob:http://y/9" : undefined));
+    expect(restored.cover).toBe("blob:http://y/9");
+    expect(restored.album.photos[0]!.url).toBe("blob:http://y/9");
+  });
+  it("one of the three sample photos is a flaky file, so failure and retry can be tested", () => {
+    expect(samplePhotos.filter((p) => isFlakyDemoFile(p.name)).length).toBe(1);
   });
 });

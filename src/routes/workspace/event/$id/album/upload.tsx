@@ -71,11 +71,10 @@ function DropZone({ event, onFiles, onSamples, compact }: { event: string; onFil
 
 function AlbumUpload() {
   const { id } = Route.useParams();
-  const { project: find, updateProject, enqueue, enqueueSamples, queue, queueAction, moveUpload } = useWorkspace();
+  const { project: find, updateProject, enqueue, enqueueSamples, queue, queueAction, moveUpload, uploadChime: chime, setUploadChime: setChime } = useWorkspace();
   const navigate = useNavigate();
   const project = find(id);
   const [newEvent, setNewEvent] = useState("");
-  const [chime, setChime] = useState(false);
   const chimed = useRef(false);
 
   const items = queue.filter((item) => item.projectId === id && item.status !== "cancelled");
@@ -93,7 +92,7 @@ function AlbumUpload() {
   if (!project) {
     return (
       <AppShell crumbs={[<Link key="w" to="/workspace" className={crumbLink}>Workspace</Link>, "Not found"]}>
-        <EmptyState icon={UploadCloud} title="This event isn’t here" body="Demo data resets when the page reloads." action={<Btn asChild><Link to="/workspace/projects">See all projects</Link></Btn>} />
+        <EmptyState icon={UploadCloud} title="This event isn’t here" body="It may have been deleted, or the demo data was reset." action={<Btn asChild><Link to="/workspace/projects">See all projects</Link></Btn>} />
       </AppShell>
     );
   }

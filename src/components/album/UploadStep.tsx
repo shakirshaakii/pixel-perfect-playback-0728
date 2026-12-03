@@ -10,6 +10,7 @@ import {
   type StepError,
   type Upload,
 } from "@/lib/album-model";
+import { repos } from "@/lib/repos";
 
 type UploadStepProps = {
   draft: AlbumDraft;
@@ -50,7 +51,7 @@ export function UploadStep({ draft, update, error, onNotice }: UploadStepProps) 
   };
 
   const removeUpload = (upload: Upload) => {
-    if (!upload.isSample) URL.revokeObjectURL(upload.url);
+    if (!upload.isSample) repos.files.release(upload.url);
     update({
       uploads: draft.uploads.filter((entry) => entry.id !== upload.id),
       coverUploadId: draft.coverUploadId === upload.id ? "" : draft.coverUploadId,

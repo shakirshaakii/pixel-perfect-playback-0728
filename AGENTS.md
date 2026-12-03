@@ -31,7 +31,9 @@ use the editor.
 
 ## Dreamshooter architecture
 
-- Keep workspace data client-side (in-memory WorkspaceProvider in __root, sample data labelled as such) until persistent storage is requested, because no backend exists yet; never fake integrations or server uploads.
+- All data access goes through src/lib/repos (interfaces in types.ts, `repos` from index.ts); UI never touches storage, object URLs or network directly, because the user will swap only these implementations for their own backend. Never enable Lovable Cloud (user's decision).
+- Demo repos (src/lib/repos/demo/): JSON in localStorage, file bytes in IndexedDB (blob URLs saved as dsfile:<id>), simulated uploads in demo/uploads.ts; repos.mode "demo" shows the Demo mode badge.
+- WorkspaceStore loads all repos before rendering and writes back only changed rows; the upload engine calls repos.uploads.send() with pure transitions in upload-queue.ts.
 - The create-album flow lives in src/components/album/CreateAlbumFlow.tsx and owns one AlbumDraft so moving between step tabs never loses work; step rules stay in validateStep in src/lib/album-model.ts.
 - The Build step is one editor workspace (src/components/album/build/): all tool state lives in AlbumDraft.build (BuildState in src/lib/build-model.ts) and every change goes through BuildContext.set so Undo/Redo (50 steps) covers all tools; Build is valid only when a cover and template are set.
 - Build tools are rows in build/tools.tsx (tab, icon, component, preview focus); Design-tab tools render in the 400px options column via build/design-tools.tsx and ui.tsx (OptionCard, FineTune), other tabs render over the canvas, so new tools need no shell changes. Presets (templates, palettes, cover layouts, frames, watermarks) are data in src/lib/build-presets.ts.

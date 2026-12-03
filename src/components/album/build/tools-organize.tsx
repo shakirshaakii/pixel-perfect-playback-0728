@@ -5,6 +5,7 @@ import { reorderModes, type ReorderMode } from "@/lib/build-presets";
 import { livePhotos, movePhotosBefore, movePhotosToEvent, reorderPhotos, toBuildPhoto, type BuildPhoto } from "@/lib/build-model";
 import { cn } from "@/lib/utils";
 
+import { repos } from "@/lib/repos";
 import { useBuild } from "./BuildContext";
 import { BarButton, Chips, PresetCard, Section, SelectionBar, SmartImage, Tabs } from "./primitives";
 
@@ -188,7 +189,7 @@ export function OrganizeTool({ initialView = "photos" }: { initialView?: "photos
                   ...s,
                   photos: [
                     ...s.photos,
-                    ...files.map((file, index) => toBuildPhoto({ id: `added-${Date.now()}-${index}`, name: file.name, url: URL.createObjectURL(file) }, s.photos.length + index, target)),
+                    ...files.map((file, index) => toBuildPhoto({ id: `added-${Date.now()}-${index}`, name: file.name, url: repos.files.localUrl(file, file.name) }, s.photos.length + index, target)),
                   ],
                 }));
                 notify(`Added ${files.length} photo${files.length === 1 ? "" : "s"} to ${target}`);
@@ -257,7 +258,7 @@ export function OrganizeTool({ initialView = "photos" }: { initialView?: "photos
               event.target.value = "";
               const id = selected[0];
               if (!file || !id) return;
-              const url = URL.createObjectURL(file);
+              const url = repos.files.localUrl(file, file.name);
               set((s) => ({ ...s, photos: s.photos.map((photo) => (photo.id === id ? { ...photo, url, name: file.name } : photo)) }));
               notify("Photo replaced");
             }}

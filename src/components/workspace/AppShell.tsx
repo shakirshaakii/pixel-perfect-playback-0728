@@ -1,6 +1,6 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { Link } from "@tanstack/react-router";
-import { Bell, ChevronRight, CircleHelp, Lightbulb, LifeBuoy, Loader2, PlayCircle, Search, Sparkles } from "lucide-react";
+import { Bell, ChevronRight, CircleHelp, FlaskConical, Lightbulb, LifeBuoy, Loader2, PlayCircle, RotateCcw, Search, Sparkles } from "lucide-react";
 
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
@@ -17,12 +17,54 @@ const iconButton = "grid size-11 shrink-0 place-items-center rounded-full text-t
 const glassPopover = "ds-glass w-72 rounded-2xl border-border p-2 text-foreground";
 
 export function SaveStatus() {
-  const { saving, savedAt, now } = useWorkspace();
+  const { saving, savedAt, now, mode } = useWorkspace();
   return (
-    <span className="hidden items-center gap-2 text-xs text-text-secondary lg:flex" role="status" aria-live="polite" title="Demo data — kept until you reload the page">
+    <span className="hidden items-center gap-2 text-xs text-text-secondary lg:flex" role="status" aria-live="polite" title={mode === "demo" ? "Demo data — saved in this browser" : undefined}>
       {saving ? <Loader2 aria-hidden="true" className="size-3.5 animate-spin motion-reduce:animate-none" /> : <span aria-hidden="true" className="size-2 rounded-full bg-status-ready" />}
       {saving ? "Saving…" : `Saved ${relativeTime(savedAt, Math.max(now, savedAt))}`}
     </span>
+  );
+}
+
+/** Shown only while the app runs on demo repositories; a real backend reports mode "live" and it disappears. */
+function DemoModeBadge() {
+  const { mode, resetDemo } = useWorkspace();
+  const [confirming, setConfirming] = useState(false);
+  const [resetting, setResetting] = useState(false);
+  if (mode !== "demo") return null;
+  return (
+    <Popover onOpenChange={(open) => !open && setConfirming(false)}>
+      <PopoverTrigger className="inline-flex h-7 shrink-0 items-center gap-1.5 rounded-full border border-border bg-background px-2.5 text-[11px] font-medium uppercase tracking-[0.12em] text-text-secondary hover:border-border-strong focus-visible:outline-2 focus-visible:outline-ring">
+        <FlaskConical aria-hidden="true" className="size-3.5 text-accent-text" strokeWidth={1.7} />
+        Demo mode
+      </PopoverTrigger>
+      <PopoverContent align="start" className={cn(glassPopover, "w-80 p-4")}>
+        <p className="text-sm font-medium text-foreground">You’re using demo data</p>
+        <ul className="mt-2 grid gap-1.5 text-xs leading-relaxed text-text-secondary">
+          <li>Projects, studio profile and settings are saved in this browser only.</li>
+          <li>Uploads are simulated. Files never leave this device.</li>
+          <li>This badge disappears once your own backend is connected.</li>
+        </ul>
+        <div className="mt-4 border-t border-border pt-3">
+          {confirming ? (
+            <div className="grid gap-2">
+              <p className="text-xs text-foreground">Delete everything saved in this browser and start again with sample data?</p>
+              <div className="flex gap-2">
+                <button type="button" disabled={resetting} onClick={() => { setResetting(true); void resetDemo(); }} className="inline-flex h-9 items-center rounded-full bg-destructive px-4 text-xs font-medium text-destructive-foreground focus-visible:outline-2 focus-visible:outline-ring disabled:opacity-60">
+                  {resetting ? "Resetting…" : "Yes, reset"}
+                </button>
+                <button type="button" onClick={() => setConfirming(false)} className="inline-flex h-9 items-center rounded-full border border-border px-4 text-xs text-text-secondary hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring">Cancel</button>
+              </div>
+            </div>
+          ) : (
+            <button type="button" onClick={() => setConfirming(true)} className="inline-flex h-9 items-center gap-2 rounded-full border border-border px-4 text-xs text-text-secondary hover:border-border-strong hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring">
+              <RotateCcw aria-hidden="true" className="size-3.5" strokeWidth={1.7} />
+              Reset demo data
+            </button>
+          )}
+        </div>
+      </PopoverContent>
+    </Popover>
   );
 }
 
@@ -79,7 +121,7 @@ function Notifications() {
 }
 
 function AvatarMenu() {
-  const { profile } = useWorkspace();
+  const { profile, mode } = useWorkspace();
   const item = "min-h-11 cursor-pointer rounded-xl px-3 text-sm focus:bg-selected";
   return (
     <DropdownMenu>
@@ -97,7 +139,7 @@ function AvatarMenu() {
         <DropdownMenuItem asChild className={item}><Link to="/media">Media Library</Link></DropdownMenuItem>
         <DropdownMenuItem disabled className={cn(item, "justify-between")}>Settings <Chip tone="soon">Soon</Chip></DropdownMenuItem>
         <DropdownMenuSeparator className="bg-border" />
-        <DropdownMenuItem disabled className={cn(item, "justify-between")}>Sign out <span className="text-[11px] text-text-muted">No accounts yet</span></DropdownMenuItem>
+        <DropdownMenuItem disabled className={cn(item, "justify-between")}>Sign out <span className="text-[11px] text-text-muted">{mode === "demo" ? "Demo account" : ""}</span></DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>
   );
@@ -141,9 +183,10 @@ export function HighlightsStrip({ items }: { items: { id: string; title: string;
 
 /** Extension slot: a quiet footer row that can hold future links. */
 export function WorkspaceFooter({ links }: { links?: ReactNode }) {
+  const { mode } = useWorkspace();
   return (
     <footer className="mx-auto mt-16 flex max-w-[1200px] flex-wrap items-center justify-between gap-3 border-t border-border px-4 py-6 text-xs text-text-muted sm:px-8">
-      <span>Dreamshooter · sample data on this device until accounts arrive</span>
+      <span>{mode === "demo" ? "Dreamshooter · demo data saved in this browser" : "Dreamshooter"}</span>
       {links ? <nav aria-label="Workspace links" className="flex gap-4">{links}</nav> : null}
     </footer>
   );
@@ -166,12 +209,15 @@ export function AppHeader() {
     <>
       <header className="ds-glass sticky top-0 z-40 rounded-none border-x-0 border-t-0">
         <div className="mx-auto grid h-16 max-w-[1200px] grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 px-4 sm:px-8">
+          <div className="flex min-w-0 items-center gap-3">
           <Link to="/workspace" className="flex min-w-0 items-center gap-2.5 rounded-full focus-visible:outline-2 focus-visible:outline-ring" aria-label="Dreamshooter workspace home">
             <span className="grid size-9 shrink-0 place-items-center rounded-full bg-selected text-accent-text">
               <Sparkles aria-hidden="true" className="size-[18px]" strokeWidth={1.6} />
             </span>
             <span className="hidden font-display text-[24px] leading-none text-foreground sm:inline">Dreamshooter</span>
           </Link>
+          <DemoModeBadge />
+          </div>
           <div className="flex justify-center">
             <button
               type="button"

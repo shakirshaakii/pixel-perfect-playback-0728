@@ -22,7 +22,7 @@ export function UploadTray() {
     s.phase === "active" ? `Uploading ${s.complete + 1 > s.total ? s.total : s.complete + 1} of ${s.total}` :
     s.phase === "verifying" ? "Checking files…" :
     s.phase === "paused" ? "Uploads paused" :
-    s.phase === "partial" ? `${s.failed} file${s.failed === 1 ? "" : "s"} need attention` :
+    s.phase === "partial" ? `${s.failed} file${s.failed === 1 ? " needs" : "s need"} attention` :
     "All files uploaded";
 
   return (

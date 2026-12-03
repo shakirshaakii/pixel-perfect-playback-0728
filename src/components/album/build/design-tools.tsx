@@ -26,6 +26,7 @@ import { findPhoto, livePhotos, type BuildState } from "@/lib/build-model";
 import { loadCustomFont, loadGoogleFont } from "@/lib/font-loader";
 import { cn } from "@/lib/utils";
 
+import { repos } from "@/lib/repos";
 import { useBuild } from "./BuildContext";
 import { useEditorUi } from "./editor-context";
 import { SliderRow, ToggleRow } from "./primitives";
@@ -35,7 +36,7 @@ import { ChipRow, FineTune, Helper, OptionCard, OptionGrid, PanelHeader, TextLin
 function fileUrl(event: React.ChangeEvent<HTMLInputElement>): string | null {
   const file = event.target.files?.[0];
   event.target.value = "";
-  return file ? URL.createObjectURL(file) : null;
+  return file ? repos.files.localUrl(file, file.name) : null;
 }
 
 function Field({ label, children }: { label: string; children: React.ReactNode }) {

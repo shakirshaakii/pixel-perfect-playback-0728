@@ -4,6 +4,7 @@ import { ChevronLeft, ChevronRight, Mic, Pause, Play, Square, Trash2, Upload } f
 import { formatDuration } from "@/lib/build-model";
 import type { ExperienceConfig, SoundMode } from "@/lib/experience-model";
 import { musicCategories, tracks } from "@/lib/studio-presets";
+import { repos } from "@/lib/repos";
 import { Chip, Label, Toggle } from "./controls";
 import { waveformPeaks } from "./sound";
 import { useStudio } from "./StudioContext";
@@ -60,7 +61,7 @@ export function StepSound() {
       rec.onstop = () => {
         stream.getTracks().forEach((t) => t.stop());
         setRecording(false);
-        void setVoice(URL.createObjectURL(new Blob(chunks, { type: rec.mimeType })), "Recorded voice note");
+        void setVoice(repos.files.localUrl(new Blob(chunks, { type: rec.mimeType }), "Recorded voice note"), "Recorded voice note");
       };
       recorder.current = rec;
       rec.start();
@@ -115,7 +116,7 @@ export function StepSound() {
             <Range label="Music volume" value={s.volume} min={0} max={100} onChange={(volume) => { patch({ volume }, "volume"); sound.setVolume(volume); }} />
             <Range label="Start at (s)" value={s.startAt} min={0} max={60} onChange={(startAt) => patch({ startAt }, "start")} />
             <button type="button" onClick={() => musicInput.current?.click()} className="inline-flex h-7 items-center gap-1 rounded-full border border-border px-2 text-[11px] text-text-secondary"><Upload className="size-3" /> Own</button>
-            <input ref={musicInput} type="file" accept="audio/*" hidden onChange={(e) => { const f = e.target.files?.[0]; if (f) patch({ customUrl: URL.createObjectURL(f), customName: f.name }); }} />
+            <input ref={musicInput} type="file" accept="audio/*" hidden onChange={(e) => { const f = e.target.files?.[0]; if (f) patch({ customUrl: repos.files.localUrl(f, f.name), customName: f.name }); }} />
           </div>
           <div className="grid grid-cols-3 gap-1.5">
             <Toggle label="Fade in" on={s.fadeIn} onChange={(fadeIn) => patch({ fadeIn })} />
@@ -133,7 +134,7 @@ export function StepSound() {
               {recording ? <><Square className="size-3" /> Stop</> : <><Mic className="size-3" /> {s.voiceUrl ? "Re-record" : "Record"}</>}
             </button>
             <button type="button" onClick={() => voiceInput.current?.click()} className="inline-flex h-7 items-center gap-1 rounded-full border border-border px-2.5 text-[11px] text-text-secondary"><Upload className="size-3" /> Upload</button>
-            <input ref={voiceInput} type="file" accept="audio/*" hidden onChange={(e) => { const f = e.target.files?.[0]; if (f) void setVoice(URL.createObjectURL(f), f.name); }} />
+            <input ref={voiceInput} type="file" accept="audio/*" hidden onChange={(e) => { const f = e.target.files?.[0]; if (f) void setVoice(repos.files.localUrl(f, f.name), f.name); }} />
             {s.voiceUrl ? (
               <>
                 <button type="button" aria-label="Preview voice" onClick={() => { const a = new Audio(s.voiceUrl); a.currentTime = s.trimStart; void a.play(); window.setTimeout(() => a.pause(), (s.trimEnd - s.trimStart) * 1000); }} className="grid size-7 place-items-center rounded-full border border-border"><Play className="size-3" /></button>

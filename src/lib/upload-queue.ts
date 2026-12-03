@@ -1,7 +1,7 @@
 /**
  * Upload Manager queue: chunked, parallel, pausable uploads with retry.
- * Pure functions only; the store drives tick() on a timer and runs verification.
- * Until a backend exists, transfer is simulated on this device and files never leave it.
+ * Pure functions only; the store moves bytes through repos.uploads.send() and runs verification.
+ * Until a backend exists that transport is a simulation (src/lib/repos/demo/uploads.ts).
  */
 export type QueueStatus = "queued" | "uploading" | "paused" | "verifying" | "complete" | "failed" | "cancelled";
 
@@ -30,25 +30,43 @@ export function isSupportedType(type: string): boolean {
   return type.startsWith("image/") || type.startsWith("video/");
 }
 
-/** Advances transfers by dtMs. Offline: nothing moves, and uploads continue by themselves once back online. */
-export function tick(items: QueueItem[], dtMs: number, opts: { online: boolean; bytesPerSecond: number; parallel?: number }): QueueItem[] {
-  if (!opts.online) return items;
-  const parallel = opts.parallel ?? PARALLEL;
-  let active = items.filter((item) => item.status === "uploading").length;
-  const promoted = items.map((item) => {
-    if (item.status === "queued" && active < parallel) {
-      active += 1;
-      return { ...item, status: "uploading" as const };
-    }
-    return item;
+/** Which queued files may start now: at most `parallel` move at once, none while offline. */
+export function startable(items: QueueItem[], opts: { online: boolean; parallel?: number }): string[] {
+  if (!opts.online) return [];
+  const free = (opts.parallel ?? PARALLEL) - items.filter((item) => item.status === "uploading").length;
+  return items.filter((item) => item.status === "queued").slice(0, Math.max(0, free)).map((item) => item.id);
+}
+
+export function markUploading(items: QueueItem[], ids: string[]): QueueItem[] {
+  return items.map((item) => (ids.includes(item.id) && item.status === "queued" ? { ...item, status: "uploading" as const } : item));
+}
+
+export function progress(items: QueueItem[], id: string, sent: number): QueueItem[] {
+  return items.map((item) => (item.id === id && item.status === "uploading" ? { ...item, sent: Math.min(item.size, Math.max(item.sent, sent)) } : item));
+}
+
+/** All bytes arrived; the file still has to be verified before it counts. */
+export function sent(items: QueueItem[], id: string): QueueItem[] {
+  return items.map((item) => (item.id === id && item.status === "uploading" ? { ...item, sent: item.size, status: "verifying" as const } : item));
+}
+
+/** A transfer stopped without failing (went offline): it waits in the queue and resumes from the last whole chunk. */
+export function interrupt(items: QueueItem[], id: string): QueueItem[] {
+  return items.map((item) => (item.id === id && item.status === "uploading" ? { ...item, status: "queued" as const, sent: resumeOffset(item.sent) } : item));
+}
+
+/** A dropped transfer is retried automatically up to MAX_AUTO_RETRIES times, then shown as failed. */
+export function fail(items: QueueItem[], id: string, error: string, retryable: boolean): QueueItem[] {
+  return items.map((item) => {
+    if (item.id !== id || item.status !== "uploading") return item;
+    if (retryable && item.attempts < MAX_AUTO_RETRIES) return { ...item, status: "queued" as const, sent: resumeOffset(item.sent), attempts: item.attempts + 1 };
+    return { ...item, status: "failed" as const, error: retryable ? `${error}. Tried ${item.attempts + 1} times.` : error };
   });
-  const lanes = Math.max(1, promoted.filter((item) => item.status === "uploading").length);
-  const budget = (opts.bytesPerSecond * dtMs) / 1000 / lanes;
-  return promoted.map((item) => {
-    if (item.status !== "uploading") return item;
-    const sent = Math.min(item.size, item.sent + budget);
-    return sent >= item.size ? { ...item, sent: item.size, status: "verifying" as const } : { ...item, sent };
-  });
+}
+
+/** After a reload nothing is moving: unfinished transfers wait as paused, checks run again. */
+export function restoreAfterReload(items: QueueItem[]): QueueItem[] {
+  return items.map((item) => (item.status === "uploading" || item.status === "queued" ? { ...item, status: "paused" as const, sent: resumeOffset(item.sent) } : item));
 }
 
 /** Resume point after a pause or a dropped connection: the last fully confirmed chunk. */

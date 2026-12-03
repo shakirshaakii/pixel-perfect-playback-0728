@@ -3,6 +3,7 @@ import gardenCover from "@/assets/dreamshooter-cover-garden.jpg.asset.json";
 import receptionCover from "@/assets/dreamshooter-cover-reception.jpg.asset.json";
 import { findPhoto, isBuildReady, type BuildState } from "@/lib/build-model";
 import type { ExperienceConfig, PublishedVersion } from "@/lib/experience-model";
+import { repos } from "@/lib/repos";
 
 export type AlbumStatus = "Draft" | "Live";
 
@@ -177,7 +178,7 @@ export function createUploadFromFile(file: File): Upload {
   return {
     id: nextUploadId("u"),
     name: file.name,
-    url: URL.createObjectURL(file),
+    url: repos.files.localUrl(file, file.name),
     isSample: false,
     status: "uploading",
     progress: 0,

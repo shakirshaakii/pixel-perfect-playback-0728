@@ -3,6 +3,7 @@ import { toast } from "sonner";
 
 import { StudioIdentityProvider } from "@/components/StudioIdentity";
 import { samplePhotos, type AlbumDraft } from "@/lib/album-model";
+import { repos, type BackendMode, type Session, type WorkspaceSettings } from "@/lib/repos";
 import * as Q from "@/lib/upload-queue";
 import {
   archiveProject,
@@ -13,10 +14,7 @@ import {
   mediaKindOf,
   newEventProject,
   restoreProject,
-  sampleActivity,
-  sampleMedia,
   sampleProfile,
-  sampleProjects,
   type Activity,
   type ActivityKind,
   type MediaAsset,
@@ -25,10 +23,10 @@ import {
   type StudioProfile,
 } from "@/lib/workspace-model";
 
-/** Simulated transfer speed for the on-device demo upload. */
-const DEMO_BYTES_PER_SECOND = 9 * 1024 * 1024;
-
 type Store = {
+  /** "demo" until a real backend's repositories are plugged in (src/lib/repos/index.ts). */
+  mode: BackendMode;
+  session: Session | null;
   now: number;
   projects: Project[];
   activity: Activity[];
@@ -42,6 +40,9 @@ type Store = {
   savedAt: number;
   recentSearches: string[];
   notifyList: string[];
+  uploadChime: boolean;
+  setUploadChime: (on: boolean) => void;
+  resetDemo: () => Promise<void>;
   project: (id: string) => Project | undefined;
   createEvent: (input: { partner1: string; partner2: string; date: string }) => string;
   updateProject: (id: string, change: (project: Project) => Project) => void;
@@ -105,11 +106,13 @@ function verifyFile(item: Q.QueueItem): Promise<{ ok: true; width?: number; heig
 }
 
 export function WorkspaceProvider({ children }: { children: ReactNode }) {
+  const [ready, setReady] = useState(false);
+  const [session, setSession] = useState<Session | null>(null);
   const [now, setNow] = useState(() => Date.now());
-  const [projects, setProjects] = useState<Project[]>(() => sampleProjects(Date.now()));
-  const [activity, setActivity] = useState<Activity[]>(() => sampleActivity(Date.now()));
+  const [projects, setProjects] = useState<Project[]>([]);
+  const [activity, setActivity] = useState<Activity[]>([]);
   const [profile, setProfile] = useState<StudioProfile>(sampleProfile);
-  const [media, setMedia] = useState<MediaAsset[]>(() => sampleMedia(Date.now()));
+  const [media, setMedia] = useState<MediaAsset[]>([]);
   const [extraFolders, setExtraFolders] = useState<string[]>([]);
   const [queue, setQueue] = useState<Q.QueueItem[]>([]);
   const [online, setOnline] = useState(true);
@@ -117,9 +120,102 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
   const [savedAt, setSavedAt] = useState(() => Date.now());
   const [recentSearches, setRecentSearches] = useState<string[]>([]);
   const [notifyList, setNotifyList] = useState<string[]>([]);
-  const saveTimer = useRef<number | undefined>(undefined);
+  const [uploadChime, setUploadChime] = useState(false);
+  const [bytesPerSecond, setBytesPerSecond] = useState(0);
+  const pending = useRef(0);
   const verifying = useRef(new Set<string>());
   const finished = useRef(new Set<string>());
+  const running = useRef(new Map<string, AbortController>());
+  const queueRef = useRef<Q.QueueItem[]>([]);
+  queueRef.current = queue;
+
+  /** Every repository write goes through here so "Saving… / Saved" reflects real writes. */
+  const track = useCallback((write: Promise<void>) => {
+    pending.current += 1;
+    setSaving(true);
+    void write.finally(() => {
+      pending.current -= 1;
+      if (pending.current > 0) return;
+      setSaving(false);
+      setSavedAt(Date.now());
+      setNow(Date.now());
+    });
+  }, []);
+
+  // Load everything once from the repositories.
+  useEffect(() => {
+    let alive = true;
+    void Promise.all([
+      repos.auth.getSession(),
+      repos.projects.list(),
+      repos.activity.list(),
+      repos.profile.get(),
+      repos.files.listMedia(),
+      repos.settings.get(),
+      repos.uploads.listQueue(),
+    ]).then(([sessionValue, projectList, activityList, profileValue, mediaList, settings, savedQueue]) => {
+      if (!alive) return;
+      const restored = Q.restoreAfterReload(savedQueue);
+      for (const id of new Set(restored.map((item) => item.projectId))) {
+        const s = Q.stats(restored.filter((item) => item.projectId === id));
+        if (s.phase === "done" || s.phase === "partial") finished.current.add(`${id}:${s.complete}:${s.failed}`);
+      }
+      synced.current = { projects: new Map(projectList.map((p) => [p.id, p])), media: new Map(mediaList.map((m) => [m.id, m])), profile: profileValue, settings: JSON.stringify(settings) };
+      setSession(sessionValue);
+      setProjects(projectList);
+      setActivity(activityList);
+      setProfile(profileValue);
+      setMedia(mediaList);
+      setRecentSearches(settings.recentSearches);
+      setNotifyList(settings.notifyList);
+      setExtraFolders(settings.extraFolders);
+      setUploadChime(settings.uploadChime);
+      setQueue(restored);
+      setSavedAt(Date.now());
+      setNow(Date.now());
+      setReady(true);
+    });
+    return () => {
+      alive = false;
+    };
+  }, []);
+
+  // Save changes back through the repositories: only rows that actually changed are written.
+  const synced = useRef<{ projects: Map<string, Project>; media: Map<string, MediaAsset>; profile: StudioProfile | null; settings: string }>({ projects: new Map(), media: new Map(), profile: null, settings: "" });
+  useEffect(() => {
+    if (!ready) return;
+    const before = synced.current.projects;
+    const after = new Map(projects.map((p) => [p.id, p]));
+    for (const p of projects) if (before.get(p.id) !== p) track(repos.projects.save(p));
+    for (const id of before.keys()) if (!after.has(id)) track(repos.projects.remove(id));
+    synced.current.projects = after;
+  }, [projects, ready, track]);
+  useEffect(() => {
+    if (!ready) return;
+    const before = synced.current.media;
+    const after = new Map(media.map((m) => [m.id, m]));
+    for (const m of media) if (before.get(m.id) !== m) track(repos.files.saveMedia(m));
+    for (const id of before.keys()) if (!after.has(id)) track(repos.files.removeMedia(id));
+    synced.current.media = after;
+  }, [media, ready, track]);
+  useEffect(() => {
+    if (!ready || synced.current.profile === profile) return;
+    synced.current.profile = profile;
+    track(repos.profile.save(profile));
+  }, [profile, ready, track]);
+  useEffect(() => {
+    if (!ready) return;
+    const settings: WorkspaceSettings = { recentSearches, notifyList, extraFolders, uploadChime };
+    const key = JSON.stringify(settings);
+    if (synced.current.settings === key) return;
+    synced.current.settings = key;
+    track(repos.settings.save(settings));
+  }, [recentSearches, notifyList, extraFolders, uploadChime, ready, track]);
+  useEffect(() => {
+    if (!ready) return;
+    const timer = window.setTimeout(() => void repos.uploads.saveQueue(queue), 800);
+    return () => window.clearTimeout(timer);
+  }, [queue, ready]);
 
   useEffect(() => {
     const timer = window.setInterval(() => setNow(Date.now()), 30_000);
@@ -135,43 +231,72 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
     };
   }, []);
 
-  const touch = useCallback(() => {
-    setSaving(true);
-    window.clearTimeout(saveTimer.current);
-    saveTimer.current = window.setTimeout(() => {
-      setSaving(false);
-      setSavedAt(Date.now());
-      setNow(Date.now());
-    }, 500);
-  }, []);
-
   const log = useCallback((kind: ActivityKind, text: string, projectId?: string) => {
     const entry: Activity = { id: uid("a"), kind, text, at: Date.now() };
     if (projectId) entry.projectId = projectId;
     setActivity((list) => [entry, ...list].slice(0, 40));
-  }, []);
+    track(repos.activity.add(entry));
+  }, [track]);
 
   const updateProject = useCallback(
     (id: string, change: (project: Project) => Project) => {
       setProjects((list) => list.map((project) => (project.id === id ? { ...change(project), updatedAt: Date.now() } : project)));
-      touch();
     },
-    [touch],
+    [],
   );
 
-  // Upload engine: move bytes while anything is queued or uploading.
+  // Upload engine: hands queued files to repos.uploads.send(), at most Q.PARALLEL at a time.
+  // In demo mode that transport is a simulation (src/lib/repos/demo/uploads.ts).
+  useEffect(() => {
+    if (!ready) return;
+    for (const [id, controller] of running.current) {
+      const item = queue.find((entry) => entry.id === id);
+      if (!online || !item || item.status !== "uploading") controller.abort();
+    }
+    const ids = Q.startable(queue, { online });
+    if (!ids.length) return;
+    setQueue((items) => Q.markUploading(items, ids));
+    for (const id of ids) {
+      const item = queue.find((entry) => entry.id === id);
+      if (!item || running.current.has(id)) continue;
+      const controller = new AbortController();
+      running.current.set(id, controller);
+      void repos.uploads
+        .send(item, { offset: item.sent, signal: controller.signal, onProgress: (sent) => setQueue((items) => Q.progress(items, id, sent)) })
+        .then((result) => {
+          running.current.delete(id);
+          if (result.ok) setQueue((items) => Q.sent(items, id));
+          else if (result.aborted) setQueue((items) => Q.interrupt(items, id));
+          else setQueue((items) => Q.fail(items, id, result.error, result.retryable));
+        });
+    }
+  }, [queue, online, ready]);
+
+  useEffect(() => {
+    const transfers = running.current;
+    return () => {
+      for (const controller of transfers.values()) controller.abort();
+    };
+  }, []);
+
+  // Measured speed: bytes that actually moved in the last half second, smoothed.
   const moving = queue.some((item) => item.status === "queued" || item.status === "uploading");
   useEffect(() => {
-    if (!moving || !online) return;
-    let last = performance.now();
+    if (!moving) {
+      setBytesPerSecond(0);
+      return;
+    }
+    const total = () => queueRef.current.reduce((sum, item) => sum + item.sent, 0);
+    let last = total();
     const timer = window.setInterval(() => {
-      const t = performance.now();
-      const dt = t - last;
-      last = t;
-      setQueue((items) => Q.tick(items, dt, { online: true, bytesPerSecond: DEMO_BYTES_PER_SECOND }));
-    }, 200);
+      const value = total();
+      const delta = Math.max(0, value - last);
+      last = value;
+      const perSecond = delta * 2;
+      setBytesPerSecond((prev) => (prev ? Math.round(prev * 0.6 + perSecond * 0.4) : perSecond));
+    }, 500);
     return () => window.clearInterval(timer);
-  }, [moving, online]);
+  }, [moving]);
 
   // Verification: only a file that opens correctly counts as uploaded.
   useEffect(() => {
@@ -218,7 +343,7 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
         name: file.name,
         category,
         folder,
-        url: URL.createObjectURL(file),
+        url: repos.files.localUrl(file, file.name),
         kind: mediaKindOf(file.type),
         size: file.size,
         createdAt: t,
@@ -242,11 +367,12 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
           ),
         );
       }
-      touch();
       return added;
     };
 
     return {
+      mode: repos.mode,
+      session,
       now,
       projects,
       activity,
@@ -255,18 +381,24 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
       extraFolders,
       queue,
       online,
-      bytesPerSecond: DEMO_BYTES_PER_SECOND,
+      bytesPerSecond,
       saving,
       savedAt,
       recentSearches,
       notifyList,
+      uploadChime,
+      setUploadChime,
+      resetDemo: async () => {
+        for (const controller of running.current.values()) controller.abort();
+        await repos.resetDemo?.();
+        window.location.reload();
+      },
       project: (id) => projects.find((project) => project.id === id),
       createEvent: (input) => {
         const id = uid("ev");
         const project = newEventProject(input, id, Date.now());
         setProjects((list) => [project, ...list]);
         log("created", `Event created · ${coupleName(project)}`, id);
-        touch();
         return id;
       },
       updateProject,
@@ -276,7 +408,6 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
         if (!source) return;
         const copy = duplicateProject(source, uid("ev"), Date.now());
         setProjects((list) => [copy, ...list]);
-        touch();
         toast.success(`Duplicated ${coupleName(source)}`);
       },
       archive: (id) => {
@@ -290,12 +421,10 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
       remove: (id) => {
         setProjects((list) => list.filter((project) => project.id !== id));
         setQueue((items) => items.filter((item) => item.projectId !== id));
-        touch();
         toast("Project deleted");
       },
       saveAlbum: (id, draft) => {
         setProjects((list) => list.map((project) => (project.id === id ? { ...project, album: draft, updatedAt: Date.now() } : project)));
-        touch();
       },
       markPublished: (id, cover) => {
         const project = projects.find((p) => p.id === id);
@@ -304,12 +433,10 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
       },
       updateProfile: (patch) => {
         setProfile((current) => ({ ...current, ...patch }));
-        touch();
       },
       addMedia: addFiles,
       renameAsset: (id, name) => {
         setMedia((list) => list.map((a) => (a.id === id ? { ...a, name } : a)));
-        touch();
       },
       replaceAsset: (id, file) => {
         const [fresh] = addFiles([file], "Other", "");
@@ -321,11 +448,9 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
       },
       moveAsset: (id, folder) => {
         setMedia((list) => list.map((a) => (a.id === id ? { ...a, folder } : a)));
-        touch();
       },
       deleteAsset: (id) => {
         setMedia((list) => list.filter((a) => a.id !== id));
-        touch();
       },
       createFolder: (name) => setExtraFolders((list) => (list.includes(name) ? list : [...list, name])),
       enqueue: (projectId, event, files) => {
@@ -336,7 +461,7 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
           name: file.name,
           size: Math.max(1, file.size),
           type: file.type,
-          url: URL.createObjectURL(file),
+          url: repos.files.localUrl(file, file.name),
           isSample: false,
           status: "queued",
           sent: 0,
@@ -350,7 +475,8 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
           projectId,
           event,
           name: photo.name,
-          size: 2_200_000 + index * 180_000,
+          // Sized like full-resolution camera JPEGs so the simulated transfer is visible.
+          size: 14_000_000 + index * 2_600_000,
           type: "image/jpeg",
           url: photo.url,
           isSample: true,
@@ -378,15 +504,27 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
       },
       log,
     };
-  }, [now, projects, activity, profile, media, extraFolders, queue, online, saving, savedAt, recentSearches, notifyList, updateProject, touch, log]);
+  }, [session, now, projects, activity, profile, media, extraFolders, queue, online, bytesPerSecond, saving, savedAt, recentSearches, notifyList, uploadChime, updateProject, log]);
 
   const logo = media.find((asset) => asset.id === profile.logoId);
   const identity = useMemo(() => identityFromProfile(profile, logo?.url), [profile, logo?.url]);
 
   return (
     <StoreContext.Provider value={store}>
-      <StudioIdentityProvider value={identity}>{children}</StudioIdentityProvider>
+      <StudioIdentityProvider value={identity}>{ready ? children : <WorkspaceLoading />}</StudioIdentityProvider>
     </StoreContext.Provider>
+  );
+}
+
+/** Shown for a moment while saved data is read back in. */
+function WorkspaceLoading() {
+  return (
+    <div className="ds-page grid min-h-screen place-items-center" role="status" aria-live="polite">
+      <span className="flex items-center gap-2 text-sm text-text-secondary">
+        <span aria-hidden="true" className="size-2 animate-pulse rounded-full bg-primary motion-reduce:animate-none" />
+        Opening your workspace…
+      </span>
+    </div>
   );
 }
 
