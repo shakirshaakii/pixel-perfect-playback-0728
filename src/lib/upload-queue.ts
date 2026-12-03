@@ -1,0 +1,153 @@
+/**
+ * Upload Manager queue: chunked, parallel, pausable uploads with retry.
+ * Pure functions only; the store drives tick() on a timer and runs verification.
+ * Until a backend exists, transfer is simulated on this device and files never leave it.
+ */
+export type QueueStatus = "queued" | "uploading" | "paused" | "verifying" | "complete" | "failed" | "cancelled";
+
+export type QueueItem = {
+  id: string;
+  projectId: string;
+  event: string;
+  name: string;
+  size: number;
+  type: string;
+  url: string;
+  isSample: boolean;
+  status: QueueStatus;
+  sent: number;
+  attempts: number;
+  error?: string;
+  width?: number;
+  height?: number;
+};
+
+export const CHUNK_BYTES = 512 * 1024;
+export const PARALLEL = 3;
+export const MAX_AUTO_RETRIES = 2;
+
+export function isSupportedType(type: string): boolean {
+  return type.startsWith("image/") || type.startsWith("video/");
+}
+
+/** Advances transfers by dtMs. Offline: nothing moves, and uploads continue by themselves once back online. */
+export function tick(items: QueueItem[], dtMs: number, opts: { online: boolean; bytesPerSecond: number; parallel?: number }): QueueItem[] {
+  if (!opts.online) return items;
+  const parallel = opts.parallel ?? PARALLEL;
+  let active = items.filter((item) => item.status === "uploading").length;
+  const promoted = items.map((item) => {
+    if (item.status === "queued" && active < parallel) {
+      active += 1;
+      return { ...item, status: "uploading" as const };
+    }
+    return item;
+  });
+  const lanes = Math.max(1, promoted.filter((item) => item.status === "uploading").length);
+  const budget = (opts.bytesPerSecond * dtMs) / 1000 / lanes;
+  return promoted.map((item) => {
+    if (item.status !== "uploading") return item;
+    const sent = Math.min(item.size, item.sent + budget);
+    return sent >= item.size ? { ...item, sent: item.size, status: "verifying" as const } : { ...item, sent };
+  });
+}
+
+/** Resume point after a pause or a dropped connection: the last fully confirmed chunk. */
+export function resumeOffset(sent: number): number {
+  return Math.floor(sent / CHUNK_BYTES) * CHUNK_BYTES;
+}
+
+export function pause(items: QueueItem[], id?: string): QueueItem[] {
+  return items.map((item) => ((!id || item.id === id) && (item.status === "uploading" || item.status === "queued") ? { ...item, status: "paused" as const, sent: resumeOffset(item.sent) } : item));
+}
+
+export function resume(items: QueueItem[], id?: string): QueueItem[] {
+  return items.map((item) => ((!id || item.id === id) && item.status === "paused" ? { ...item, status: "queued" as const } : item));
+}
+
+export function cancel(items: QueueItem[], id?: string): QueueItem[] {
+  return items.map((item) => ((!id || item.id === id) && ["queued", "uploading", "paused"].includes(item.status) ? { ...item, status: "cancelled" as const } : item));
+}
+
+export function retry(items: QueueItem[], id?: string): QueueItem[] {
+  return items.map((item) => {
+    if ((id && item.id !== id) || (item.status !== "failed" && item.status !== "cancelled")) return item;
+    const { error, ...rest } = item;
+    void error;
+    return { ...rest, status: "queued" as const, sent: 0, attempts: item.attempts + 1 };
+  });
+}
+
+export function remove(items: QueueItem[], id: string): QueueItem[] {
+  return items.filter((item) => item.id !== id);
+}
+
+/** Only a verified file counts as complete; a failed check becomes an error with a reason. */
+export function markVerified(items: QueueItem[], id: string, result: { ok: true; width?: number; height?: number } | { ok: false; error: string }): QueueItem[] {
+  return items.map((item) => {
+    if (item.id !== id || item.status !== "verifying") return item;
+    if (!result.ok) return { ...item, status: "failed" as const, error: result.error };
+    const next: QueueItem = { ...item, status: "complete" };
+    if (result.width) next.width = result.width;
+    if (result.height) next.height = result.height;
+    return next;
+  });
+}
+
+export function moveToEvent(items: QueueItem[], id: string, event: string): QueueItem[] {
+  return items.map((item) => (item.id === id ? { ...item, event } : item));
+}
+
+export type QueueStats = {
+  total: number;
+  complete: number;
+  failed: number;
+  remaining: number;
+  paused: number;
+  totalBytes: number;
+  sentBytes: number;
+  percent: number;
+  /** "idle" nothing queued · "active" moving · "paused" all held · "verifying" checking files · "done" all verified · "partial" finished with failures */
+  phase: "idle" | "active" | "paused" | "verifying" | "done" | "partial";
+};
+
+export function stats(items: QueueItem[]): QueueStats {
+  const live = items.filter((item) => item.status !== "cancelled");
+  const count = (status: QueueStatus) => live.filter((item) => item.status === status).length;
+  const complete = count("complete");
+  const failed = count("failed");
+  const paused = count("paused");
+  const moving = count("queued") + count("uploading");
+  const verifying = count("verifying");
+  const totalBytes = live.reduce((sum, item) => sum + item.size, 0);
+  const sentBytes = live.reduce((sum, item) => sum + (item.status === "failed" ? 0 : item.sent), 0);
+  let phase: QueueStats["phase"] = "idle";
+  if (!live.length) phase = "idle";
+  else if (moving) phase = "active";
+  else if (verifying) phase = "verifying";
+  else if (paused) phase = "paused";
+  else if (failed) phase = "partial";
+  else phase = "done";
+  return {
+    total: live.length,
+    complete,
+    failed,
+    paused,
+    remaining: live.length - complete - failed,
+    totalBytes,
+    sentBytes,
+    percent: totalBytes ? Math.round((sentBytes / totalBytes) * 100) : 0,
+    phase,
+  };
+}
+
+export function secondsLeft(s: QueueStats, bytesPerSecond: number): number {
+  if (bytesPerSecond <= 0) return 0;
+  return Math.ceil((s.totalBytes - s.sentBytes) / bytesPerSecond);
+}
+
+export function formatEta(seconds: number): string {
+  if (seconds <= 0) return "a moment";
+  if (seconds < 60) return `${seconds}s left`;
+  const minutes = Math.ceil(seconds / 60);
+  return `${minutes} min left`;
+}

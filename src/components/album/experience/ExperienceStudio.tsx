@@ -8,6 +8,7 @@ import {
   type ExperienceConfig, type StudioPhoto,
 } from "@/lib/experience-model";
 import { GuestPlayer } from "./GuestPlayer";
+import { StudioIdentityProvider, useStudio } from "@/components/StudioIdentity";
 import { ExperienceFrame, useClock } from "./Player";
 import { StudioSound } from "./sound";
 import { StepOutro, StepPublish } from "./StepFinish";
@@ -104,6 +105,7 @@ export function ExperienceStudio({ draft, update, onContinue, onBack }: { draft:
   }, [history]);
 
   const live = liveVersion(versions);
+  const studio = useStudio();
   const pct = progress(config, photos, Boolean(live) && !hasUnpublishedChanges(versions, config));
   const done = checklist(config, photos);
   const warnings = layoutWarnings(shown, ctx, device === "mobile");
@@ -111,7 +113,7 @@ export function ExperienceStudio({ draft, update, onContinue, onBack }: { draft:
   const link = draft.domainMode === "custom" && draft.customDomain ? `https://${draft.customDomain}` : `https://${sub}.grooci.com`;
 
   const publish = () => {
-    update({ experienceVersions: publishVersion(versions, config, new Date()) });
+    update({ experienceVersions: publishVersion(versions, config, new Date(), studio) });
     notify(live ? `Updated · v${versions.length + 1} is live` : "Published · v1 is live");
   };
   const buildForMe = () => {
@@ -248,6 +250,7 @@ export function ExperienceStudio({ draft, update, onContinue, onBack }: { draft:
 
         {toast ? <div role="status" className="fixed bottom-6 left-1/2 z-[60] -translate-x-1/2 rounded-full bg-[#2B2622] px-4 py-2 text-sm text-white shadow-lg">{toast}</div> : null}
         {guest ? (
+          <StudioIdentityProvider value={guest === "live" && live?.studio ? live.studio : studio}>
           <GuestPlayer
             config={guest === "live" && live ? live.config : config}
             photos={photos}
@@ -255,6 +258,7 @@ export function ExperienceStudio({ draft, update, onContinue, onBack }: { draft:
             label={guest === "live" && live ? `Guest view · v${live.version}` : "Preview · draft"}
             onClose={() => setGuest(null)}
           />
+          </StudioIdentityProvider>
         ) : null}
       </div>
     </StudioProvider>

@@ -405,7 +405,18 @@ export function publishedUrl(draft: AlbumDraft): string {
   return `https://${name}.${SUBDOMAIN_ROOT}`;
 }
 
-export const studioProfile = {
+export type StudioIdentity = {
+  name: string;
+  initials: string;
+  verified: boolean;
+  instagram: string;
+  website: string;
+  phone: string;
+  email: string;
+  logoUrl?: string;
+};
+
+export const studioProfile: StudioIdentity = {
   name: "Lumen Studio",
   initials: "LS",
   verified: true,

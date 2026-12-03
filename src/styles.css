@@ -53,6 +53,18 @@
   --color-status-paused: var(--status-paused);
   --color-status-warning: var(--status-warning);
   --color-verified: var(--verified);
+  --color-cream: var(--cream);
+  --color-status-draft: var(--status-draft);
+  --color-status-processing: var(--status-processing);
+  --color-status-ready: var(--status-ready);
+  --color-status-published: var(--status-published);
+  --color-status-archived: var(--status-archived);
+  --color-status-sending: var(--status-sending);
+  --radius-card: 14px;
+  --radius-modal: 20px;
+  --shadow-card: var(--elev-card);
+  --shadow-card-hover: var(--elev-card-hover);
+  --shadow-glass: var(--elev-glass);
   --color-card: var(--card);
   --color-card-foreground: var(--card-foreground);
   --color-popover: var(--popover);
@@ -90,31 +102,45 @@
 
 :root {
   --radius: 0.75rem;
-  --font-ui: "Manrope", "Noto Sans Malayalam", "Noto Sans Devanagari", "Noto Sans Tamil", "Noto Sans Arabic", sans-serif;
+  --font-ui: "Inter", "Noto Sans Malayalam", "Noto Sans Devanagari", "Noto Sans Tamil", "Noto Sans Arabic", sans-serif;
   --font-display-family: "Cormorant Garamond", Georgia, serif;
-  --background: oklch(0.9709 0.0045 78.30);
-  --foreground: oklch(0.2727 0.0104 61.03);
+  --background: oklch(0.9761 0.0041 91.45);
+  --foreground: oklch(0.2731 0.0095 88.77);
   --panel: oklch(1 0 89.88);
   --card: oklch(1 0 89.88);
   --card-foreground: oklch(0.2727 0.0104 61.03);
   --popover: oklch(1 0 89.88);
   --popover-foreground: oklch(0.2727 0.0104 61.03);
-  --primary: oklch(0.7012 0.0720 79.22);
-  --primary-foreground: oklch(0.2727 0.0104 61.03);
+  --primary: oklch(0.7837 0.0965 80.16);
+  --primary-foreground: oklch(0.2731 0.0095 88.77);
   --secondary: oklch(0.9709 0.0045 78.30);
   --secondary-foreground: oklch(0.2727 0.0104 61.03);
   --muted: oklch(0.9425 0.0205 81.78);
   --muted-foreground: oklch(0.5165 0.0158 60.34);
   --accent: oklch(0.7012 0.0720 79.22);
   --accent-foreground: oklch(0.2727 0.0104 61.03);
-  --border: oklch(0.9150 0.0138 78.26);
-  --input: oklch(0.9150 0.0138 78.26);
-  --ring: oklch(0.7012 0.0720 79.22);
-  --text-secondary: oklch(0.5165 0.0158 60.34);
+  --border: oklch(0.9261 0.0103 81.79);
+  --input: oklch(0.9261 0.0103 81.79);
+  --ring: oklch(0.7837 0.0965 80.16);
+  --text-secondary: oklch(0.5200 0.0158 78.18);
   --text-muted: oklch(0.6091 0.0151 60.42);
-  --accent-text: oklch(0.5671 0.0669 78.78);
-  --accent-hover: oklch(0.6387 0.0710 75.63);
-  --selected: oklch(0.9425 0.0205 81.78);
+  --accent-text: oklch(0.5521 0.0769 79.72);
+  --accent-hover: oklch(0.7265 0.1023 79.17);
+  --selected: oklch(0.9478 0.0201 84.59);
+  --cream: oklch(0.9543 0.0176 81.33);
+  --glass-bg: oklch(1 0 0 / 0.65);
+  --glass-solid: oklch(0.9900 0.0030 85);
+  --glass-edge: oklch(1 0 0 / 0.7);
+  --glow: oklch(0.8600 0.0600 82 / 0.35);
+  --elev-glass: 0 8px 30px oklch(0.2731 0.0095 88.77 / 0.08);
+  --elev-card: 0 1px 2px oklch(0.2731 0.0095 88.77 / 0.04), inset 0 1px 0 oklch(1 0 0 / 0.9);
+  --elev-card-hover: 0 12px 30px -12px oklch(0.2731 0.0095 88.77 / 0.18), inset 0 1px 0 oklch(1 0 0 / 0.9);
+  --status-draft: oklch(0.6607 0.0216 77.24);
+  --status-processing: oklch(0.6609 0.1111 77.54);
+  --status-ready: oklch(0.6173 0.0563 147.34);
+  --status-published: oklch(0.6609 0.1111 77.54);
+  --status-archived: oklch(0.6910 0.0179 70.44);
+  --status-sending: oklch(0.6261 0.0305 248.31);
   --preview-canvas: oklch(0.9415 0.0091 78.28);
   --border-strong: oklch(0.8329 0.0204 79.18);
   --status-uploading: oklch(0.7012 0.0720 79.22);
@@ -173,6 +199,20 @@
   --status-paused: oklch(0.6910 0.0179 70.44);
   --status-warning: oklch(0.6722 0.1132 72.89);
   --verified: oklch(0.6231 0.1880 259.81);
+  --cream: oklch(0.2193 0.0050 67.57);
+  --glass-bg: oklch(0.2193 0.0050 67.57 / 0.7);
+  --glass-solid: oklch(0.2193 0.0050 67.57);
+  --glass-edge: oklch(1 0 0 / 0.08);
+  --glow: oklch(0.7518 0.0682 75.49 / 0.12);
+  --elev-glass: 0 8px 30px oklch(0 0 0 / 0.35);
+  --elev-card: inset 0 1px 0 oklch(1 0 0 / 0.04);
+  --elev-card-hover: 0 12px 30px -12px oklch(0 0 0 / 0.5);
+  --status-draft: oklch(0.6910 0.0179 70.44);
+  --status-processing: oklch(0.7200 0.1100 77.54);
+  --status-ready: oklch(0.6173 0.0563 147.34);
+  --status-published: oklch(0.7518 0.0682 75.49);
+  --status-archived: oklch(0.6000 0.0150 70.44);
+  --status-sending: oklch(0.6800 0.0305 248.31);
   --destructive: oklch(0.5952 0.1348 29.04);
   --destructive-foreground: oklch(0.9483 0.0136 78.26);
   --chart-1: oklch(0.488 0.243 264.376);
@@ -256,3 +296,35 @@
 .ds-trim { appearance: none; background: transparent; pointer-events: none; }
 .ds-trim::-webkit-slider-thumb { appearance: none; pointer-events: auto; width: 6px; height: 32px; border-radius: 3px; background: #F1D9A8; cursor: ew-resize; }
 .ds-trim::-moz-range-thumb { pointer-events: auto; width: 6px; height: 32px; border: 0; border-radius: 3px; background: #F1D9A8; cursor: ew-resize; }
+
+/* Main workspace: soft glass for floating layers only (header, popovers, palette, modals, tray, toasts). */
+.ds-glass {
+  background: var(--glass-solid);
+  border: 1px solid var(--color-border);
+  box-shadow: var(--elev-glass), inset 0 0 0 1px var(--glass-edge);
+}
+@supports (backdrop-filter: blur(1px)) {
+  .ds-glass { background: var(--glass-bg); backdrop-filter: blur(18px) saturate(140%); }
+  /* Modals and the command palette sit over a dim overlay, so they need more body. */
+  .ds-glass.ds-glass-strong { background: color-mix(in oklab, var(--glass-solid) 90%, transparent); }
+}
+/* Page background: two very faint cream-to-gold corner glows. */
+.ds-page {
+  background-color: var(--background);
+  background-image:
+    radial-gradient(60rem 40rem at -10% -10%, var(--glow), transparent 60%),
+    radial-gradient(50rem 36rem at 110% 110%, var(--glow), transparent 60%);
+  background-attachment: fixed;
+}
+/* Cards: lift 2px, gold-tint border, deeper shadow (180ms). */
+.ds-lift { transition: transform 180ms ease-out, box-shadow 180ms ease-out, border-color 180ms ease-out; }
+.ds-lift:hover { transform: translateY(-2px); box-shadow: var(--elev-card-hover); border-color: color-mix(in oklab, var(--primary) 55%, var(--border)); }
+@keyframes ds-page-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+.ds-enter { animation: ds-page-in 220ms ease-out both; }
+@keyframes ds-success-ring { from { transform: scale(0.6); opacity: 0; } 60% { transform: scale(1.08); opacity: 1; } to { transform: scale(1); opacity: 1; } }
+@keyframes ds-success-glow { 0% { box-shadow: 0 0 0 0 color-mix(in oklab, var(--primary) 45%, transparent); } 100% { box-shadow: 0 0 0 28px transparent; } }
+.ds-success { animation: ds-success-ring 520ms cubic-bezier(.2,.8,.2,1) both, ds-success-glow 1400ms ease-out 300ms 2; }
+@media (prefers-reduced-motion: reduce) {
+  .ds-lift, .ds-lift:hover { transition: none; transform: none; }
+  .ds-enter, .ds-success { animation: none !important; }
+}

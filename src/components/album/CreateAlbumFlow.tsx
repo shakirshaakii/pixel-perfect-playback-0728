@@ -21,6 +21,11 @@ import {
 } from "@/lib/album-model";
 
 type CreateAlbumFlowProps = {
+  /** Project data to start from (names, date, events, verified uploads). */
+  initialDraft?: AlbumDraft;
+  initialStep?: number;
+  onDraftChange?: (draft: AlbumDraft) => void;
+  backLabel?: string;
   onBack: () => void;
   onPublished: (album: Album) => void;
   onDone: () => void;
@@ -35,10 +40,29 @@ export function firstInvalidStep(draft: AlbumDraft, upTo: number): number {
   return -1;
 }
 
-export function CreateAlbumFlow({ onBack, onPublished, onDone }: CreateAlbumFlowProps) {
-  const [draft, setDraft] = useState<AlbumDraft>(emptyDraft);
-  const [step, setStep] = useState(0);
-  const [visited, setVisited] = useState(0);
+function startingDraft(initial: AlbumDraft | undefined, step: number): AlbumDraft {
+  const draft = initial ?? emptyDraft;
+  if (step >= 2 && !draft.build && !validateStep(1, draft)) {
+    const build = initialBuild(draft);
+    return { ...draft, build, coverUploadId: build.cover.photoId };
+  }
+  return draft;
+}
+
+export function CreateAlbumFlow({ initialDraft, initialStep = 0, onDraftChange, backLabel = "Back to albums", onBack, onPublished, onDone }: CreateAlbumFlowProps) {
+  const [draft, setDraft] = useState<AlbumDraft>(() => startingDraft(initialDraft, initialStep));
+  const [step, setStep] = useState(() => {
+    const start = startingDraft(initialDraft, initialStep);
+    const blocked = firstInvalidStep(start, initialStep);
+    return blocked === -1 ? initialStep : blocked;
+  });
+  const [visited, setVisited] = useState(initialStep);
+
+  useEffect(() => {
+    onDraftChange?.(draft);
+    // Report every change; the caller stores it on the shared project record.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [draft]);
   const [error, setError] = useState<StepError | null>(null);
   const [notice, setNotice] = useState("");
   const [publishedLink, setPublishedLink] = useState("");
@@ -173,7 +197,7 @@ export function CreateAlbumFlow({ onBack, onPublished, onDone }: CreateAlbumFlow
       <div className="mb-6 flex items-center justify-between">
         <Button type="button" variant="ghost" onClick={onBack} className="-ml-3 h-10 gap-2 px-3 text-text-secondary">
           <ArrowLeft aria-hidden="true" className="size-4" />
-          Back to albums
+          {backLabel}
         </Button>
         <span className="text-xs font-medium text-text-secondary">
           Step {step + 1} of {creationSteps.length}

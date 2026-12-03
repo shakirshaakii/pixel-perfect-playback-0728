@@ -1,0 +1,214 @@
+import { useEffect, useState, type ReactNode } from "react";
+import { Link } from "@tanstack/react-router";
+import { Bell, ChevronRight, CircleHelp, Lightbulb, LifeBuoy, Loader2, PlayCircle, Search, Sparkles } from "lucide-react";
+
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { isEnabled } from "@/lib/features";
+import { initialsOf, relativeTime } from "@/lib/workspace-model";
+import { cn } from "@/lib/utils";
+
+import { CommandPalette } from "./CommandPalette";
+import { Chip } from "./kit";
+import { useWorkspace } from "./WorkspaceStore";
+
+
+const iconButton = "grid size-11 shrink-0 place-items-center rounded-full text-text-secondary transition-colors hover:bg-selected hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring";
+const glassPopover = "ds-glass w-72 rounded-2xl border-border p-2 text-foreground";
+
+export function SaveStatus() {
+  const { saving, savedAt, now } = useWorkspace();
+  return (
+    <span className="hidden items-center gap-2 text-xs text-text-secondary lg:flex" role="status" aria-live="polite" title="Demo data — kept until you reload the page">
+      {saving ? <Loader2 aria-hidden="true" className="size-3.5 animate-spin motion-reduce:animate-none" /> : <span aria-hidden="true" className="size-2 rounded-full bg-status-ready" />}
+      {saving ? "Saving…" : `Saved ${relativeTime(savedAt, Math.max(now, savedAt))}`}
+    </span>
+  );
+}
+
+function HelpMenu() {
+  const soon = (label: string, Icon: typeof PlayCircle, enabled: boolean) => (
+    <div className="flex min-h-11 items-center justify-between gap-3 rounded-xl px-3 text-sm text-text-secondary">
+      <span className="flex items-center gap-3"><Icon aria-hidden="true" className="size-4" strokeWidth={1.6} />{label}</span>
+      {enabled ? null : <Chip tone="soon">Coming soon</Chip>}
+    </div>
+  );
+  return (
+    <Popover>
+      <PopoverTrigger className={iconButton} aria-label="Help">
+        <CircleHelp aria-hidden="true" className="size-5" strokeWidth={1.6} />
+      </PopoverTrigger>
+      <PopoverContent align="end" className={glassPopover}>
+        <p className="px-3 pb-1 pt-2 text-[11px] font-semibold uppercase tracking-[0.14em] text-text-muted">Help</p>
+        {soon("Tutorials", PlayCircle, isEnabled("tutorials"))}
+        {soon("Share your idea", Lightbulb, isEnabled("ideaBoard"))}
+        <a href="mailto:support@dreamshooter.app" className="flex min-h-11 items-center gap-3 rounded-xl px-3 text-sm text-foreground hover:bg-selected focus-visible:outline-2 focus-visible:outline-ring">
+          <LifeBuoy aria-hidden="true" className="size-4 text-accent-text" strokeWidth={1.6} />
+          Contact support
+        </a>
+      </PopoverContent>
+    </Popover>
+  );
+}
+
+function Notifications() {
+  const { activity, now } = useWorkspace();
+  const items = activity.slice(0, 5);
+  return (
+    <Popover>
+      <PopoverTrigger className={iconButton} aria-label="Notifications">
+        <Bell aria-hidden="true" className="size-5" strokeWidth={1.6} />
+      </PopoverTrigger>
+      <PopoverContent align="end" className={cn(glassPopover, "w-80")}>
+        <p className="px-3 pb-1 pt-2 text-[11px] font-semibold uppercase tracking-[0.14em] text-text-muted">Notifications</p>
+        {items.length ? (
+          <ul>
+            {items.map((item) => (
+              <li key={item.id} className="rounded-xl px-3 py-2.5">
+                <p className="text-sm text-foreground">{item.text}</p>
+                <p className="mt-0.5 text-xs text-text-muted">{relativeTime(item.at, now)}</p>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p className="px-3 py-6 text-center text-sm text-text-secondary">You’re all caught up.</p>
+        )}
+      </PopoverContent>
+    </Popover>
+  );
+}
+
+function AvatarMenu() {
+  const { profile } = useWorkspace();
+  const item = "min-h-11 cursor-pointer rounded-xl px-3 text-sm focus:bg-selected";
+  return (
+    <DropdownMenu>
+      <DropdownMenuTrigger className="grid size-11 shrink-0 place-items-center rounded-full border border-border bg-panel text-xs font-semibold text-foreground focus-visible:outline-2 focus-visible:outline-ring" aria-label="Studio menu">
+        {initialsOf(profile.name)}
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="end" className={cn(glassPopover, "w-60")}>
+        <DropdownMenuLabel className="px-3 py-2">
+          <span className="block truncate text-sm font-medium text-foreground">{profile.name}</span>
+          <span className="block truncate text-xs font-normal text-text-secondary">{profile.email}</span>
+        </DropdownMenuLabel>
+        <DropdownMenuSeparator className="bg-border" />
+        <DropdownMenuItem asChild className={item}><Link to="/studio-profile">Studio Profile</Link></DropdownMenuItem>
+        <DropdownMenuItem asChild className={item}><Link to="/integrations">Integrations</Link></DropdownMenuItem>
+        <DropdownMenuItem asChild className={item}><Link to="/media">Media Library</Link></DropdownMenuItem>
+        <DropdownMenuItem disabled className={cn(item, "justify-between")}>Settings <Chip tone="soon">Soon</Chip></DropdownMenuItem>
+        <DropdownMenuSeparator className="bg-border" />
+        <DropdownMenuItem disabled className={cn(item, "justify-between")}>Sign out <span className="text-[11px] text-text-muted">No accounts yet</span></DropdownMenuItem>
+      </DropdownMenuContent>
+    </DropdownMenu>
+  );
+}
+
+export const crumbLink = "rounded-sm hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring";
+
+/** items: links for the parents (styled with crumbLink), then the current page's name as text. */
+export function Breadcrumbs({ items }: { items: ReactNode[] }) {
+  return (
+    <nav aria-label="Breadcrumb" className="mb-6 min-w-0">
+      <ol className="flex min-w-0 items-center gap-1.5 text-xs text-text-secondary">
+        {items.map((crumb, index) => {
+          const last = index === items.length - 1;
+          return (
+            <li key={index} className={cn("flex min-w-0 items-center gap-1.5", last ? "" : "shrink-0")}>
+              {last ? <span aria-current="page" className="truncate text-foreground">{crumb}</span> : crumb}
+              {!last ? <ChevronRight aria-hidden="true" className="size-3.5 shrink-0 text-text-muted" /> : null}
+            </li>
+          );
+        })}
+      </ol>
+    </nav>
+  );
+}
+
+/** Extension slot: future announcements, tips or tutorials. Renders nothing while empty. */
+export function HighlightsStrip({ items }: { items: { id: string; title: string; body: string }[] }) {
+  if (!items.length) return null;
+  return (
+    <div className="mb-8 flex gap-3 overflow-x-auto pb-1">
+      {items.map((item) => (
+        <div key={item.id} className="min-w-[260px] rounded-card border border-border bg-panel px-4 py-3">
+          <p className="text-sm font-medium text-foreground">{item.title}</p>
+          <p className="mt-0.5 text-xs text-text-secondary">{item.body}</p>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+/** Extension slot: a quiet footer row that can hold future links. */
+export function WorkspaceFooter({ links }: { links?: ReactNode }) {
+  return (
+    <footer className="mx-auto mt-16 flex max-w-[1200px] flex-wrap items-center justify-between gap-3 border-t border-border px-4 py-6 text-xs text-text-muted sm:px-8">
+      <span>Dreamshooter · sample data on this device until accounts arrive</span>
+      {links ? <nav aria-label="Workspace links" className="flex gap-4">{links}</nav> : null}
+    </footer>
+  );
+}
+
+export function AppHeader() {
+  const [open, setOpen] = useState(false);
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
+        event.preventDefault();
+        setOpen((value) => !value);
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
+
+  return (
+    <>
+      <header className="ds-glass sticky top-0 z-40 rounded-none border-x-0 border-t-0">
+        <div className="mx-auto grid h-16 max-w-[1200px] grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 px-4 sm:px-8">
+          <Link to="/workspace" className="flex min-w-0 items-center gap-2.5 rounded-full focus-visible:outline-2 focus-visible:outline-ring" aria-label="Dreamshooter workspace home">
+            <span className="grid size-9 shrink-0 place-items-center rounded-full bg-selected text-accent-text">
+              <Sparkles aria-hidden="true" className="size-[18px]" strokeWidth={1.6} />
+            </span>
+            <span className="hidden font-display text-[24px] leading-none text-foreground sm:inline">Dreamshooter</span>
+          </Link>
+          <div className="flex justify-center">
+            <button
+              type="button"
+              onClick={() => setOpen(true)}
+              className="hidden h-11 w-full max-w-[440px] items-center gap-3 rounded-full border border-border bg-panel/80 px-4 text-left text-sm text-text-muted transition-colors hover:border-border-strong focus-visible:outline-2 focus-visible:outline-ring md:flex"
+            >
+              <Search aria-hidden="true" className="size-4 shrink-0" strokeWidth={1.7} />
+              <span className="min-w-0 flex-1 truncate">Search projects, couples, files…</span>
+              <kbd className="shrink-0 rounded-md border border-border px-1.5 py-0.5 font-sans text-[11px] text-text-secondary">⌘K</kbd>
+            </button>
+          </div>
+          <div className="flex items-center gap-1">
+            <SaveStatus />
+            <button type="button" onClick={() => setOpen(true)} className={cn(iconButton, "md:hidden")} aria-label="Search">
+              <Search aria-hidden="true" className="size-5" strokeWidth={1.6} />
+            </button>
+            <Notifications />
+            <HelpMenu />
+            <AvatarMenu />
+          </div>
+        </div>
+      </header>
+      <CommandPalette open={open} onOpenChange={setOpen} />
+    </>
+  );
+}
+
+/** Shared page frame: glass header, breadcrumb, 1200px content column, footer row. */
+export function AppShell({ crumbs, children, wide }: { crumbs?: ReactNode[]; children: ReactNode; wide?: boolean }) {
+  return (
+    <div className="ds-page min-h-screen text-foreground">
+      <AppHeader />
+      <main className={cn("ds-enter mx-auto px-4 pb-28 pt-6 sm:px-8 sm:pt-8", wide ? "max-w-[1400px]" : "max-w-[1200px]")}>
+        {crumbs?.length ? <Breadcrumbs items={crumbs} /> : null}
+        {children}
+      </main>
+      <WorkspaceFooter />
+    </div>
+  );
+}

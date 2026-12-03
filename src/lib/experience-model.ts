@@ -1,4 +1,5 @@
 /** Experience Studio model: config, the 10-second opening, slideshow selection, timeline, checklist and publishing. Pure functions only. */
+import type { StudioIdentity } from "@/lib/album-model";
 import {
   findTrack,
   paces,
@@ -97,7 +98,8 @@ export type ExperienceConfig = {
   guest: { autoOpenVisits: number; skipIntro: boolean; replay: boolean; soundControl: boolean; fullscreen: boolean; autoEnter: boolean; allowSkip: boolean };
 };
 
-export type PublishedVersion = { version: number; at: string; config: ExperienceConfig };
+/** studio = the studio identity at publish time, so later profile edits never reach guests. */
+export type PublishedVersion = { version: number; at: string; config: ExperienceConfig; studio?: StudioIdentity };
 
 export function welcomeMessage(names: string): string {
   return names ? `Welcome to the wedding of ${names}` : "Welcome to our wedding story";
@@ -284,9 +286,11 @@ export function layoutWarnings(config: ExperienceConfig, ctx: StudioContext, por
   return out;
 }
 
-export function publishVersion(versions: PublishedVersion[], config: ExperienceConfig, at: Date): PublishedVersion[] {
+export function publishVersion(versions: PublishedVersion[], config: ExperienceConfig, at: Date, studio?: StudioIdentity): PublishedVersion[] {
   const snapshot = JSON.parse(JSON.stringify(config)) as ExperienceConfig;
-  return [...versions, { version: versions.length + 1, at: at.toISOString(), config: snapshot }];
+  const entry: PublishedVersion = { version: versions.length + 1, at: at.toISOString(), config: snapshot };
+  if (studio) entry.studio = { ...studio };
+  return [...versions, entry];
 }
 
 export function liveVersion(versions: PublishedVersion[]): PublishedVersion | undefined {

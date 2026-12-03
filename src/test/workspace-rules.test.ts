@@ -1,0 +1,139 @@
+import { describe, expect, it } from "vitest";
+
+import * as Q from "@/lib/upload-queue";
+import {
+  albumDraftFromProject,
+  archiveProject,
+  canCreateEvent,
+  changeWeddingDate,
+  duplicateProject,
+  filterProjects,
+  greeting,
+  newEventProject,
+  recentWorks,
+  restoreProject,
+  sampleProjects,
+  searchWorkspace,
+  sortProjects,
+  type Project,
+} from "@/lib/workspace-model";
+
+const NOW = 1_800_000_000_000;
+const none = { q: "", category: "", status: "", tag: "" };
+
+describe("Home", () => {
+  it("greets by time of day", () => {
+    expect(greeting(8)).toBe("Good morning");
+    expect(greeting(14)).toBe("Good afternoon");
+    expect(greeting(20)).toBe("Good evening");
+    expect(greeting(2)).toBe("Good evening");
+  });
+  it("Recent Works shows at most 4, newest edit first, never archived", () => {
+    const list = recentWorks([...sampleProjects(NOW), ...sampleProjects(NOW).map((p) => ({ ...p, id: `${p.id}-2` }))]);
+    expect(list.length).toBe(4);
+    expect(list.every((p) => p.status !== "Archived")).toBe(true);
+    expect(list[0]!.updatedAt).toBeGreaterThanOrEqual(list[1]!.updatedAt);
+  });
+});
+
+describe("Project Library", () => {
+  const projects = sampleProjects(NOW);
+  it("hides archived projects unless filtered by Archived", () => {
+    expect(filterProjects(projects, none).some((p) => p.status === "Archived")).toBe(false);
+    expect(filterProjects(projects, { ...none, status: "Archived" }).map((p) => p.id)).toEqual(["nila-arun"]);
+  });
+  it("filters by category, tag and search text", () => {
+    expect(filterProjects(projects, { ...none, category: "Engagement" }).map((p) => p.id)).toEqual(["meera-dev"]);
+    expect(filterProjects(projects, { ...none, tag: "Kerala" }).length).toBe(2);
+    expect(filterProjects(projects, { ...none, q: "aisha" }).map((p) => p.id)).toEqual(["aisha-fahad"]);
+  });
+  it("sorts A–Z by couple name", () => {
+    expect(sortProjects(filterProjects(projects, none), "az").map((p) => p.partner1)).toEqual(["Aisha", "Hana", "Meera"]);
+  });
+  it("archive then restore returns the previous status", () => {
+    const published = projects.find((p) => p.status === "Published")!;
+    const archived = archiveProject(published, NOW);
+    expect(archived.status).toBe("Archived");
+    expect(restoreProject(archived, NOW).status).toBe("Published");
+  });
+  it("a duplicate is never published and has no published versions", () => {
+    const p: Project = { ...projects.find((x) => x.status === "Published")!, album: null };
+    const copy = duplicateProject(p, "copy", NOW);
+    expect(copy.status).not.toBe("Published");
+    expect(copy.id).toBe("copy");
+  });
+});
+
+describe("Global search", () => {
+  it("groups couples, events and files", () => {
+    const hits = searchWorkspace("nikah", sampleProjects(NOW), []);
+    expect(hits.some((h) => h.group === "Events" && h.projectId === "aisha-fahad")).toBe(true);
+    expect(searchWorkspace("", sampleProjects(NOW), [])).toEqual([]);
+  });
+});
+
+describe("Event flow", () => {
+  it("Create needs both names", () => {
+    expect(canCreateEvent({ partner1: "Aisha", partner2: " " })).toBe(false);
+    expect(canCreateEvent({ partner1: "Aisha", partner2: "Fahad" })).toBe(true);
+  });
+  it("changing the wedding date updates the album date but not its design", () => {
+    const p = newEventProject({ partner1: "Aisha", partner2: "Fahad", date: "2026-12-20" }, "e1", NOW);
+    const withAlbum = { ...p, album: albumDraftFromProject(p, []) };
+    const designed = { ...withAlbum, album: { ...withAlbum.album, layout: "grid" as const } };
+    const moved = changeWeddingDate(designed, "2027-01-05", NOW);
+    expect(moved.date).toBe("2027-01-05");
+    expect(moved.album?.date).toBe("2027-01-05");
+    expect(moved.album?.layout).toBe("grid");
+  });
+  it("the Gallery Builder opens with names, date, events and verified files filled in", () => {
+    const p = { ...newEventProject({ partner1: "Aisha", partner2: "Fahad", date: "2026-12-20" }, "e1", NOW), upload: { mode: "multiple" as const, events: ["Mehendi", "Nikah"] } };
+    const draft = albumDraftFromProject(p, [{ id: "q1", name: "a.jpg", url: "blob:a", isSample: false }]);
+    expect(draft.title).toBe("Aisha & Fahad");
+    expect(draft.date).toBe("2026-12-20");
+    expect(draft.eventMode).toBe("Multiple events");
+    expect(draft.events).toEqual(["Mehendi", "Nikah"]);
+    expect(draft.uploads.map((u) => [u.id, u.status])).toEqual([["q1", "complete"]]);
+    expect(albumDraftFromProject({ ...p, album: draft }, [{ id: "q1", name: "a.jpg", url: "blob:a", isSample: false }]).uploads.length).toBe(1);
+  });
+});
+
+describe("Upload Manager", () => {
+  const file = (id: string, size = 2 * Q.CHUNK_BYTES): Q.QueueItem => ({ id, projectId: "p", event: "Wedding", name: `${id}.jpg`, size, type: "image/jpeg", url: "", isSample: false, status: "queued", sent: 0, attempts: 0 });
+  it("uploads at most 3 files in parallel", () => {
+    const items = Q.tick([file("a"), file("b"), file("c"), file("d")], 1, { online: true, bytesPerSecond: 1 });
+    expect(items.filter((i) => i.status === "uploading").length).toBe(3);
+    expect(items[3]!.status).toBe("queued");
+  });
+  it("never shows success before a file is verified", () => {
+    const sent = Q.tick([file("a")], 10_000, { online: true, bytesPerSecond: 10 * Q.CHUNK_BYTES });
+    expect(sent[0]!.status).toBe("verifying");
+    expect(Q.stats(sent).phase).toBe("verifying");
+    expect(Q.stats(Q.markVerified(sent, "a", { ok: true })).phase).toBe("done");
+    const bad = Q.markVerified(sent, "a", { ok: false, error: "broken" });
+    expect(Q.stats(bad).phase).toBe("partial");
+  });
+  it("waits while offline and continues once back online", () => {
+    const start = Q.tick([file("a")], 100, { online: true, bytesPerSecond: Q.CHUNK_BYTES });
+    const offline = Q.tick(start, 5_000, { online: false, bytesPerSecond: Q.CHUNK_BYTES });
+    expect(offline).toEqual(start);
+    expect(Q.tick(offline, 100, { online: true, bytesPerSecond: Q.CHUNK_BYTES })[0]!.sent).toBeGreaterThan(start[0]!.sent);
+  });
+  it("pause resumes from the last whole chunk; retry starts a failed file again", () => {
+    const moving = Q.tick([file("a", 4 * Q.CHUNK_BYTES)], 1500, { online: true, bytesPerSecond: Q.CHUNK_BYTES });
+    const paused = Q.pause(moving);
+    expect(paused[0]!.status).toBe("paused");
+    expect(paused[0]!.sent).toBe(Q.CHUNK_BYTES);
+    expect(Q.resume(paused)[0]!.status).toBe("queued");
+    const failed: Q.QueueItem[] = [{ ...file("b"), status: "failed", error: "x", sent: 10 }];
+    const retried = Q.retry(failed);
+    expect(retried[0]!.status).toBe("queued");
+    expect(retried[0]!.sent).toBe(0);
+    expect(retried[0]!.attempts).toBe(1);
+  });
+  it("only photos and videos are accepted", () => {
+    expect(Q.isSupportedType("image/heic")).toBe(true);
+    expect(Q.isSupportedType("video/mp4")).toBe(true);
+    expect(Q.isSupportedType("application/pdf")).toBe(false);
+  });
+});

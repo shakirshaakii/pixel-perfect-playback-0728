@@ -1,7 +1,8 @@
 /** The one experience engine: editor preview and guest player both render frames from elapsed time with this component. */
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 
-import { formatAlbumDate, studioProfile } from "@/lib/album-model";
+import { useStudio } from "@/components/StudioIdentity";
+import { formatAlbumDate } from "@/lib/album-model";
 import {
   OPENING_SECONDS,
   TRANSITION_SECONDS,
@@ -181,6 +182,7 @@ export function ExperienceFrame({ config, photos, ctx, time, className, onExplor
 
 function OpeningScene({ config, ctx, cover, time, fontFamily, italic, weight }: { config: ExperienceConfig; ctx: StudioContext; cover: StudioPhoto | undefined; time: number; fontFamily: string; italic: boolean; weight: number }) {
   const o = config.opening;
+  const studioProfile = useStudio();
   const f = openingFrame(o.templateId, time, o.variation);
   const [a, b] = ctx.names.split(" & ");
   const initials = `${a?.[0] ?? ""}${b?.[0] ?? ""}`;
@@ -235,6 +237,7 @@ function OpeningScene({ config, ctx, cover, time, fontFamily, italic, weight }: 
 
 function OutroScene({ config, photos, bg, color, fontFamily, onExplore }: { config: ExperienceConfig; photos: StudioPhoto[]; bg: string; color: string; fontFamily: string; onExplore?: (() => void) | undefined }) {
   const o = config.outro;
+  const studioProfile = useStudio();
   const picks = (o.picks.length ? o.picks.map((id) => photos.find((p) => p.id === id)).filter((p): p is StudioPhoto => Boolean(p)) : photos.slice(0, 4)).slice(0, 4);
   const contact = [o.show.instagram ? o.instagram || studioProfile.instagram : "", o.show.website ? o.website || studioProfile.website : "", o.show.phone ? studioProfile.phone : "", o.show.email ? studioProfile.email : ""].filter(Boolean);
   return (

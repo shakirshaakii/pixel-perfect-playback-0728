@@ -10,33 +10,182 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as BusinessRouteImport } from './routes/business'
+import { Route as IntegrationsRouteImport } from './routes/integrations'
+import { Route as MediaRouteImport } from './routes/media'
+import { Route as StudioProfileRouteImport } from './routes/studio-profile'
+import { Route as WebsiteRouteImport } from './routes/website'
+import { Route as WorkspaceIndexRouteImport } from './routes/workspace/index'
+import { Route as WorkspaceProjectsRouteImport } from './routes/workspace/projects'
+import { Route as WorkspaceEventNewRouteImport } from './routes/workspace/event/new'
+import { Route as WorkspaceEventIdIndexRouteImport } from './routes/workspace/event/$id/index'
+import { Route as WorkspaceEventIdAlbumIndexRouteImport } from './routes/workspace/event/$id/album/index'
+import { Route as WorkspaceEventIdAlbumUploadRouteImport } from './routes/workspace/event/$id/album/upload'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const BusinessRoute = BusinessRouteImport.update({
+  id: '/business',
+  path: '/business',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const IntegrationsRoute = IntegrationsRouteImport.update({
+  id: '/integrations',
+  path: '/integrations',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const MediaRoute = MediaRouteImport.update({
+  id: '/media',
+  path: '/media',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const StudioProfileRoute = StudioProfileRouteImport.update({
+  id: '/studio-profile',
+  path: '/studio-profile',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const WebsiteRoute = WebsiteRouteImport.update({
+  id: '/website',
+  path: '/website',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const WorkspaceIndexRoute = WorkspaceIndexRouteImport.update({
+  id: '/workspace/',
+  path: '/workspace/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const WorkspaceProjectsRoute = WorkspaceProjectsRouteImport.update({
+  id: '/workspace/projects',
+  path: '/workspace/projects',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const WorkspaceEventNewRoute = WorkspaceEventNewRouteImport.update({
+  id: '/workspace/event/new',
+  path: '/workspace/event/new',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const WorkspaceEventIdIndexRoute = WorkspaceEventIdIndexRouteImport.update({
+  id: '/workspace/event/$id/',
+  path: '/workspace/event/$id/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const WorkspaceEventIdAlbumIndexRoute =
+  WorkspaceEventIdAlbumIndexRouteImport.update({
+    id: '/workspace/event/$id/album/',
+    path: '/workspace/event/$id/album/',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const WorkspaceEventIdAlbumUploadRoute =
+  WorkspaceEventIdAlbumUploadRouteImport.update({
+    id: '/workspace/event/$id/album/upload',
+    path: '/workspace/event/$id/album/upload',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/business': typeof BusinessRoute
+  '/integrations': typeof IntegrationsRoute
+  '/media': typeof MediaRoute
+  '/studio-profile': typeof StudioProfileRoute
+  '/website': typeof WebsiteRoute
+  '/workspace/projects': typeof WorkspaceProjectsRoute
+  '/workspace/': typeof WorkspaceIndexRoute
+  '/workspace/event/new': typeof WorkspaceEventNewRoute
+  '/workspace/event/$id/': typeof WorkspaceEventIdIndexRoute
+  '/workspace/event/$id/album/upload': typeof WorkspaceEventIdAlbumUploadRoute
+  '/workspace/event/$id/album/': typeof WorkspaceEventIdAlbumIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/business': typeof BusinessRoute
+  '/integrations': typeof IntegrationsRoute
+  '/media': typeof MediaRoute
+  '/studio-profile': typeof StudioProfileRoute
+  '/website': typeof WebsiteRoute
+  '/workspace/projects': typeof WorkspaceProjectsRoute
+  '/workspace': typeof WorkspaceIndexRoute
+  '/workspace/event/new': typeof WorkspaceEventNewRoute
+  '/workspace/event/$id': typeof WorkspaceEventIdIndexRoute
+  '/workspace/event/$id/album/upload': typeof WorkspaceEventIdAlbumUploadRoute
+  '/workspace/event/$id/album': typeof WorkspaceEventIdAlbumIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/business': typeof BusinessRoute
+  '/integrations': typeof IntegrationsRoute
+  '/media': typeof MediaRoute
+  '/studio-profile': typeof StudioProfileRoute
+  '/website': typeof WebsiteRoute
+  '/workspace/projects': typeof WorkspaceProjectsRoute
+  '/workspace/': typeof WorkspaceIndexRoute
+  '/workspace/event/new': typeof WorkspaceEventNewRoute
+  '/workspace/event/$id/': typeof WorkspaceEventIdIndexRoute
+  '/workspace/event/$id/album/upload': typeof WorkspaceEventIdAlbumUploadRoute
+  '/workspace/event/$id/album/': typeof WorkspaceEventIdAlbumIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/'
+  fullPaths:
+    | '/'
+    | '/business'
+    | '/integrations'
+    | '/media'
+    | '/studio-profile'
+    | '/website'
+    | '/workspace/projects'
+    | '/workspace/'
+    | '/workspace/event/new'
+    | '/workspace/event/$id/'
+    | '/workspace/event/$id/album/upload'
+    | '/workspace/event/$id/album/'
   fileRoutesByTo: FileRoutesByTo
-  to: '/'
-  id: '__root__' | '/'
+  to:
+    | '/'
+    | '/business'
+    | '/integrations'
+    | '/media'
+    | '/studio-profile'
+    | '/website'
+    | '/workspace/projects'
+    | '/workspace'
+    | '/workspace/event/new'
+    | '/workspace/event/$id'
+    | '/workspace/event/$id/album/upload'
+    | '/workspace/event/$id/album'
+  id:
+    | '__root__'
+    | '/'
+    | '/business'
+    | '/integrations'
+    | '/media'
+    | '/studio-profile'
+    | '/website'
+    | '/workspace/projects'
+    | '/workspace/'
+    | '/workspace/event/new'
+    | '/workspace/event/$id/'
+    | '/workspace/event/$id/album/upload'
+    | '/workspace/event/$id/album/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  BusinessRoute: typeof BusinessRoute
+  IntegrationsRoute: typeof IntegrationsRoute
+  MediaRoute: typeof MediaRoute
+  StudioProfileRoute: typeof StudioProfileRoute
+  WebsiteRoute: typeof WebsiteRoute
+  WorkspaceProjectsRoute: typeof WorkspaceProjectsRoute
+  WorkspaceIndexRoute: typeof WorkspaceIndexRoute
+  WorkspaceEventNewRoute: typeof WorkspaceEventNewRoute
+  WorkspaceEventIdIndexRoute: typeof WorkspaceEventIdIndexRoute
+  WorkspaceEventIdAlbumUploadRoute: typeof WorkspaceEventIdAlbumUploadRoute
+  WorkspaceEventIdAlbumIndexRoute: typeof WorkspaceEventIdAlbumIndexRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -48,11 +197,99 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/business': {
+      id: '/business'
+      path: '/business'
+      fullPath: '/business'
+      preLoaderRoute: typeof BusinessRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/integrations': {
+      id: '/integrations'
+      path: '/integrations'
+      fullPath: '/integrations'
+      preLoaderRoute: typeof IntegrationsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/media': {
+      id: '/media'
+      path: '/media'
+      fullPath: '/media'
+      preLoaderRoute: typeof MediaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/studio-profile': {
+      id: '/studio-profile'
+      path: '/studio-profile'
+      fullPath: '/studio-profile'
+      preLoaderRoute: typeof StudioProfileRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/website': {
+      id: '/website'
+      path: '/website'
+      fullPath: '/website'
+      preLoaderRoute: typeof WebsiteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/workspace/': {
+      id: '/workspace/'
+      path: '/workspace'
+      fullPath: '/workspace/'
+      preLoaderRoute: typeof WorkspaceIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/workspace/projects': {
+      id: '/workspace/projects'
+      path: '/workspace/projects'
+      fullPath: '/workspace/projects'
+      preLoaderRoute: typeof WorkspaceProjectsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/workspace/event/new': {
+      id: '/workspace/event/new'
+      path: '/workspace/event/new'
+      fullPath: '/workspace/event/new'
+      preLoaderRoute: typeof WorkspaceEventNewRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/workspace/event/$id/': {
+      id: '/workspace/event/$id/'
+      path: '/workspace/event/$id'
+      fullPath: '/workspace/event/$id/'
+      preLoaderRoute: typeof WorkspaceEventIdIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/workspace/event/$id/album/': {
+      id: '/workspace/event/$id/album/'
+      path: '/workspace/event/$id/album'
+      fullPath: '/workspace/event/$id/album/'
+      preLoaderRoute: typeof WorkspaceEventIdAlbumIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/workspace/event/$id/album/upload': {
+      id: '/workspace/event/$id/album/upload'
+      path: '/workspace/event/$id/album/upload'
+      fullPath: '/workspace/event/$id/album/upload'
+      preLoaderRoute: typeof WorkspaceEventIdAlbumUploadRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  BusinessRoute: BusinessRoute,
+  IntegrationsRoute: IntegrationsRoute,
+  MediaRoute: MediaRoute,
+  StudioProfileRoute: StudioProfileRoute,
+  WebsiteRoute: WebsiteRoute,
+  WorkspaceProjectsRoute: WorkspaceProjectsRoute,
+  WorkspaceIndexRoute: WorkspaceIndexRoute,
+  WorkspaceEventNewRoute: WorkspaceEventNewRoute,
+  WorkspaceEventIdIndexRoute: WorkspaceEventIdIndexRoute,
+  WorkspaceEventIdAlbumUploadRoute: WorkspaceEventIdAlbumUploadRoute,
+  WorkspaceEventIdAlbumIndexRoute: WorkspaceEventIdAlbumIndexRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

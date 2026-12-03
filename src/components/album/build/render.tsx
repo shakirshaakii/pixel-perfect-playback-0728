@@ -1,7 +1,8 @@
 import { useEffect, type CSSProperties, type MouseEvent, type ReactNode } from "react";
 import { Download, Heart, Lock, Play, Star } from "lucide-react";
 
-import { formatAlbumDate, studioProfile } from "@/lib/album-model";
+import { useStudio } from "@/components/StudioIdentity";
+import { formatAlbumDate } from "@/lib/album-model";
 import { findLockup, findPalette, findTemplate, type FrameId, type Lockup } from "@/lib/build-presets";
 import { findPhoto, formatDuration, livePhotos, type AlbumVideo, type BuildPhoto, type BuildState } from "@/lib/build-model";
 import { loadGoogleFont } from "@/lib/font-loader";
@@ -215,6 +216,7 @@ const positions = [
 
 export function WatermarkMark({ watermark, scale = 1 }: { watermark: BuildState["watermark"]; scale?: number }) {
   const size = watermark.size * scale;
+  const studioProfile = useStudio();
   const common: CSSProperties = { opacity: watermark.opacity / 100, color: "#FFFFFF", textShadow: "0 1px 4px rgba(0,0,0,0.4)" };
   let mark: ReactNode;
   if (watermark.mode === "logo" && watermark.logoUrl) {
@@ -333,6 +335,7 @@ export type AlbumRenderProps = {
 
 export function AlbumRender({ state, names, date, events, narrow = false, only, onCoverClick }: AlbumRenderProps) {
   const base = findTemplate(state.templateId);
+  const studioProfile = useStudio();
   const palette = findPalette(state.customize.paletteId);
   const template = palette ? { ...base, ...palette, id: base.id, name: base.name } : base;
   const accent = state.customize.brandColor ?? template.accent;

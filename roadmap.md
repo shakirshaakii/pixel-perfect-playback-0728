@@ -8,3 +8,7 @@
 - [ ] Real face detection, video uploads and client favourites (sample data until a backend exists).
 - [ ] Licensed music files for the studio track list (synthesised stand-in plays until then).
 - [ ] Real publishing, subdomain registration and custom-domain connection (needs a backend).
+- [x] Main Workspace Phase 1: design tokens + kit, app shell, Home, Project Library, ⌘K search, Studio Profile, Integrations list, Media Library.
+- [x] Main Workspace Phase 2: Create Event, event workspace, album upload (single + multiple), Upload Manager, hand-off to Gallery Builder.
+- [ ] Save workspace data for real (accounts, storage, real uploads) — waiting on the user's go-ahead.
+- [ ] Website and Business editors, Invitation, Live Event (not in this pass).
