@@ -4,7 +4,7 @@ import { ArrowLeft, ArrowRight, Check } from "lucide-react";
 import { BuildStep, initialBuild } from "@/components/album/BuildStep";
 import { CelebrationScreen } from "@/components/album/CelebrationScreen";
 import { DetailsStep } from "@/components/album/DetailsStep";
-import { ExperienceStep } from "@/components/album/ExperienceStep";
+import { ExperienceStudio } from "@/components/album/experience/ExperienceStudio";
 import { PublishStep } from "@/components/album/PublishStep";
 import { UploadStep } from "@/components/album/UploadStep";
 import { Button } from "@/components/ui/button";
@@ -152,6 +152,14 @@ export function CreateAlbumFlow({ onBack, onPublished, onDone }: CreateAlbumFlow
       </nav>
   );
 
+  if (step === 3) {
+    return (
+      <main>
+        <ExperienceStudio draft={draft} update={update} onContinue={() => goTo(4)} onBack={() => goTo(2)} />
+      </main>
+    );
+  }
+
   if (step === 2) {
     return (
       <main>
@@ -182,7 +190,6 @@ export function CreateAlbumFlow({ onBack, onPublished, onDone }: CreateAlbumFlow
 
       {step === 0 ? <DetailsStep draft={draft} update={update} error={error} /> : null}
       {step === 1 ? <UploadStep draft={draft} update={update} error={error} onNotice={setNotice} /> : null}
-      {step === 3 ? <ExperienceStep draft={draft} update={update} /> : null}
       {step === 4 ? (
         <PublishStep draft={draft} update={update} error={error} onNotice={setNotice} onPublish={publish} />
       ) : null}

@@ -22,13 +22,22 @@ import {
   type AlbumDraft,
   type StepError,
 } from "@/lib/album-model";
-import {
-  findMotion,
-  findMusic,
-  openingPresets,
-  slideshowPresets,
-  transitionPresets,
-} from "@/lib/experience-presets";
+import { liveVersion, slideOrder, type ExperienceConfig } from "@/lib/experience-model";
+import { findTrack, openingTemplates, slideStyles } from "@/lib/studio-presets";
+import { studioPhotos } from "@/components/album/experience/ExperienceStudio";
+
+function experienceRows(draft: AlbumDraft): [string, string][] {
+  const x: ExperienceConfig | null = draft.experience;
+  if (!x) return [["Experience", "Not set up yet"]];
+  const live = liveVersion(draft.experienceVersions);
+  const music = x.sound.mode === "none" ? "No audio" : x.sound.customUrl ? x.sound.customName : findTrack(x.sound.trackId)?.title ?? "—";
+  return [
+    ["Opening", openingTemplates.find((t) => t.id === x.opening.templateId)?.name ?? "—"],
+    ["Slideshow", `${slideStyles.find((s) => s.id === x.slideshow.styleId)?.name ?? "—"} · ${slideOrder(x, studioPhotos(draft)).length} photos`],
+    ["Music", music],
+    ["Experience", live ? `v${live.version} live` : "Not published"],
+  ];
+}
 
 type PublishStepProps = {
   draft: AlbumDraft;
@@ -70,10 +79,7 @@ export function PublishStep({ draft, update, error, onNotice, onPublish }: Publi
     ["Date", formatAlbumDate(draft.date)],
     ["Photos", `${completeUploads(draft).length} · ${buildPages(draft).length} pages`],
     ["Template", draft.build ? findTemplate(draft.build.templateId).name : "Ivory"],
-    ["Opening", findMotion(openingPresets, draft.openingId).name],
-    ["Slideshow", findMotion(slideshowPresets, draft.slideshowId).name],
-    ["Transition", findMotion(transitionPresets, draft.transitionId).name],
-    ["Music", findMusic(draft.musicId).name],
+    ...experienceRows(draft),
     ["Link active", `${formatDuration(draft.linkMonths)} · until ${formatAlbumDate(expiry.toISOString().slice(0, 10))}`],
   ];
 

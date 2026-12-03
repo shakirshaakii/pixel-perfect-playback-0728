@@ -245,3 +245,14 @@
 @keyframes ds-soft { from { opacity: 0.55; } to { opacity: 1; } }
 .ds-soft { animation: ds-soft 200ms ease-out both; }
 @media (prefers-reduced-motion: reduce) { .ds-soft { animation: none !important; } }
+
+/* Experience Studio: progress sweep on "Create Cinematic Slideshow". */
+@keyframes ds-arrange {
+  from { width: 0%; }
+  to { width: 100%; }
+}
+
+/* Two-handle trim: stacked range inputs where only the thumbs take clicks. */
+.ds-trim { appearance: none; background: transparent; pointer-events: none; }
+.ds-trim::-webkit-slider-thumb { appearance: none; pointer-events: auto; width: 6px; height: 32px; border-radius: 3px; background: #F1D9A8; cursor: ew-resize; }
+.ds-trim::-moz-range-thumb { pointer-events: auto; width: 6px; height: 32px; border: 0; border-radius: 3px; background: #F1D9A8; cursor: ew-resize; }

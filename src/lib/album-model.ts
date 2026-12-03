@@ -2,6 +2,7 @@ import ceremonyCover from "@/assets/dreamshooter-cover-ceremony.jpg.asset.json";
 import gardenCover from "@/assets/dreamshooter-cover-garden.jpg.asset.json";
 import receptionCover from "@/assets/dreamshooter-cover-reception.jpg.asset.json";
 import { findPhoto, isBuildReady, type BuildState } from "@/lib/build-model";
+import type { ExperienceConfig, PublishedVersion } from "@/lib/experience-model";
 
 export type AlbumStatus = "Draft" | "Live";
 
@@ -53,12 +54,8 @@ export type AlbumDraft = {
   password: string;
   allowDownloads: boolean;
   allowFavourites: boolean;
-  coupleMessage: string;
-  openingId: string;
-  slideshowId: string;
-  transitionId: string;
-  musicId: string;
-  thankYouMessage: string;
+  experience: ExperienceConfig | null;
+  experienceVersions: PublishedVersion[];
   linkMonths: number;
   domainMode: DomainMode;
   subdomain: string;
@@ -159,12 +156,8 @@ export const emptyDraft: AlbumDraft = {
   password: "",
   allowDownloads: true,
   allowFavourites: true,
-  coupleMessage: "",
-  openingId: "opening-1",
-  slideshowId: "slideshow-1",
-  transitionId: "transition-1",
-  musicId: "music-1",
-  thankYouMessage: "Thank you for choosing us to tell your story.",
+  experience: null,
+  experienceVersions: [],
   linkMonths: 6,
   domainMode: "subdomain",
   subdomain: "",
