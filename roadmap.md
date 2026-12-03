@@ -12,4 +12,10 @@
 - [x] Main Workspace Phase 2: Create Event, event workspace, album upload (single + multiple), Upload Manager, hand-off to Gallery Builder.
 - [x] Demo data that feels real: saved in the browser across reloads, simulated uploads, repository layer, Demo mode badge.
 - [ ] Connect the user's own backend and storage by replacing the repository implementations (waiting on the user).
-- [ ] Website and Business editors, Invitation, Live Event (not in this pass).
+- [ ] Website and Business editors, Live Event (not in this pass).
+- [x] Invitation Studio Phase 1: hub from the event, 90-template catalogue with search/filters/sort, shared 3-step editor (Details, Events, Wording, Photos, Design), undo/redo, change template, 10 built designs (5 cards, 3 websites, 2 videos).
+- [ ] Invitation Phase 2: card formats (portrait/square/story/landscape, front/back), PNG/PDF export, Web Share, matching cards per event (waiting on the user to continue).
+- [ ] Invitation Phase 3: website blocks (story, gallery layouts, music), RSVP + responses CSV, wishes moderation, publish with subdomain, QR and share message.
+- [ ] Invitation Phase 4: video scene strip, durations, transitions, music, shareable player link; MP4 only with a render service.
+- [ ] Invitation Phase 5: all 10 languages with RTL and proper fonts, guest language switcher, remaining 80 templates in batches.
+- [ ] Confirm the invitation phase order with the user (their brief's phase list was cut off).

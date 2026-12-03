@@ -3,6 +3,7 @@ import { toast } from "sonner";
 
 import { StudioIdentityProvider } from "@/components/StudioIdentity";
 import { samplePhotos, type AlbumDraft } from "@/lib/album-model";
+import type { Invitation } from "@/lib/invitation/model";
 import { repos, type BackendMode, type Session, type WorkspaceSettings } from "@/lib/repos";
 import * as Q from "@/lib/upload-queue";
 import {
@@ -52,6 +53,9 @@ type Store = {
   restore: (id: string) => void;
   remove: (id: string) => void;
   saveAlbum: (id: string, draft: AlbumDraft) => void;
+  invitations: Invitation[];
+  saveInvitation: (invitation: Invitation) => void;
+  removeInvitation: (id: string) => void;
   markPublished: (id: string, cover: string) => void;
   updateProfile: (patch: Partial<StudioProfile>) => void;
   addMedia: (files: File[], category: MediaCategory, folder: string) => MediaAsset[];
@@ -113,6 +117,7 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
   const [activity, setActivity] = useState<Activity[]>([]);
   const [profile, setProfile] = useState<StudioProfile>(sampleProfile);
   const [media, setMedia] = useState<MediaAsset[]>([]);
+  const [invitations, setInvitations] = useState<Invitation[]>([]);
   const [extraFolders, setExtraFolders] = useState<string[]>([]);
   const [queue, setQueue] = useState<Q.QueueItem[]>([]);
   const [online, setOnline] = useState(true);
@@ -153,14 +158,16 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
       repos.files.listMedia(),
       repos.settings.get(),
       repos.uploads.listQueue(),
-    ]).then(([sessionValue, projectList, activityList, profileValue, mediaList, settings, savedQueue]) => {
+      repos.invitations.list(),
+    ]).then(([sessionValue, projectList, activityList, profileValue, mediaList, settings, savedQueue, invitationList]) => {
       if (!alive) return;
       const restored = Q.restoreAfterReload(savedQueue);
       for (const id of new Set(restored.map((item) => item.projectId))) {
         const s = Q.stats(restored.filter((item) => item.projectId === id));
         if (s.phase === "done" || s.phase === "partial") finished.current.add(`${id}:${s.complete}:${s.failed}`);
       }
-      synced.current = { projects: new Map(projectList.map((p) => [p.id, p])), media: new Map(mediaList.map((m) => [m.id, m])), profile: profileValue, settings: JSON.stringify(settings) };
+      synced.current = { projects: new Map(projectList.map((p) => [p.id, p])), media: new Map(mediaList.map((m) => [m.id, m])), invitations: new Map(invitationList.map((i) => [i.id, i])), profile: profileValue, settings: JSON.stringify(settings) };
+      setInvitations(invitationList);
       setSession(sessionValue);
       setProjects(projectList);
       setActivity(activityList);
@@ -181,7 +188,7 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
   }, []);
 
   // Save changes back through the repositories: only rows that actually changed are written.
-  const synced = useRef<{ projects: Map<string, Project>; media: Map<string, MediaAsset>; profile: StudioProfile | null; settings: string }>({ projects: new Map(), media: new Map(), profile: null, settings: "" });
+  const synced = useRef<{ projects: Map<string, Project>; media: Map<string, MediaAsset>; invitations: Map<string, Invitation>; profile: StudioProfile | null; settings: string }>({ projects: new Map(), media: new Map(), invitations: new Map(), profile: null, settings: "" });
   useEffect(() => {
     if (!ready) return;
     const before = synced.current.projects;
@@ -198,6 +205,14 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
     for (const id of before.keys()) if (!after.has(id)) track(repos.files.removeMedia(id));
     synced.current.media = after;
   }, [media, ready, track]);
+  useEffect(() => {
+    if (!ready) return;
+    const before = synced.current.invitations;
+    const after = new Map(invitations.map((i) => [i.id, i]));
+    for (const i of invitations) if (before.get(i.id) !== i) track(repos.invitations.save(i));
+    for (const id of before.keys()) if (!after.has(id)) track(repos.invitations.remove(id));
+    synced.current.invitations = after;
+  }, [invitations, ready, track]);
   useEffect(() => {
     if (!ready || synced.current.profile === profile) return;
     synced.current.profile = profile;
@@ -421,11 +436,20 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
       remove: (id) => {
         setProjects((list) => list.filter((project) => project.id !== id));
         setQueue((items) => items.filter((item) => item.projectId !== id));
+        setInvitations((list) => list.filter((invitation) => invitation.projectId !== id));
         toast("Project deleted");
       },
       saveAlbum: (id, draft) => {
         setProjects((list) => list.map((project) => (project.id === id ? { ...project, album: draft, updatedAt: Date.now() } : project)));
       },
+      invitations,
+      saveInvitation: (invitation) => {
+        setInvitations((list) => {
+          const stamped = { ...invitation, updatedAt: Date.now() };
+          return list.some((i) => i.id === invitation.id) ? list.map((i) => (i.id === invitation.id ? stamped : i)) : [stamped, ...list];
+        });
+      },
+      removeInvitation: (id) => setInvitations((list) => list.filter((i) => i.id !== id)),
       markPublished: (id, cover) => {
         const project = projects.find((p) => p.id === id);
         updateProject(id, (p) => ({ ...p, status: "Published", cover: cover || p.cover }));
@@ -504,7 +528,7 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
       },
       log,
     };
-  }, [session, now, projects, activity, profile, media, extraFolders, queue, online, bytesPerSecond, saving, savedAt, recentSearches, notifyList, uploadChime, updateProject, log]);
+  }, [session, now, projects, activity, profile, media, invitations, extraFolders, queue, online, bytesPerSecond, saving, savedAt, recentSearches, notifyList, uploadChime, updateProject, log]);
 
   const logo = media.find((asset) => asset.id === profile.logoId);
   const identity = useMemo(() => identityFromProfile(profile, logo?.url), [profile, logo?.url]);

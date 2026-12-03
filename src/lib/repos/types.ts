@@ -6,6 +6,7 @@
  * return them from createRepositories() in src/lib/repos/index.ts. Nothing in the
  * UI needs to change.
  */
+import type { Invitation, Rsvp, Wish } from "@/lib/invitation/model";
 import type { QueueItem } from "@/lib/upload-queue";
 import type { Activity, MediaAsset, Project, StudioProfile } from "@/lib/workspace-model";
 
@@ -59,6 +60,26 @@ export interface FilesRepo {
   removeMedia(id: string): Promise<void>;
 }
 
+/** Invitations (Website, Card, Video) for a project. Several per format are allowed. */
+export interface InvitationRepo {
+  list(): Promise<Invitation[]>;
+  save(invitation: Invitation): Promise<void>;
+  remove(id: string): Promise<void>;
+}
+
+/** Guest RSVPs for a published invitation website. */
+export interface RsvpRepo {
+  list(invitationId: string): Promise<Rsvp[]>;
+  save(rsvp: Rsvp): Promise<void>;
+}
+
+/** Guest wishes, with moderation status. */
+export interface WishesRepo {
+  list(invitationId: string): Promise<Wish[]>;
+  save(wish: Wish): Promise<void>;
+  remove(id: string): Promise<void>;
+}
+
 export type SendResult =
   | { ok: true }
   | { ok: false; aborted: true }
@@ -84,6 +105,9 @@ export type Repositories = {
   settings: SettingsRepo;
   files: FilesRepo;
   uploads: UploadsRepo;
+  invitations: InvitationRepo;
+  rsvps: RsvpRepo;
+  wishes: WishesRepo;
   /** Demo only: wipes everything saved on this device. */
   resetDemo?: () => Promise<void>;
 };

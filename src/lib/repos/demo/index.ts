@@ -2,6 +2,7 @@
  * Local demo implementations of every repository. Data lives in this browser only:
  * JSON in localStorage, file bytes in IndexedDB, uploads simulated (see uploads.ts).
  */
+import type { Invitation, Rsvp, Wish } from "@/lib/invitation/model";
 import type { QueueItem } from "@/lib/upload-queue";
 import { sampleActivity, sampleMedia, sampleProfile, sampleProjects, type Activity, type MediaAsset, type Project, type StudioProfile } from "@/lib/workspace-model";
 
@@ -48,6 +49,9 @@ export function createDemoRepositories(): Repositories {
   const projects = list<Project>("projects", () => sampleProjects(Date.now()));
   const activity = list<Activity>("activity", () => sampleActivity(Date.now()));
   const media = list<MediaAsset>("media", () => sampleMedia(Date.now()));
+  const invitations = list<Invitation>("invitations", () => []);
+  const rsvps = list<Rsvp>("rsvps", () => []);
+  const wishes = list<Wish>("wishes", () => []);
 
   return {
     mode: "demo",
@@ -92,6 +96,20 @@ export function createDemoRepositories(): Repositories {
       listQueue: async () => (await readJson<QueueItem[]>("upload-queue")) ?? [],
       saveQueue: (items) => writeJson("upload-queue", items),
       send: simulateSend,
+    },
+    invitations: {
+      list: () => invitations.load(),
+      save: (invitation) => invitations.upsert(invitation),
+      remove: (id) => invitations.remove(id),
+    },
+    rsvps: {
+      list: async (invitationId) => (await rsvps.load()).filter((r) => r.invitationId === invitationId),
+      save: (rsvp) => rsvps.upsert(rsvp),
+    },
+    wishes: {
+      list: async (invitationId) => (await wishes.load()).filter((w) => w.invitationId === invitationId),
+      save: (wish) => wishes.upsert(wish),
+      remove: (id) => wishes.remove(id),
     },
     resetDemo: async () => {
       clearAllJson();

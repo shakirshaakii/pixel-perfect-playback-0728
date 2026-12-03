@@ -54,6 +54,7 @@
   --color-status-warning: var(--status-warning);
   --color-verified: var(--verified);
   --color-cream: var(--cream);
+  --color-invite-canvas: var(--invite-canvas);
   --color-status-draft: var(--status-draft);
   --color-status-processing: var(--status-processing);
   --color-status-ready: var(--status-ready);
@@ -128,6 +129,8 @@
   --accent-hover: oklch(0.7265 0.1023 79.17);
   --selected: oklch(0.9478 0.0201 84.59);
   --cream: oklch(0.9543 0.0176 81.33);
+  /* Invitation Studio canvas (#F6EFE8, from the Invitation brief). */
+  --invite-canvas: oklch(0.9541 0.0141 67.66);
   --glass-bg: oklch(1 0 0 / 0.65);
   --glass-solid: oklch(0.9900 0.0030 85);
   --glass-edge: oklch(1 0 0 / 0.7);
@@ -328,3 +331,17 @@
   .ds-lift, .ds-lift:hover { transition: none; transform: none; }
   .ds-enter, .ds-success { animation: none !important; }
 }
+
+/* ---------- Invitation Studio motion (openings; reduced motion skips them in code) ---------- */
+@keyframes inv-fade-up { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
+@keyframes inv-fade-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes inv-fade-out { from { opacity: 1; } to { opacity: 0; visibility: hidden; } }
+@keyframes inv-scale-in { from { opacity: 0; transform: scale(0.86); filter: blur(6px); } to { opacity: 1; transform: none; filter: none; } }
+@keyframes inv-door-left { from { transform: none; } to { transform: translateX(-101%); } }
+@keyframes inv-door-right { from { transform: none; } to { transform: translateX(101%); } }
+@keyframes inv-flap { from { transform: rotateX(0deg); } to { transform: rotateX(180deg); } }
+@keyframes inv-letter { from { transform: translateY(0); } to { transform: translateY(-46%); } }
+@keyframes inv-sink { from { transform: none; opacity: 1; } to { transform: translateY(30%); opacity: 0; } }
+@keyframes inv-track { from { letter-spacing: 0.6em; opacity: 0; } to { letter-spacing: 0.08em; opacity: 1; } }
+@keyframes inv-pulse { 0%, 100% { opacity: 0.7; } 50% { opacity: 1; } }
+.inv-anim { animation-fill-mode: both; animation-timing-function: cubic-bezier(0.22, 0.61, 0.36, 1); }

@@ -3,6 +3,7 @@ import ceremonyCover from "@/assets/dreamshooter-cover-ceremony.jpg.asset.json";
 import gardenCover from "@/assets/dreamshooter-cover-garden.jpg.asset.json";
 import receptionCover from "@/assets/dreamshooter-cover-reception.jpg.asset.json";
 import { emptyDraft, type AlbumDraft, type StudioIdentity, type Upload } from "@/lib/album-model";
+import type { SharedInviteDetails } from "@/lib/invitation/model";
 
 export const projectStatuses = ["Draft", "Uploading", "Processing", "Ready", "Published", "Archived"] as const;
 export type ProjectStatus = (typeof projectStatuses)[number];
@@ -10,7 +11,19 @@ export type ProjectStatus = (typeof projectStatuses)[number];
 export const projectCategories = ["Wedding", "Engagement", "Pre-wedding", "Reception"] as const;
 export type ProjectCategory = (typeof projectCategories)[number];
 
-export type WeddingFunction = { id: string; name: string; date: string; time: string; venue: string };
+export type WeddingFunction = {
+  id: string;
+  name: string;
+  date: string;
+  time: string;
+  venue: string;
+  endTime?: string;
+  mapLink?: string;
+  description?: string;
+  dressCode?: string;
+  /** Hidden from invitations, still saved. */
+  hidden?: boolean;
+};
 
 export type WeddingDetails = {
   familyA: string;
@@ -20,6 +33,8 @@ export type WeddingDetails = {
   contacts: string;
   functions: WeddingFunction[];
   couplePhotoIds: string[];
+  /** Optional details only invitations ask for (surnames, times, address, parents…). */
+  invite?: SharedInviteDetails;
 };
 
 export type UploadPlan = { mode: "single" | "multiple"; events: string[] };

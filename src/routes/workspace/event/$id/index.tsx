@@ -119,7 +119,7 @@ function ProductCard({ title, icon: Icon, body, soon, action }: { title: string;
 
 function EventWorkspace() {
   const { id } = Route.useParams();
-  const { project: find, queue } = useWorkspace();
+  const { project: find, queue, invitations } = useWorkspace();
   const project = find(id);
   const [drawer, setDrawer] = useState(false);
 
@@ -134,6 +134,7 @@ function EventWorkspace() {
   const name = coupleName(project);
   const verified = queue.filter((item) => item.projectId === id && item.status === "complete").length;
   const albumPhotos = project.album?.uploads.length ?? 0;
+  const invites = invitations.filter((i) => i.projectId === id).length;
   const album =
     project.album ? (
       <Btn asChild><Link to="/workspace/event/$id/album" params={{ id }}>Continue editing</Link></Btn>
@@ -168,7 +169,13 @@ function EventWorkspace() {
           body={project.album ? `${albumPhotos} photo${albumPhotos === 1 ? "" : "s"} · ${project.album.experienceVersions.length ? `v${project.album.experienceVersions.length} live` : "draft"}` : verified ? `${verified} verified file${verified === 1 ? "" : "s"} ready to build.` : "Upload the day’s photos, then design the album and its experience."}
           action={album}
         />
-        <ProductCard title="Invitation" icon={Mail} body="A digital invitation that uses the same names, date and functions." soon={!isEnabled("invitation")} />
+        <ProductCard
+          title="Invitation"
+          icon={Mail}
+          body={invites ? `${invites} invitation${invites === 1 ? "" : "s"} · website, card or video from the same details.` : "Website, card or video invitations that use the same names, date and events."}
+          soon={!isEnabled("invitation")}
+          action={<Btn asChild><Link to="/workspace/event/$id/invite" params={{ id }}>{invites ? "Open invitations" : "Create invitation"}</Link></Btn>}
+        />
         <ProductCard title="Live Event" icon={Radio} body="Share photos with guests while the celebration is still happening." soon={!isEnabled("liveEvent")} />
       </section>
       <DetailsDrawer project={project} open={drawer} onOpenChange={setDrawer} />

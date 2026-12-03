@@ -21,6 +21,9 @@ import { Route as WorkspaceEventNewRouteImport } from './routes/workspace/event/
 import { Route as WorkspaceEventIdIndexRouteImport } from './routes/workspace/event/$id/index'
 import { Route as WorkspaceEventIdAlbumIndexRouteImport } from './routes/workspace/event/$id/album/index'
 import { Route as WorkspaceEventIdAlbumUploadRouteImport } from './routes/workspace/event/$id/album/upload'
+import { Route as WorkspaceEventIdInviteIndexRouteImport } from './routes/workspace/event/$id/invite/index'
+import { Route as WorkspaceEventIdInviteInviteIdRouteImport } from './routes/workspace/event/$id/invite/$inviteId'
+import { Route as WorkspaceEventIdInviteNewRouteImport } from './routes/workspace/event/$id/invite/new'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -84,6 +87,24 @@ const WorkspaceEventIdAlbumUploadRoute =
     path: '/workspace/event/$id/album/upload',
     getParentRoute: () => rootRouteImport,
   } as any)
+const WorkspaceEventIdInviteIndexRoute =
+  WorkspaceEventIdInviteIndexRouteImport.update({
+    id: '/workspace/event/$id/invite/',
+    path: '/workspace/event/$id/invite/',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const WorkspaceEventIdInviteInviteIdRoute =
+  WorkspaceEventIdInviteInviteIdRouteImport.update({
+    id: '/workspace/event/$id/invite/$inviteId',
+    path: '/workspace/event/$id/invite/$inviteId',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const WorkspaceEventIdInviteNewRoute =
+  WorkspaceEventIdInviteNewRouteImport.update({
+    id: '/workspace/event/$id/invite/new',
+    path: '/workspace/event/$id/invite/new',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -97,7 +118,10 @@ export interface FileRoutesByFullPath {
   '/workspace/event/new': typeof WorkspaceEventNewRoute
   '/workspace/event/$id/': typeof WorkspaceEventIdIndexRoute
   '/workspace/event/$id/album/upload': typeof WorkspaceEventIdAlbumUploadRoute
+  '/workspace/event/$id/invite/$inviteId': typeof WorkspaceEventIdInviteInviteIdRoute
+  '/workspace/event/$id/invite/new': typeof WorkspaceEventIdInviteNewRoute
   '/workspace/event/$id/album/': typeof WorkspaceEventIdAlbumIndexRoute
+  '/workspace/event/$id/invite/': typeof WorkspaceEventIdInviteIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -111,7 +135,10 @@ export interface FileRoutesByTo {
   '/workspace/event/new': typeof WorkspaceEventNewRoute
   '/workspace/event/$id': typeof WorkspaceEventIdIndexRoute
   '/workspace/event/$id/album/upload': typeof WorkspaceEventIdAlbumUploadRoute
+  '/workspace/event/$id/invite/$inviteId': typeof WorkspaceEventIdInviteInviteIdRoute
+  '/workspace/event/$id/invite/new': typeof WorkspaceEventIdInviteNewRoute
   '/workspace/event/$id/album': typeof WorkspaceEventIdAlbumIndexRoute
+  '/workspace/event/$id/invite': typeof WorkspaceEventIdInviteIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -126,7 +153,10 @@ export interface FileRoutesById {
   '/workspace/event/new': typeof WorkspaceEventNewRoute
   '/workspace/event/$id/': typeof WorkspaceEventIdIndexRoute
   '/workspace/event/$id/album/upload': typeof WorkspaceEventIdAlbumUploadRoute
+  '/workspace/event/$id/invite/$inviteId': typeof WorkspaceEventIdInviteInviteIdRoute
+  '/workspace/event/$id/invite/new': typeof WorkspaceEventIdInviteNewRoute
   '/workspace/event/$id/album/': typeof WorkspaceEventIdAlbumIndexRoute
+  '/workspace/event/$id/invite/': typeof WorkspaceEventIdInviteIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -142,7 +172,10 @@ export interface FileRouteTypes {
     | '/workspace/event/new'
     | '/workspace/event/$id/'
     | '/workspace/event/$id/album/upload'
+    | '/workspace/event/$id/invite/$inviteId'
+    | '/workspace/event/$id/invite/new'
     | '/workspace/event/$id/album/'
+    | '/workspace/event/$id/invite/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -156,7 +189,10 @@ export interface FileRouteTypes {
     | '/workspace/event/new'
     | '/workspace/event/$id'
     | '/workspace/event/$id/album/upload'
+    | '/workspace/event/$id/invite/$inviteId'
+    | '/workspace/event/$id/invite/new'
     | '/workspace/event/$id/album'
+    | '/workspace/event/$id/invite'
   id:
     | '__root__'
     | '/'
@@ -170,7 +206,10 @@ export interface FileRouteTypes {
     | '/workspace/event/new'
     | '/workspace/event/$id/'
     | '/workspace/event/$id/album/upload'
+    | '/workspace/event/$id/invite/$inviteId'
+    | '/workspace/event/$id/invite/new'
     | '/workspace/event/$id/album/'
+    | '/workspace/event/$id/invite/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -185,7 +224,10 @@ export interface RootRouteChildren {
   WorkspaceEventNewRoute: typeof WorkspaceEventNewRoute
   WorkspaceEventIdIndexRoute: typeof WorkspaceEventIdIndexRoute
   WorkspaceEventIdAlbumUploadRoute: typeof WorkspaceEventIdAlbumUploadRoute
+  WorkspaceEventIdInviteInviteIdRoute: typeof WorkspaceEventIdInviteInviteIdRoute
+  WorkspaceEventIdInviteNewRoute: typeof WorkspaceEventIdInviteNewRoute
   WorkspaceEventIdAlbumIndexRoute: typeof WorkspaceEventIdAlbumIndexRoute
+  WorkspaceEventIdInviteIndexRoute: typeof WorkspaceEventIdInviteIndexRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -274,6 +316,27 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof WorkspaceEventIdAlbumUploadRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/workspace/event/$id/invite/': {
+      id: '/workspace/event/$id/invite/'
+      path: '/workspace/event/$id/invite'
+      fullPath: '/workspace/event/$id/invite/'
+      preLoaderRoute: typeof WorkspaceEventIdInviteIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/workspace/event/$id/invite/$inviteId': {
+      id: '/workspace/event/$id/invite/$inviteId'
+      path: '/workspace/event/$id/invite/$inviteId'
+      fullPath: '/workspace/event/$id/invite/$inviteId'
+      preLoaderRoute: typeof WorkspaceEventIdInviteInviteIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/workspace/event/$id/invite/new': {
+      id: '/workspace/event/$id/invite/new'
+      path: '/workspace/event/$id/invite/new'
+      fullPath: '/workspace/event/$id/invite/new'
+      preLoaderRoute: typeof WorkspaceEventIdInviteNewRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -289,7 +352,10 @@ const rootRouteChildren: RootRouteChildren = {
   WorkspaceEventNewRoute: WorkspaceEventNewRoute,
   WorkspaceEventIdIndexRoute: WorkspaceEventIdIndexRoute,
   WorkspaceEventIdAlbumUploadRoute: WorkspaceEventIdAlbumUploadRoute,
+  WorkspaceEventIdInviteInviteIdRoute: WorkspaceEventIdInviteInviteIdRoute,
+  WorkspaceEventIdInviteNewRoute: WorkspaceEventIdInviteNewRoute,
   WorkspaceEventIdAlbumIndexRoute: WorkspaceEventIdAlbumIndexRoute,
+  WorkspaceEventIdInviteIndexRoute: WorkspaceEventIdInviteIndexRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
