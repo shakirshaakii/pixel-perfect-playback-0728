@@ -43,6 +43,7 @@ function DemoModeBadge() {
         <ul className="mt-2 grid gap-1.5 text-xs leading-relaxed text-text-secondary">
           <li>Projects, studio profile and settings are saved in this browser only.</li>
           <li>Uploads are simulated. Files never leave this device.</li>
+          <li>The plan and AI credits on Analytics are samples, never saved.</li>
           <li>This badge disappears once your own backend is connected.</li>
         </ul>
         <div className="mt-4 border-t border-border pt-3">
