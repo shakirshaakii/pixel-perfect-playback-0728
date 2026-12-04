@@ -17,11 +17,15 @@ export function IconBtn({ label, onClick, disabled, children, pressed, className
   );
 }
 
-export function StudioTopBar({ title, date, status, step, onBack, backLabel, undo, redo, onPreview, onContinue, continueLabel = "Continue", continueDisabled, saveStatus }: {
+export function StudioTopBar({ title, date, subtitle, status, step, stepLabel, onBack, backLabel, undo, redo, onPreview, onContinue, continueLabel = "Continue", continueDisabled, saveStatus }: {
   title: string;
-  date: string;
+  date?: string;
+  /** Replaces the date line (products without an event date). */
+  subtitle?: string;
   status: string;
-  step: 1 | 2 | 3;
+  step?: 1 | 2 | 3;
+  /** Replaces the centred "Invite · N of 3" label (other products). */
+  stepLabel?: ReactNode;
   onBack: () => void;
   backLabel: string;
   undo?: { run: () => void; can: boolean };
@@ -38,13 +42,13 @@ export function StudioTopBar({ title, date, status, step, onBack, backLabel, und
         <IconBtn label={backLabel} onClick={onBack}><ArrowLeft {...ICON} /></IconBtn>
         <div className="min-w-0">
           <p className="truncate text-[15px] font-medium text-foreground">{title}</p>
-          <p className="truncate text-xs text-text-secondary">{formatShortDate(date)}<span className="md:hidden"> · Invite {step} of 3</span></p>
+          <p className="truncate text-xs text-text-secondary">{subtitle ?? formatShortDate(date ?? "")}{step ? <span className="md:hidden"> · Invite {step} of 3</span> : null}</p>
         </div>
         <span className="hidden shrink-0 rounded-full border border-border px-2 py-0.5 text-xs capitalize text-text-secondary sm:inline">{status}</span>
         <span className="hidden lg:inline">{saveStatus}</span>
       </div>
       <p className="hidden text-sm text-text-secondary md:block" aria-live="polite">
-        Invite · <span className="font-medium text-foreground">{step} of 3</span>
+        {stepLabel ?? <>Invite · <span className="font-medium text-foreground">{step} of 3</span></>}
       </p>
       <div className="flex items-center justify-end gap-1">
         {undo ? <IconBtn label="Undo" onClick={undo.run} disabled={!undo.can}><Undo2 {...ICON} /></IconBtn> : null}

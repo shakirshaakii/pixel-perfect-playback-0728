@@ -53,3 +53,5 @@ use the editor.
 - One renderer per format (render/*) serves thumbnails, editor and guest page; a template is selectable only with a recipe, each with its own layout family (no recolours).
 - The invitation editor keeps one 50-step history over {invitation, shared details} and saves through the workspace store.
 - Unbuilt products are gated by src/lib/features.ts flags and show a "Coming soon" state, never a broken page.
+- Photographer Website: DNA parts in src/lib/site/dna.ts, 48-template catalogue + search in src/lib/site/catalogue.ts, one SiteRender (src/components/site/render/) composes hero/nav/gallery/section/footer variants for thumbnails, previews and later the published site; layout uses container queries (@3xl tablet, @5xl desktop) so scaled previews and real pages share one markup.
+- Website photos come only from samplePack in src/lib/site/sample-content.ts (/public/sample-wedding/<kind>/); empty slots render labelled "Sample photo" placeholders, never stock. Catalogue rules (counts, unique hero+nav+gallery per category, no recolours) are enforced in src/test/website-rules.test.ts.

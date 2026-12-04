@@ -37,7 +37,13 @@ function CreateMenu() {
         <DropdownMenuItem asChild className={item}>
           <Link to="/workspace/event/new">New Event <CalendarHeart aria-hidden="true" className="size-4 text-accent-text" /></Link>
         </DropdownMenuItem>
-        <DropdownMenuItem disabled className={item}>New Website <Chip tone="soon">Soon</Chip></DropdownMenuItem>
+        {isEnabled("website") ? (
+          <DropdownMenuItem asChild className={item}>
+            <Link to="/website">New Website <Globe aria-hidden="true" className="size-4 text-accent-text" /></Link>
+          </DropdownMenuItem>
+        ) : (
+          <DropdownMenuItem disabled className={item}>New Website <Chip tone="soon">Soon</Chip></DropdownMenuItem>
+        )}
         <DropdownMenuItem disabled className={item}>New Business item <Chip tone="soon">Soon</Chip></DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>
@@ -72,7 +78,7 @@ function Home() {
   const recent = recentWorks(projects);
   const tiles: Tile[] = [
     { to: "/workspace/projects", title: "Event", body: "Create and manage wedding experiences.", icon: CalendarHeart, chips: ["Albums", "Invitations", "Live Events"], soon: false, primary: true },
-    { to: "/website", title: "Website", body: "Build and manage your digital presence.", icon: Globe, chips: [], soon: !isEnabled("website") },
+    { to: "/website", title: "Website", body: "Build and manage your digital presence.", icon: Globe, chips: ["Business", "Portfolio", "One-page", "Personal brand"], soon: !isEnabled("website") },
     { to: "/business", title: "Business", body: "Manage and grow your photography business.", icon: Briefcase, chips: [], soon: !isEnabled("business") },
   ];
 
