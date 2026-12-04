@@ -28,3 +28,4 @@
 - [ ] Approve Phase 1 (waiting on the user), then Analytics Phase 2: Gallery Expiry card and drawer, studio timezone, extension log.
 - [ ] Proposed separate step for the user's backend: billing tables, payment provider and an append-only credit ledger (waiting on approval).
 - [ ] Public guest gallery page (needed before gallery views, downloads, Face Search and QR scans can be counted).
+- [ ] Business → Studio Management (Calendar, Clients, Billing, Money, Team, Rentals, Campaigns): global rules received; waiting on the user's phase list before Phase 1.
