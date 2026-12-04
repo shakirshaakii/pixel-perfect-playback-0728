@@ -23,3 +23,6 @@
 - [ ] Approve the website DNA matrix (waiting on the user), then Website Phase 2: editor shell, autosave, undo/redo, 8 built templates (2 per category).
 - [ ] Self-hosted wedding sample photo pack for /public/sample-wedding/ (waiting on the user; labelled placeholders until then).
 - [ ] Website Phases 3–6: sections/reviews/enquiries/AI suggestions · versions and published URL · domains (needs real hosting) · advanced controls and remaining 40 templates.
+- [x] Business Analytics Phase 0: audit of what exists, written report (no code changes).
+- [ ] Business Analytics Phase 1: Analytics | Business switch, /business/analytics shell, Plan, Storage, AI Credits with drawers (waiting on the user's approval of the audit).
+- [ ] Public guest gallery page (needed before gallery views, downloads, Face Search and QR scans can be counted).
