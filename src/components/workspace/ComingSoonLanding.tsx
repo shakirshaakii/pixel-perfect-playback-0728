@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { Link } from "@tanstack/react-router";
 import { Bell, Check, Lightbulb } from "lucide-react";
 
@@ -8,11 +9,12 @@ import { Btn, Card, Chip, Overline } from "./kit";
 import { useWorkspace } from "./WorkspaceStore";
 
 /** Entry screen for a product that isn't built yet: a calm landing, never a broken page. */
-export function ComingSoonLanding({ feature, icon: Icon, title, body, coming }: { feature: FeatureName; icon: typeof Bell; title: string; body: string; coming: string[] }) {
+export function ComingSoonLanding({ feature, icon: Icon, title, body, coming, nav }: { feature: FeatureName; icon: typeof Bell; title: string; body: string; coming: string[]; nav?: ReactNode }) {
   const { notifyList, notifyMe } = useWorkspace();
   const noted = notifyList.includes(title);
   return (
     <AppShell crumbs={[<Link key="w" to="/workspace" className={crumbLink}>Workspace</Link>, title]}>
+      {nav}
       <Card className="mx-auto max-w-3xl px-6 py-12 text-center sm:px-12 sm:py-16">
         <span className="mx-auto grid size-16 place-items-center rounded-full bg-selected text-accent-text"><Icon aria-hidden="true" className="size-7" strokeWidth={1.3} /></span>
         <Overline className="mt-6">{isEnabled(feature) ? "Now available" : "Coming soon"}</Overline>

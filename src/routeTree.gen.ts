@@ -15,6 +15,8 @@ import { Route as IntegrationsRouteImport } from './routes/integrations'
 import { Route as MediaRouteImport } from './routes/media'
 import { Route as StudioProfileRouteImport } from './routes/studio-profile'
 import { Route as WebsiteRouteImport } from './routes/website'
+import { Route as BusinessIndexRouteImport } from './routes/business.index'
+import { Route as BusinessAnalyticsRouteImport } from './routes/business.analytics'
 import { Route as WorkspaceIndexRouteImport } from './routes/workspace/index'
 import { Route as WorkspaceProjectsRouteImport } from './routes/workspace/projects'
 import { Route as WorkspaceEventNewRouteImport } from './routes/workspace/event/new'
@@ -54,6 +56,16 @@ const WebsiteRoute = WebsiteRouteImport.update({
   id: '/website',
   path: '/website',
   getParentRoute: () => rootRouteImport,
+} as any)
+const BusinessIndexRoute = BusinessIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => BusinessRoute,
+} as any)
+const BusinessAnalyticsRoute = BusinessAnalyticsRouteImport.update({
+  id: '/analytics',
+  path: '/analytics',
+  getParentRoute: () => BusinessRoute,
 } as any)
 const WorkspaceIndexRoute = WorkspaceIndexRouteImport.update({
   id: '/workspace/',
@@ -108,12 +120,14 @@ const WorkspaceEventIdInviteNewRoute =
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
-  '/business': typeof BusinessRoute
+  '/business': typeof BusinessRouteWithChildren
   '/integrations': typeof IntegrationsRoute
   '/media': typeof MediaRoute
   '/studio-profile': typeof StudioProfileRoute
   '/website': typeof WebsiteRoute
+  '/business/analytics': typeof BusinessAnalyticsRoute
   '/workspace/projects': typeof WorkspaceProjectsRoute
+  '/business/': typeof BusinessIndexRoute
   '/workspace/': typeof WorkspaceIndexRoute
   '/workspace/event/new': typeof WorkspaceEventNewRoute
   '/workspace/event/$id/': typeof WorkspaceEventIdIndexRoute
@@ -125,12 +139,13 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
-  '/business': typeof BusinessRoute
   '/integrations': typeof IntegrationsRoute
   '/media': typeof MediaRoute
   '/studio-profile': typeof StudioProfileRoute
   '/website': typeof WebsiteRoute
+  '/business/analytics': typeof BusinessAnalyticsRoute
   '/workspace/projects': typeof WorkspaceProjectsRoute
+  '/business': typeof BusinessIndexRoute
   '/workspace': typeof WorkspaceIndexRoute
   '/workspace/event/new': typeof WorkspaceEventNewRoute
   '/workspace/event/$id': typeof WorkspaceEventIdIndexRoute
@@ -143,12 +158,14 @@ export interface FileRoutesByTo {
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
-  '/business': typeof BusinessRoute
+  '/business': typeof BusinessRouteWithChildren
   '/integrations': typeof IntegrationsRoute
   '/media': typeof MediaRoute
   '/studio-profile': typeof StudioProfileRoute
   '/website': typeof WebsiteRoute
+  '/business/analytics': typeof BusinessAnalyticsRoute
   '/workspace/projects': typeof WorkspaceProjectsRoute
+  '/business/': typeof BusinessIndexRoute
   '/workspace/': typeof WorkspaceIndexRoute
   '/workspace/event/new': typeof WorkspaceEventNewRoute
   '/workspace/event/$id/': typeof WorkspaceEventIdIndexRoute
@@ -167,7 +184,9 @@ export interface FileRouteTypes {
     | '/media'
     | '/studio-profile'
     | '/website'
+    | '/business/analytics'
     | '/workspace/projects'
+    | '/business/'
     | '/workspace/'
     | '/workspace/event/new'
     | '/workspace/event/$id/'
@@ -179,12 +198,13 @@ export interface FileRouteTypes {
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
-    | '/business'
     | '/integrations'
     | '/media'
     | '/studio-profile'
     | '/website'
+    | '/business/analytics'
     | '/workspace/projects'
+    | '/business'
     | '/workspace'
     | '/workspace/event/new'
     | '/workspace/event/$id'
@@ -201,7 +221,9 @@ export interface FileRouteTypes {
     | '/media'
     | '/studio-profile'
     | '/website'
+    | '/business/analytics'
     | '/workspace/projects'
+    | '/business/'
     | '/workspace/'
     | '/workspace/event/new'
     | '/workspace/event/$id/'
@@ -214,7 +236,7 @@ export interface FileRouteTypes {
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
-  BusinessRoute: typeof BusinessRoute
+  BusinessRoute: typeof BusinessRouteWithChildren
   IntegrationsRoute: typeof IntegrationsRoute
   MediaRoute: typeof MediaRoute
   StudioProfileRoute: typeof StudioProfileRoute
@@ -273,6 +295,20 @@ declare module '@tanstack/react-router' {
       fullPath: '/website'
       preLoaderRoute: typeof WebsiteRouteImport
       parentRoute: typeof rootRouteImport
+    }
+    '/business/': {
+      id: '/business/'
+      path: '/'
+      fullPath: '/business/'
+      preLoaderRoute: typeof BusinessIndexRouteImport
+      parentRoute: typeof BusinessRoute
+    }
+    '/business/analytics': {
+      id: '/business/analytics'
+      path: '/analytics'
+      fullPath: '/business/analytics'
+      preLoaderRoute: typeof BusinessAnalyticsRouteImport
+      parentRoute: typeof BusinessRoute
     }
     '/workspace/': {
       id: '/workspace/'
@@ -340,9 +376,23 @@ declare module '@tanstack/react-router' {
   }
 }
 
+interface BusinessRouteChildren {
+  BusinessAnalyticsRoute: typeof BusinessAnalyticsRoute
+  BusinessIndexRoute: typeof BusinessIndexRoute
+}
+
+const BusinessRouteChildren: BusinessRouteChildren = {
+  BusinessAnalyticsRoute: BusinessAnalyticsRoute,
+  BusinessIndexRoute: BusinessIndexRoute,
+}
+
+const BusinessRouteWithChildren = BusinessRoute._addFileChildren(
+  BusinessRouteChildren,
+)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
-  BusinessRoute: BusinessRoute,
+  BusinessRoute: BusinessRouteWithChildren,
   IntegrationsRoute: IntegrationsRoute,
   MediaRoute: MediaRoute,
   StudioProfileRoute: StudioProfileRoute,

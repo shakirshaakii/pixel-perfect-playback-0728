@@ -4,6 +4,7 @@ export const features = {
   ideaBoard: false,
   website: true,
   business: false,
+  analytics: true,
   invitation: true,
   liveEvent: false,
 } as const;

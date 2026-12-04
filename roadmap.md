@@ -24,5 +24,7 @@
 - [ ] Self-hosted wedding sample photo pack for /public/sample-wedding/ (waiting on the user; labelled placeholders until then).
 - [ ] Website Phases 3–6: sections/reviews/enquiries/AI suggestions · versions and published URL · domains (needs real hosting) · advanced controls and remaining 40 templates.
 - [x] Business Analytics Phase 0: audit of what exists, written report (no code changes).
-- [ ] Business Analytics Phase 1: Analytics | Business switch, /business/analytics shell, Plan, Storage, AI Credits with drawers (waiting on the user's approval of the audit).
+- [x] Business Analytics Phase 1: Analytics | Business switch, /business/analytics shell, Plan, Storage, AI Credits with drawers.
+- [ ] Approve Phase 1 (waiting on the user), then Analytics Phase 2: Gallery Expiry card and drawer, studio timezone, extension log.
+- [ ] Proposed separate step for the user's backend: billing tables, payment provider and an append-only credit ledger (waiting on approval).
 - [ ] Public guest gallery page (needed before gallery views, downloads, Face Search and QR scans can be counted).

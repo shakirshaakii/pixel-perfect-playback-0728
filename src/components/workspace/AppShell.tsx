@@ -9,7 +9,7 @@ import { initialsOf, relativeTime } from "@/lib/workspace-model";
 import { cn } from "@/lib/utils";
 
 import { CommandPalette } from "./CommandPalette";
-import { Chip } from "./kit";
+import { Chip, demoBadgeStyles } from "./kit";
 import { useWorkspace } from "./WorkspaceStore";
 
 
@@ -34,7 +34,7 @@ function DemoModeBadge() {
   if (mode !== "demo") return null;
   return (
     <Popover onOpenChange={(open) => !open && setConfirming(false)}>
-      <PopoverTrigger className="inline-flex h-7 shrink-0 items-center gap-1.5 rounded-full border border-border bg-background px-2.5 text-[11px] font-medium uppercase tracking-[0.12em] text-text-secondary hover:border-border-strong focus-visible:outline-2 focus-visible:outline-ring">
+      <PopoverTrigger className={cn(demoBadgeStyles, "hover:border-border-strong focus-visible:outline-2 focus-visible:outline-ring")}>
         <FlaskConical aria-hidden="true" className="size-3.5 text-accent-text" strokeWidth={1.7} />
         Demo mode
       </PopoverTrigger>
@@ -246,15 +246,16 @@ export function AppHeader() {
 }
 
 /** Shared page frame: glass header, breadcrumb, 1200px content column, footer row. */
-export function AppShell({ crumbs, children, wide }: { crumbs?: ReactNode[]; children: ReactNode; wide?: boolean }) {
+/** fit: no footer and tight bottom padding, for dashboards that must fit one screen. */
+export function AppShell({ crumbs, children, wide, fit }: { crumbs?: ReactNode[]; children: ReactNode; wide?: boolean; fit?: boolean }) {
   return (
     <div className="ds-page min-h-screen text-foreground">
       <AppHeader />
-      <main className={cn("ds-enter mx-auto px-4 pb-28 pt-6 sm:px-8 sm:pt-8", wide ? "max-w-[1400px]" : "max-w-[1200px]")}>
+      <main className={cn("ds-enter mx-auto px-4 pt-6 sm:px-8", fit ? "pb-6 sm:pt-5" : "pb-28 sm:pt-8", wide ? "max-w-[1400px]" : "max-w-[1200px]")}>
         {crumbs?.length ? <Breadcrumbs items={crumbs} /> : null}
         {children}
       </main>
-      <WorkspaceFooter />
+      {fit ? null : <WorkspaceFooter />}
     </div>
   );
 }

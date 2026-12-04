@@ -6,6 +6,7 @@
  * return them from createRepositories() in src/lib/repos/index.ts. Nothing in the
  * UI needs to change.
  */
+import type { CreditSummary, Plan } from "@/lib/analytics/model";
 import type { Invitation, Rsvp, Wish } from "@/lib/invitation/model";
 import type { QueueItem } from "@/lib/upload-queue";
 import type { Activity, MediaAsset, Project, StudioProfile } from "@/lib/workspace-model";
@@ -96,6 +97,16 @@ export interface UploadsRepo {
   send(item: QueueItem, opts: { offset: number; signal: AbortSignal; onProgress: (sent: number) => void }): Promise<SendResult>;
 }
 
+/** The studio's subscription. Returns null while no billing system is connected. */
+export interface BillingRepo {
+  getPlan(): Promise<Plan | null>;
+}
+
+/** The studio's AI credit ledger. Returns null while credit tracking isn't connected. */
+export interface CreditsRepo {
+  getCreditSummary(): Promise<CreditSummary | null>;
+}
+
 export type Repositories = {
   mode: BackendMode;
   auth: AuthRepo;
@@ -108,6 +119,10 @@ export type Repositories = {
   invitations: InvitationRepo;
   rsvps: RsvpRepo;
   wishes: WishesRepo;
+  billing: BillingRepo;
+  credits: CreditsRepo;
+  /** Demo only: which sample credit history to show ("low" triggers the Low balance warning). */
+  demoCredits?: { get(): Promise<"healthy" | "low">; set(value: "healthy" | "low"): Promise<void> };
   /** Demo only: wipes everything saved on this device. */
   resetDemo?: () => Promise<void>;
 };

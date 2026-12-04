@@ -7,6 +7,7 @@ import type { QueueItem } from "@/lib/upload-queue";
 import { sampleActivity, sampleMedia, sampleProfile, sampleProjects, type Activity, type MediaAsset, type Project, type StudioProfile } from "@/lib/workspace-model";
 
 import type { Repositories, Session, WorkspaceSettings } from "../types";
+import { sampleCreditEntries, samplePlan, type CreditScenario } from "./billing";
 import { clearFiles, keepFile, releaseFile } from "./files";
 import { clearAllJson, readJson, writeJson } from "./local-store";
 import { simulateSend } from "./uploads";
@@ -110,6 +111,12 @@ export function createDemoRepositories(): Repositories {
       list: async (invitationId) => (await wishes.load()).filter((w) => w.invitationId === invitationId),
       save: (wish) => wishes.upsert(wish),
       remove: (id) => wishes.remove(id),
+    },
+    billing: { getPlan: async () => samplePlan(Date.now()) },
+    credits: { getCreditSummary: async () => ({ entries: sampleCreditEntries(Date.now(), (await readJson<CreditScenario>("demo-credit-scenario")) ?? "healthy") }) },
+    demoCredits: {
+      get: async () => (await readJson<CreditScenario>("demo-credit-scenario")) ?? "healthy",
+      set: (value) => writeJson("demo-credit-scenario", value),
     },
     resetDemo: async () => {
       clearAllJson();

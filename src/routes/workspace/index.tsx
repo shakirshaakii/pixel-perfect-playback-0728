@@ -50,7 +50,7 @@ function CreateMenu() {
   );
 }
 
-type Tile = { to: "/workspace/projects" | "/website" | "/business"; title: string; body: string; icon: typeof Globe; chips: string[]; soon: boolean; primary?: boolean };
+type Tile = { to: "/workspace/projects" | "/website" | "/business/analytics"; title: string; body: string; icon: typeof Globe; chips: string[]; soon: boolean; primary?: boolean };
 
 function ProductTile({ tile }: { tile: Tile }) {
   const Icon = tile.icon;
@@ -79,7 +79,7 @@ function Home() {
   const tiles: Tile[] = [
     { to: "/workspace/projects", title: "Event", body: "Create and manage wedding experiences.", icon: CalendarHeart, chips: ["Albums", "Invitations", "Live Events"], soon: false, primary: true },
     { to: "/website", title: "Website", body: "Build and manage your digital presence.", icon: Globe, chips: ["Business", "Portfolio", "One-page", "Personal brand"], soon: !isEnabled("website") },
-    { to: "/business", title: "Business", body: "Manage and grow your photography business.", icon: Briefcase, chips: [], soon: !isEnabled("business") },
+    { to: "/business/analytics", title: "Business", body: "Manage and grow your photography business.", icon: Briefcase, chips: isEnabled("analytics") ? ["Analytics"] : [], soon: !isEnabled("business") && !isEnabled("analytics") },
   ];
 
   return (

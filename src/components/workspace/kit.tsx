@@ -2,7 +2,7 @@
 import { forwardRef, useState, type ButtonHTMLAttributes, type ComponentType, type ReactNode } from "react";
 import { Slot } from "@radix-ui/react-slot";
 import { cva, type VariantProps } from "class-variance-authority";
-import { Search } from "lucide-react";
+import { FlaskConical, Search } from "lucide-react";
 
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { Sheet, SheetContent, SheetDescription, SheetTitle } from "@/components/ui/sheet";
@@ -201,3 +201,15 @@ export function Field({ label, children, hint }: { label: string; children: Reac
 
 export const inputStyles = "h-11 w-full rounded-xl border border-border bg-panel px-3.5 text-sm text-foreground placeholder:text-text-muted focus-visible:border-primary focus-visible:outline-2 focus-visible:outline-ring";
 export const textareaStyles = "min-h-20 w-full resize-none rounded-xl border border-border bg-panel px-3.5 py-2.5 text-sm leading-6 text-foreground placeholder:text-text-muted focus-visible:border-primary focus-visible:outline-2 focus-visible:outline-ring";
+
+/** The Demo mode look, shared by the header badge and every card that shows sample data. */
+export const demoBadgeStyles = "inline-flex h-7 shrink-0 items-center gap-1.5 rounded-full border border-border bg-background px-2.5 text-[11px] font-medium uppercase tracking-[0.12em] text-text-secondary";
+
+export function DemoTag({ className }: { className?: string }) {
+  return (
+    <span className={cn(demoBadgeStyles, "h-6 px-2", className)} title="Sample data shown in Demo mode">
+      <FlaskConical aria-hidden="true" className="size-3.5 text-accent-text" strokeWidth={1.7} />
+      Demo
+    </span>
+  );
+}
