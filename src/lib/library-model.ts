@@ -2,7 +2,8 @@
 import { liveVersion } from "@/lib/experience-model";
 import { albumStatus, invitationStatus, type RecentStatus } from "@/lib/home-model";
 import type { Invitation } from "@/lib/invitation/model";
-import { coupleName, type Project } from "@/lib/workspace-model";
+import { addDays, addMonths, startOfWeek, type Day } from "@/lib/business/dates";
+import { coupleName, matchesQuery, projectSearchFields, type Project } from "@/lib/workspace-model";
 
 export const libraryTypes = ["album", "invitation", "website", "live"] as const;
 export type LibraryType = (typeof libraryTypes)[number];
@@ -23,6 +24,10 @@ export type ProjectSummary = {
   thumbnail: string;
   venue: string | null;
   expiry: number | null;
+  /** Single or multiple events, for albums with a gallery; null otherwise. */
+  galleryType: "single" | "multiple" | null;
+  /** Same fields the ⌘K search uses. */
+  searchFields: string[];
 };
 
 export function albumSummary(p: Project): ProjectSummary {
@@ -33,6 +38,8 @@ export function albumSummary(p: Project): ProjectSummary {
     eventDate: p.date || null, createdAt: p.createdAt, updatedAt: p.updatedAt,
     publishedAt: Number.isFinite(at) ? at : null, status: albumStatus(p), thumbnail: p.cover,
     venue: p.details.venue.trim() || null, expiry: null,
+    galleryType: p.album ? (p.album.eventMode === "Multiple events" ? "multiple" : "single") : null,
+    searchFields: projectSearchFields(p),
   };
 }
 
@@ -41,6 +48,7 @@ export function invitationSummary(inv: Invitation, p: Project, title: string): P
     id: inv.id, type: "invitation", projectId: p.id, title, coupleName: coupleName(p),
     eventDate: p.date || null, createdAt: inv.createdAt, updatedAt: inv.updatedAt, publishedAt: null,
     status: invitationStatus(inv, p), thumbnail: p.cover, venue: p.details.venue.trim() || null, expiry: null,
+    galleryType: null, searchFields: [title, ...projectSearchFields(p)],
   };
 }
 
@@ -55,26 +63,53 @@ export function toSummaries(projects: Project[], invitations: Invitation[], titl
   return rows;
 }
 
-export type LibrarySort = "edited" | "created" | "event" | "az";
-export type LibraryFilter = { q: string; type: string; status: string; year: string };
+export const librarySorts = ["edited", "event", "event-old", "created", "published", "az", "za"] as const;
+export type LibrarySort = (typeof librarySorts)[number];
+export const periods = ["today", "week", "month", "last-month", "year", "prev-year", "custom"] as const;
+export type Period = (typeof periods)[number];
+export type LibraryFilter = { q: string; type: string; status: string; year: string; period?: string; from?: string; to?: string; gallery?: string; expiry?: string; today?: Day };
+
+/** Inclusive date-only range for a period, counted from today in the studio timezone. */
+export function periodRange(period: string, today: Day, from = "", to = ""): { from: Day; to: Day } | null {
+  const y = today.slice(0, 4);
+  const month1 = `${today.slice(0, 7)}-01`;
+  switch (period) {
+    case "today": return { from: today, to: today };
+    case "week": { const s = startOfWeek(today); return { from: s, to: addDays(s, 6) }; }
+    case "month": return { from: month1, to: addDays(addMonths(month1, 1), -1) };
+    case "last-month": { const s = addMonths(month1, -1); return { from: s, to: addDays(month1, -1) }; }
+    case "year": return { from: `${y}-01-01`, to: `${y}-12-31` };
+    case "prev-year": { const p = String(Number(y) - 1); return { from: `${p}-01-01`, to: `${p}-12-31` }; }
+    case "custom": return from || to ? { from: from || "0000-01-01", to: to || "9999-12-31" } : null;
+    default: return null;
+  }
+}
 
 /** Archived work stays hidden unless the status filter asks for it. */
 export function filterSummaries(rows: ProjectSummary[], f: LibraryFilter): ProjectSummary[] {
-  const q = f.q.trim().toLocaleLowerCase();
+  const range = f.period && f.today ? periodRange(f.period, f.today, f.from, f.to) : null;
   return rows.filter((r) => {
     if (f.type && r.type !== f.type) return false;
     if (f.status ? r.status !== f.status : r.status === "Archived") return false;
     if (f.year && (r.eventDate ?? "").slice(0, 4) !== f.year) return false;
-    return !q || [r.title, r.coupleName, r.venue ?? "", typeLabel[r.type]].join(" ").toLocaleLowerCase().includes(q);
+    if (range && (!r.eventDate || r.eventDate < range.from || r.eventDate > range.to)) return false;
+    if (f.gallery && r.galleryType !== f.gallery) return false;
+    if (f.expiry === "expired" && !(r.expiry !== null && f.today && r.expiry < Date.parse(f.today))) return false;
+    if (f.expiry === "active" && !(r.expiry !== null && f.today && r.expiry >= Date.parse(f.today))) return false;
+    return matchesQuery(f.q, [...r.searchFields, typeLabel[r.type]]);
   });
 }
 
 export function sortSummaries(rows: ProjectSummary[], sort: LibrarySort): ProjectSummary[] {
   const list = [...rows];
+  // Work without an event date always goes last.
+  const ev = (a: ProjectSummary, b: ProjectSummary, dir: 1 | -1) => (!a.eventDate ? (b.eventDate ? 1 : 0) : !b.eventDate ? -1 : dir * a.eventDate.localeCompare(b.eventDate));
   if (sort === "az") return list.sort((a, b) => a.title.localeCompare(b.title));
+  if (sort === "za") return list.sort((a, b) => b.title.localeCompare(a.title));
   if (sort === "created") return list.sort((a, b) => b.createdAt - a.createdAt);
-  // Newest event first; work without an event date goes last.
-  if (sort === "event") return list.sort((a, b) => (b.eventDate ?? "").localeCompare(a.eventDate ?? ""));
+  if (sort === "event") return list.sort((a, b) => ev(a, b, -1));
+  if (sort === "event-old") return list.sort((a, b) => ev(a, b, 1));
+  if (sort === "published") return list.sort((a, b) => (b.publishedAt ?? -1) - (a.publishedAt ?? -1));
   return list.sort((a, b) => b.updatedAt - a.updatedAt);
 }
 

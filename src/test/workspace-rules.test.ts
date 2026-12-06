@@ -47,11 +47,11 @@ describe("Project Library", () => {
   });
   it("filters by category, tag and search text", () => {
     expect(filterProjects(projects, { ...none, category: "Engagement" }).map((p) => p.id)).toEqual(["meera-dev"]);
-    expect(filterProjects(projects, { ...none, tag: "Kerala" }).length).toBe(2);
+    expect(filterProjects(projects, { ...none, tag: "Kerala" }).length).toBe(3);
     expect(filterProjects(projects, { ...none, q: "aisha" }).map((p) => p.id)).toEqual(["aisha-fahad"]);
   });
   it("sorts A–Z by couple name", () => {
-    expect(sortProjects(filterProjects(projects, none), "az").map((p) => p.partner1)).toEqual(["Aisha", "Hana", "Meera"]);
+    expect(sortProjects(filterProjects(projects, none), "az").map((p) => p.partner1)).toEqual(["Aisha", "Hana", "Meera", "Riya", "Sara"]);
   });
   it("archive then restore returns the previous status", () => {
     const published = projects.find((p) => p.status === "Published")!;

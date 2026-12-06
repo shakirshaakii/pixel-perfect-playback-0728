@@ -231,6 +231,14 @@ function useSearchShortcut(setOpen: (fn: (open: boolean) => boolean) => void) {
       if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
         event.preventDefault();
         setOpen((value) => !value);
+        return;
+      }
+      // "/" opens search unless the person is typing in a field.
+      const t = event.target as HTMLElement | null;
+      const typing = t && (t.isContentEditable || ["INPUT", "TEXTAREA", "SELECT"].includes(t.tagName));
+      if (event.key === "/" && !typing && !event.metaKey && !event.ctrlKey && !event.altKey) {
+        event.preventDefault();
+        setOpen(() => true);
       }
     };
     window.addEventListener("keydown", onKey);

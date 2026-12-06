@@ -7,8 +7,9 @@ import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { formatEventDate } from "@/lib/home-model";
 import { invitationTitle } from "@/lib/invitation/model";
-import { eventYears, filterSummaries, groupByMonth, pageCount, pageRows, PAGE_SIZE, sortSummaries, toSummaries, typeLabel, type LibraryType, type ProjectSummary } from "@/lib/library-model";
+import { filterSummaries, groupByMonth, pageCount, pageRows, PAGE_SIZE, sortSummaries, toSummaries, typeLabel, type LibraryType, type ProjectSummary } from "@/lib/library-model";
 import { toSort, toType, type LibrarySearch } from "@/lib/library-search";
+import { todayIn } from "@/lib/business/dates";
 import { relativeTime } from "@/lib/workspace-model";
 import { cn } from "@/lib/utils";
 
@@ -17,10 +18,23 @@ import { ProjectMenu } from "./ProjectCard";
 import { useWorkspace } from "./WorkspaceStore";
 
 const sorts = [
-  { id: "edited", name: "Last edited" },
-  { id: "created", name: "Created" },
-  { id: "event", name: "Event date" },
+  { id: "edited", name: "Recently updated" },
+  { id: "event", name: "Event date, newest" },
+  { id: "event-old", name: "Event date, oldest" },
+  { id: "created", name: "Recently created" },
+  { id: "published", name: "Recently published" },
   { id: "az", name: "A–Z" },
+  { id: "za", name: "Z–A" },
+] as const;
+const periodOptions = [
+  { id: "", name: "Any date" },
+  { id: "today", name: "Today" },
+  { id: "week", name: "This week" },
+  { id: "month", name: "This month" },
+  { id: "last-month", name: "Last month" },
+  { id: "year", name: "This year" },
+  { id: "prev-year", name: "Previous year" },
+  { id: "custom", name: "Custom range" },
 ] as const;
 const statuses = ["Draft", "Published", "Archived"] as const;
 const typeIcon = { website: Globe, card: Mail, video: Clapperboard } as const;
@@ -128,7 +142,7 @@ function Select({ label, value, options, onChange }: { label: string; value: str
   return (
     <label className="flex min-w-0 flex-col gap-1 text-xs text-text-secondary sm:flex-row sm:items-center sm:gap-2">
       <span>{label}</span>
-      <select value={value} onChange={(e) => onChange(e.target.value)} className="h-10 rounded-full border border-border bg-panel px-3 text-[13px] text-foreground focus-visible:outline-2 focus-visible:outline-ring">
+      <select aria-label={label} value={value} onChange={(e) => onChange(e.target.value)} className="h-10 rounded-full border border-border bg-panel px-3 text-[13px] text-foreground focus-visible:outline-2 focus-visible:outline-ring">
         {options.map((o) => <option key={o.id} value={o.id}>{o.name}</option>)}
       </select>
     </label>
@@ -140,16 +154,17 @@ function Select({ label, value, options, onChange }: { label: string; value: str
  * pass lockedType and their own Create button. State lives in the URL (search + onSearch).
  */
 export function ProjectLibrary({ title, description, lockedType, create, search, onSearch }: { title: string; description: string; lockedType?: LibraryType; create: ReactNode; search: LibrarySearch; onSearch: (patch: LibrarySearch) => void }) {
-  const { projects, invitations, now } = useWorkspace();
+  const { projects, invitations, now, profile } = useWorkspace();
+  const today = todayIn(profile.timezone, now);
   const isMobile = useIsMobile();
   const [sheet, setSheet] = useState(false);
   const [attempt, setAttempt] = useState(0);
   const type = lockedType ?? toType(search.type);
   const sort = toSort(search.sort);
   const view = search.view === "grid" || search.view === "list" ? search.view : isMobile ? "list" : "grid";
-  const f = { q: search.q ?? "", type, status: search.status ?? "", year: search.year ?? "" };
-  const filtered = Boolean(f.q || f.status || f.year || (!lockedType && f.type));
-  const clear = () => onSearch({ q: "", status: "", year: "", page: 0, ...(lockedType ? {} : { type: "" }) });
+  const f = { q: search.q ?? "", type, status: search.status ?? "", year: search.year ?? "", period: search.period ?? "", from: search.from ?? "", to: search.to ?? "", gallery: search.gallery ?? "", expiry: search.expiry ?? "", today };
+  const filtered = Boolean(f.q || f.status || f.year || f.period || f.gallery || f.expiry || (!lockedType && f.type));
+  const clear = () => onSearch({ q: "", status: "", year: "", period: "", from: "", to: "", gallery: "", expiry: "", page: 0, ...(lockedType ? {} : { type: "" }) });
 
   const result = useMemo(() => {
     try {
@@ -160,13 +175,24 @@ export function ProjectLibrary({ title, description, lockedType, create, search,
       return { ok: false as const };
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [projects, invitations, lockedType, f.q, f.type, f.status, f.year, sort, attempt]);
+  }, [projects, invitations, lockedType, f.q, f.type, f.status, f.year, f.period, f.from, f.to, f.gallery, f.expiry, today, sort, attempt]);
+  const hasGallery = result.ok && result.all.some((r) => r.galleryType);
+  const hasExpiry = result.ok && result.all.some((r) => r.expiry !== null);
+  const dateInput = "h-10 rounded-full border border-border bg-panel px-3 text-[13px] text-foreground focus-visible:outline-2 focus-visible:outline-ring";
 
   const filters = (
     <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
       {!lockedType ? <Select label="Type" value={f.type} onChange={(v) => onSearch({ type: v, page: 0 })} options={[{ id: "", name: "All types" }, { id: "album", name: "Albums" }, { id: "invitation", name: "Invitations" }, { id: "website", name: "Websites" }, { id: "live", name: "Live Events" }]} /> : null}
       <Select label="Status" value={f.status} onChange={(v) => onSearch({ status: v, page: 0 })} options={[{ id: "", name: "Draft and published" }, ...statuses.map((s) => ({ id: s, name: s }))]} />
-      <Select label="Year" value={f.year} onChange={(v) => onSearch({ year: v, page: 0 })} options={[{ id: "", name: "Any year" }, ...(result.ok ? eventYears(result.all) : []).map((y) => ({ id: y, name: y }))]} />
+      <Select label="Event date" value={f.period} onChange={(v) => onSearch({ period: v, year: "", page: 0, ...(v === "custom" ? {} : { from: "", to: "" }) })} options={periodOptions} />
+      {f.period === "custom" ? (
+        <span className="flex items-center gap-2 text-xs text-text-secondary">
+          <label className="flex items-center gap-1.5">From<input type="date" value={f.from} max={f.to || undefined} onChange={(e) => onSearch({ from: e.target.value, page: 0 })} className={dateInput} /></label>
+          <label className="flex items-center gap-1.5">To<input type="date" value={f.to} min={f.from || undefined} onChange={(e) => onSearch({ to: e.target.value, page: 0 })} className={dateInput} /></label>
+        </span>
+      ) : null}
+      {hasGallery && (!lockedType || lockedType === "album") ? <Select label="Gallery" value={f.gallery} onChange={(v) => onSearch({ gallery: v, page: 0 })} options={[{ id: "", name: "Any gallery" }, { id: "single", name: "Single event" }, { id: "multiple", name: "Multiple events" }]} /> : null}
+      {hasExpiry ? <Select label="Expiry" value={f.expiry} onChange={(v) => onSearch({ expiry: v, page: 0 })} options={[{ id: "", name: "Any" }, { id: "active", name: "Not expired" }, { id: "expired", name: "Expired" }]} /> : null}
       <Select label="Sort" value={sort} onChange={(v) => onSearch({ sort: v === "edited" ? "" : v, page: 0 })} options={sorts} />
       <label className="flex min-h-10 items-center gap-2 text-xs text-text-secondary">
         <input type="checkbox" checked={search.group === "month"} onChange={(e) => onSearch({ group: e.target.checked ? "month" : "" })} className="size-4 accent-[var(--color-primary)]" />

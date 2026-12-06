@@ -1,9 +1,10 @@
 import { useState, type ReactNode } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { BookImage, CalendarDays, ClipboardList, History, MapPin, Plus, Radio, Trash2, Mail } from "lucide-react";
+import { BookImage, CalendarDays, ClipboardList, Download, History, MapPin, Plus, Radio, Trash2, Mail } from "lucide-react";
 
 import { AppShell, crumbLink, SaveStatus } from "@/components/workspace/AppShell";
 import { AssetPicker } from "@/components/workspace/AssetPicker";
+import { DownloadDialog } from "@/components/workspace/DownloadDialog";
 import { Btn, Card, Chip, Drawer, EmptyState, Field, SmartImage, StatusBadge, inputStyles, textareaStyles } from "@/components/workspace/kit";
 import { useWorkspace } from "@/components/workspace/WorkspaceStore";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
@@ -122,6 +123,7 @@ function EventWorkspace() {
   const { project: find, queue, invitations } = useWorkspace();
   const project = find(id);
   const [drawer, setDrawer] = useState(false);
+  const [download, setDownload] = useState(false);
 
   if (!project) {
     return (
@@ -158,6 +160,7 @@ function EventWorkspace() {
           <div className="mt-auto flex flex-wrap items-center gap-2 pt-4">
             <Btn variant="secondary" onClick={() => setDrawer(true)}><ClipboardList aria-hidden="true" />Wedding details</Btn>
             <VersionHistory project={project} />
+            <Btn variant="secondary" onClick={() => setDownload(true)}><Download aria-hidden="true" />Download files</Btn>
           </div>
         </div>
       </Card>
@@ -179,6 +182,7 @@ function EventWorkspace() {
         <ProductCard title="Live Event" icon={Radio} body="Share photos with guests while the celebration is still happening." soon={!isEnabled("liveEvent")} />
       </section>
       <DetailsDrawer project={project} open={drawer} onOpenChange={setDrawer} />
+      <DownloadDialog project={project} open={download} onOpenChange={setDownload} />
     </AppShell>
   );
 }

@@ -46,3 +46,6 @@ use the editor.
 - Unbuilt products are gated by src/lib/features.ts flags and show a "Coming soon" state, never a broken page.
 - Folder rules: src/components/album/, invitation/, site/ and business/ each have their own AGENTS.md.
 - Images: before finishing work that touches images, run `file` on public/ and src/assets/ images; decode text/base64 files into real binaries, fix broken paths, keep the favicon a real file in public/; a "refers to a UMD global" error quoting prompt text means a pasted placeholder — restore the original line (user's standing request).
+- Project downloads: file list and ZIP paths/parts are pure in src/lib/project-files.ts (ZIP_PART_BYTES is the split size); src/lib/zip-download.ts streams with client-zip and reads bytes only via repos.files.read, so a backend can serve originals.
+- One search rule (matchesQuery + projectSearchFields in workspace-model.ts) serves both ⌘K/"/" and the Project Library; event-date periods use periodRange with today in the studio timezone.
+- Settings → Export My Data is a local JSON export (src/lib/data-export.ts); server-side media export and signed links wait for the backend phase and are shown as Not connected.

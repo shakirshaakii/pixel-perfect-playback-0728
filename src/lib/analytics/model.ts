@@ -39,7 +39,7 @@ export type Plan = {
   startedAt: number;
   /** Next renewal while active/trial; the expiry for cancelled/expired plans. */
   renewsAt: number;
-  limits: { storageBytes: number | null; galleries: number | null; creditsPerCycle: number | null };
+  limits: { storageBytes: number | null; galleries: number | null; creditsPerCycle: number | null; /** Largest single download, when the plan sets one. */ downloadBytes?: number | null };
 };
 
 /** Which date the Plan tile shows next to the status. */

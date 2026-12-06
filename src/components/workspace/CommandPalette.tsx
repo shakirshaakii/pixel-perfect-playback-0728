@@ -1,14 +1,15 @@
 import { useMemo, useState } from "react";
 import { useNavigate } from "@tanstack/react-router";
-import { Briefcase, CalendarDays, Clock, FileImage, Globe, Heart, Image, Plug, UserRound } from "lucide-react";
+import { BookImage, Briefcase, CalendarDays, Clock, FileImage, Globe, Heart, Image, Plug, UserRound } from "lucide-react";
 
 import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from "@/components/ui/command";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
+import { projectFiles } from "@/lib/project-files";
 import { searchWorkspace, type SearchHit } from "@/lib/workspace-model";
 
 import { useWorkspace } from "./WorkspaceStore";
 
-const groupIcon = { Couples: Heart, Events: CalendarDays, Files: FileImage } as const;
+const groupIcon = { Couples: Heart, Albums: BookImage, Events: CalendarDays, Files: FileImage } as const;
 const pages = [
   { label: "Studio Profile", to: "/studio-profile", icon: UserRound },
   { label: "Media Library", to: "/media", icon: Image },
@@ -18,11 +19,12 @@ const pages = [
 ] as const;
 
 export function CommandPalette({ open, onOpenChange }: { open: boolean; onOpenChange: (open: boolean) => void }) {
-  const { projects, media, recentSearches, rememberSearch } = useWorkspace();
+  const { projects, media, queue, recentSearches, rememberSearch } = useWorkspace();
   const navigate = useNavigate();
   const [query, setQuery] = useState("");
-  const hits = useMemo(() => searchWorkspace(query, projects, media), [query, projects, media]);
-  const groups = (["Couples", "Events", "Files"] as const).map((group) => ({ group, items: hits.filter((hit) => hit.group === group) })).filter((g) => g.items.length);
+  const files = useMemo(() => projects.flatMap((p) => projectFiles(p, queue).map((f) => ({ id: `${p.id}-${f.id}`, name: f.name, projectId: p.id }))), [projects, queue]);
+  const hits = useMemo(() => searchWorkspace(query, projects, media, 6, files), [query, projects, media, files]);
+  const groups = (["Couples", "Albums", "Events", "Files"] as const).map((group) => ({ group, items: hits.filter((hit) => hit.group === group) })).filter((g) => g.items.length);
 
   const close = () => {
     onOpenChange(false);
@@ -40,7 +42,7 @@ export function CommandPalette({ open, onOpenChange }: { open: boolean; onOpenCh
       <DialogContent className="ds-glass ds-glass-strong top-[12vh] w-[calc(100%-2rem)] max-w-xl translate-y-0 overflow-hidden rounded-modal border-border p-0 sm:rounded-modal [&>button:last-child]:hidden">
         <DialogTitle className="sr-only">Search your workspace</DialogTitle>
         <Command shouldFilter={false} className="bg-transparent [&_[cmdk-group-heading]]:px-3 [&_[cmdk-group-heading]]:pb-1 [&_[cmdk-group-heading]]:pt-3 [&_[cmdk-group-heading]]:text-[11px] [&_[cmdk-group-heading]]:font-semibold [&_[cmdk-group-heading]]:uppercase [&_[cmdk-group-heading]]:tracking-[0.14em] [&_[cmdk-group-heading]]:text-text-muted [&_[cmdk-input-wrapper]]:h-14 [&_[cmdk-input-wrapper]]:border-border [&_[cmdk-input-wrapper]]:px-4 [&_[cmdk-input]]:h-14 [&_[cmdk-input]]:text-[15px]">
-          <CommandInput value={query} onValueChange={setQuery} placeholder="Search projects, couples, files…" aria-label="Search projects, couples, files" />
+          <CommandInput value={query} onValueChange={setQuery} placeholder="Search couples, albums, events, venues, files…" aria-label="Search couples, albums, events, venues and files" />
           <CommandList className="max-h-[min(60vh,420px)] p-2">
             {query.trim() ? <CommandEmpty className="py-10 text-center text-sm text-text-secondary">Nothing matches “{query.trim()}”.</CommandEmpty> : null}
             {!query.trim() && recentSearches.length ? (
@@ -84,7 +86,7 @@ export function CommandPalette({ open, onOpenChange }: { open: boolean; onOpenCh
           </CommandList>
           <div className="flex items-center justify-between border-t border-border px-4 py-2.5 text-[11px] text-text-muted">
             <span>↑↓ to move · Enter to open · Esc to close</span>
-            <span>Websites and business records join search later</span>
+            <span>⌘K or / to search</span>
           </div>
         </Command>
       </DialogContent>

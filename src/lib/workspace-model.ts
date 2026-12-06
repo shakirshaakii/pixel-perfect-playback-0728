@@ -296,25 +296,47 @@ export function canCreateEvent(input: { partner1: string; partner2: string }): b
 
 // ---------- Global search ----------
 
-export type SearchHit = { id: string; group: "Couples" | "Events" | "Files"; title: string; subtitle: string; projectId?: string; assetId?: string };
+export type SearchGroup = "Couples" | "Albums" | "Events" | "Files";
+export type SearchHit = { id: string; group: SearchGroup; title: string; subtitle: string; projectId?: string; assetId?: string };
 
-export function searchWorkspace(query: string, projects: Project[], media: MediaAsset[], limit = 6): SearchHit[] {
-  const q = query.trim().toLocaleLowerCase();
-  if (!q) return [];
-  const has = (text: string) => text.toLocaleLowerCase().includes(q);
+/** One matching rule for the ⌘K search and the Project Library: every word must appear. */
+export function matchesQuery(query: string, fields: (string | null | undefined)[]): boolean {
+  const words = query.trim().toLocaleLowerCase().split(/\s+/).filter(Boolean);
+  if (!words.length) return true;
+  const hay = fields.filter(Boolean).join(" ").toLocaleLowerCase();
+  return words.every((w) => hay.includes(w));
+}
+
+/** What a project is found by: couple, album name, venue (when saved), event names and venues, tags. */
+export function projectSearchFields(p: Project): string[] {
+  return [coupleName(p), p.partner1, p.partner2, p.album?.title ?? "", p.details.venue, p.category, ...p.tags, ...p.details.functions.flatMap((f) => [f.name, f.venue])];
+}
+
+export type SearchFile = { id: string; name: string; projectId: string };
+
+export function searchWorkspace(query: string, projects: Project[], media: MediaAsset[], limit = 6, projectFileList: SearchFile[] = []): SearchHit[] {
+  if (!query.trim()) return [];
+  const has = (...fields: (string | undefined)[]) => matchesQuery(query, fields);
+  const byId = new Map(projects.map((p) => [p.id, p]));
   const couples: SearchHit[] = projects
-    .filter((p) => has(coupleName(p)) || p.tags.some(has) || has(p.category))
+    .filter((p) => has(coupleName(p), p.details.venue, p.category, ...p.tags))
     .slice(0, limit)
-    .map((p) => ({ id: `p-${p.id}`, group: "Couples", title: coupleName(p), subtitle: `${p.category} · ${p.status}`, projectId: p.id }));
+    .map((p) => ({ id: `p-${p.id}`, group: "Couples", title: coupleName(p), subtitle: [p.category, p.status, p.details.venue].filter(Boolean).join(" · "), projectId: p.id }));
+  const albums: SearchHit[] = projects
+    .filter((p) => p.album?.title && has(p.album.title))
+    .slice(0, limit)
+    .map((p) => ({ id: `a-${p.id}`, group: "Albums", title: p.album?.title ?? "", subtitle: coupleName(p), projectId: p.id }));
   const events: SearchHit[] = projects
-    .flatMap((p) => p.details.functions.filter((f) => has(f.name) || has(f.venue)).map((f) => ({ p, f })))
+    .flatMap((p) => p.details.functions.filter((f) => has(f.name, f.venue, coupleName(p))).map((f) => ({ p, f })))
     .slice(0, limit)
-    .map(({ p, f }) => ({ id: `e-${f.id}`, group: "Events", title: f.name, subtitle: coupleName(p), projectId: p.id }));
-  const files: SearchHit[] = media
-    .filter((a) => has(a.name) || has(a.category) || has(a.folder))
-    .slice(0, limit)
+    .map(({ p, f }) => ({ id: `e-${p.id}-${f.id}`, group: "Events", title: f.name, subtitle: [coupleName(p), f.venue].filter(Boolean).join(" · "), projectId: p.id }));
+  const projectHits: SearchHit[] = projectFileList
+    .filter((f) => has(f.name))
+    .map((f) => ({ id: `pf-${f.id}`, group: "Files" as const, title: f.name, subtitle: byId.get(f.projectId) ? coupleName(byId.get(f.projectId) as Project) : "Project file", projectId: f.projectId }));
+  const mediaHits: SearchHit[] = media
+    .filter((a) => has(a.name, a.category, a.folder))
     .map((a) => ({ id: `f-${a.id}`, group: "Files", title: a.name, subtitle: a.category, assetId: a.id }));
-  return [...couples, ...events, ...files];
+  return [...couples, ...albums, ...events, ...[...mediaHits, ...projectHits].slice(0, limit)];
 }
 
 export function rememberSearch(recent: string[], query: string, max = 5): string[] {
@@ -393,6 +415,16 @@ export function sampleMedia(now: number): MediaAsset[] {
   ];
 }
 
+/** A labelled sample album whose photos reuse the three bundled sample images. */
+function sampleAlbum(title: string, date: string, events: string[], count: number): AlbumDraft {
+  const pics = [ceremonyCover.url, gardenCover.url, receptionCover.url];
+  return {
+    ...emptyDraft, title, date,
+    eventMode: events.length ? "Multiple events" : "Single event", events,
+    uploads: Array.from({ length: count }, (_, i) => ({ id: `${title.slice(0, 4)}-s${i + 1}`.replace(/\W/g, ""), name: `DSC_${String(4100 + i)}.jpg`, url: pics[i % 3] ?? ceremonyCover.url, isSample: true, status: "complete" as const, progress: 100 })),
+  };
+}
+
 function sampleProject(p: Partial<Project> & Pick<Project, "id" | "partner1" | "partner2" | "date" | "cover" | "status" | "updatedAt">): Project {
   return {
     category: "Wedding",
@@ -419,6 +451,18 @@ export function sampleProjects(now: number): Project[] {
     }),
     sampleProject({ id: "meera-dev", partner1: "Meera", partner2: "Dev", date: "2026-10-24", cover: gardenCover.url, status: "Draft", updatedAt: now - 26 * HOUR, category: "Engagement", tags: ["Destination"] }),
     sampleProject({ id: "hana-zain", partner1: "Hana", partner2: "Zain", date: "2026-09-06", cover: receptionCover.url, status: "Published", updatedAt: now - 4 * 24 * HOUR, tags: ["Kerala"] }),
+    sampleProject({
+      id: "riya-karthik", partner1: "Riya", partner2: "Karthik", date: "2025-11-14", cover: receptionCover.url, status: "Published", updatedAt: now - 300 * 24 * HOUR, tags: ["Kerala"],
+      upload: { mode: "multiple", events: ["Haldi", "Wedding", "Reception"] },
+      details: { ...emptyDetails, venue: "Kumarakom Lake Resort", functions: [
+        { id: "rk1", name: "Haldi", date: "2025-11-13", time: "10:00", venue: "Family home, Kottayam" },
+        { id: "rk2", name: "Wedding", date: "2025-11-14", time: "09:30", venue: "Kumarakom Lake Resort" },
+        { id: "rk3", name: "Reception", date: "2025-11-14", time: "19:00", venue: "Kumarakom Lake Resort" },
+      ] },
+      album: sampleAlbum("Riya & Karthik — Kumarakom", "2025-11-14", ["Haldi", "Wedding", "Reception"], 50),
+    }),
+    sampleProject({ id: "sara-imran", partner1: "Sara", partner2: "Imran", date: "2024-02-10", cover: ceremonyCover.url, status: "Published", updatedAt: now - 640 * 24 * HOUR, details: { ...emptyDetails, venue: "Taj Malabar, Kochi", functions: [] },
+      album: sampleAlbum("Sara & Imran", "2024-02-10", [], 12) }),
     sampleProject({ id: "nila-arun", partner1: "Nila", partner2: "Arun", date: "2026-08-15", cover: gardenCover.url, status: "Archived", archivedFrom: "Published", updatedAt: now - 60 * 24 * HOUR, category: "Pre-wedding" }),
   ];
 }

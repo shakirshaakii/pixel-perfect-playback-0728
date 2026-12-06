@@ -61,6 +61,8 @@ export interface FilesRepo {
   listMedia(): Promise<MediaAsset[]>;
   saveMedia(asset: MediaAsset): Promise<void>;
   removeMedia(id: string): Promise<void>;
+  /** The stored bytes (the original when one is stored) for a file URL. Throws when unavailable. */
+  read(url: string, signal: AbortSignal): Promise<Blob>;
 }
 
 /** Invitations (Website, Card, Video) for a project. Several per format are allowed. */

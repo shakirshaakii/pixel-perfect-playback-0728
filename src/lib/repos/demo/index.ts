@@ -76,7 +76,20 @@ export function createDemoRepositories(): Repositories {
       signOut: async () => undefined,
     },
     projects: {
-      list: () => projects.load(),
+      list: async () => {
+        const rows = await projects.load();
+        // Older sample weddings arrived later; add them once to demo data saved before they existed.
+        if (!(await readJson<boolean>("samples-older-v1"))) {
+          await writeJson("samples-older-v1", true);
+          const ids = new Set(rows.map((r) => r.id));
+          const added = sampleProjects(Date.now()).filter((p) => p.isSample && p.date < "2026-01-01" && !ids.has(p.id));
+          if (added.length) {
+            await projects.replace([...rows, ...added]);
+            return projects.load();
+          }
+        }
+        return rows;
+      },
       save: (project) => projects.upsert(project),
       remove: (id) => projects.remove(id),
     },
@@ -104,6 +117,11 @@ export function createDemoRepositories(): Repositories {
       listMedia: () => media.load(),
       saveMedia: (asset) => media.upsert(asset),
       removeMedia: (id) => media.remove(id),
+      read: async (url, signal) => {
+        const res = await fetch(url, { signal });
+        if (!res.ok) throw new Error(`File unavailable (${res.status})`);
+        return res.blob();
+      },
     },
     uploads: {
       listQueue: async () => (await readJson<QueueItem[]>("upload-queue")) ?? [],
