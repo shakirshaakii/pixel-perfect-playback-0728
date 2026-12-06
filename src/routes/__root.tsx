@@ -13,6 +13,7 @@ import { useEffect, type ReactNode } from "react";
 import appCss from "../styles.css?url";
 import { Toaster } from "@/components/ui/sonner";
 import { UploadTray } from "@/components/workspace/UploadTray";
+import { BusinessProvider } from "@/components/business/BusinessStore";
 import { WorkspaceProvider } from "@/components/workspace/WorkspaceStore";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 
@@ -133,9 +134,11 @@ function RootComponent() {
     <QueryClientProvider client={queryClient}>
       {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
       <WorkspaceProvider>
-        <Outlet />
-        <UploadTray />
-        <Toaster position="bottom-center" />
+        <BusinessProvider>
+          <Outlet />
+          <UploadTray />
+          <Toaster position="bottom-center" />
+        </BusinessProvider>
       </WorkspaceProvider>
     </QueryClientProvider>
   );

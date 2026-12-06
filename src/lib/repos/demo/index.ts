@@ -2,17 +2,19 @@
  * Local demo implementations of every repository. Data lives in this browser only:
  * JSON in localStorage, file bytes in IndexedDB, uploads simulated (see uploads.ts).
  */
+import type { AuditEntry, Client, ProjectEvent, Reminder, TeamMember } from "@/lib/business/model";
 import type { Invitation, Rsvp, Wish } from "@/lib/invitation/model";
 import type { QueueItem } from "@/lib/upload-queue";
 import { sampleActivity, sampleMedia, sampleProfile, sampleProjects, type Activity, type MediaAsset, type Project, type StudioProfile } from "@/lib/workspace-model";
 
 import type { Repositories, Session, WorkspaceSettings } from "../types";
 import { sampleCreditEntries, samplePlan, type CreditScenario } from "./billing";
+import { DEMO_OWNER_ID, DEMO_STUDIO_ID, sampleClients, sampleProjectEvents, sampleTeam } from "./business";
 import { clearFiles, keepFile, releaseFile } from "./files";
 import { clearAllJson, readJson, writeJson } from "./local-store";
 import { simulateSend } from "./uploads";
 
-const DEMO_SESSION: Session = { userId: "demo-studio", name: "Demo studio", email: "demo@dreamshooter.app" };
+const DEMO_SESSION: Session = { userId: "demo-studio", studioId: DEMO_STUDIO_ID, memberId: DEMO_OWNER_ID, name: "Demo studio", email: "demo@dreamshooter.app" };
 const MAX_ACTIVITY = 40;
 
 export const defaultSettings: WorkspaceSettings = { recentSearches: [], notifyList: [], extraFolders: [], uploadChime: false };
@@ -29,14 +31,22 @@ function list<T extends { id: string }>(key: string, seed: () => T[]) {
   };
   return {
     load,
+    // Each change reads the latest cache synchronously after load(), so concurrent writes never lose each other.
     async upsert(row: T) {
-      const rows = await load();
+      await load();
+      const rows = cache ?? [];
       const index = rows.findIndex((r) => r.id === row.id);
       cache = index === -1 ? [row, ...rows] : rows.map((r) => (r.id === row.id ? row : r));
       await writeJson(key, cache);
     },
+    async prepend(row: T, max = Infinity) {
+      await load();
+      cache = [row, ...(cache ?? []).filter((r) => r.id !== row.id)].slice(0, max);
+      await writeJson(key, cache);
+    },
     async remove(id: string) {
-      cache = (await load()).filter((r) => r.id !== id);
+      await load();
+      cache = (cache ?? []).filter((r) => r.id !== id);
       await writeJson(key, cache);
     },
     async replace(rows: T[]) {
@@ -53,6 +63,11 @@ export function createDemoRepositories(): Repositories {
   const invitations = list<Invitation>("invitations", () => []);
   const rsvps = list<Rsvp>("rsvps", () => []);
   const wishes = list<Wish>("wishes", () => []);
+  const clients = list<Client>("clients", () => sampleClients(Date.now()));
+  const team = list<TeamMember>("team", sampleTeam);
+  const projectEvents = list<ProjectEvent>("project-events", () => sampleProjectEvents(Date.now()));
+  const reminders = list<Reminder>("reminders", () => []);
+  const audit = list<AuditEntry>("audit-log", () => []);
 
   return {
     mode: "demo",
@@ -67,10 +82,7 @@ export function createDemoRepositories(): Repositories {
     },
     activity: {
       list: () => activity.load(),
-      add: async (entry) => {
-        const rows = await activity.load();
-        await activity.replace([entry, ...rows.filter((r) => r.id !== entry.id)].slice(0, MAX_ACTIVITY));
-      },
+      add: (entry) => activity.prepend(entry, MAX_ACTIVITY),
     },
     profile: {
       get: async () => {
@@ -117,6 +129,25 @@ export function createDemoRepositories(): Repositories {
     demoCredits: {
       get: async () => (await readJson<CreditScenario>("demo-credit-scenario")) ?? "healthy",
       set: (value) => writeJson("demo-credit-scenario", value),
+    },
+    clients: { list: () => clients.load(), save: (client) => clients.upsert(client) },
+    team: { list: () => team.load() },
+    projectEvents: { list: () => projectEvents.load(), save: (event) => projectEvents.upsert(event) },
+    reminders: {
+      list: () => reminders.load(),
+      upsert: async (reminder) => {
+        // dedupe_key is unique: an existing reminder with the same key is updated, never duplicated.
+        const same = (await reminders.load()).find((r) => r.dedupeKey === reminder.dedupeKey);
+        await reminders.upsert(same ? { ...reminder, id: same.id } : reminder);
+      },
+    },
+    audit: {
+      list: () => audit.load(),
+      append: (entry) => audit.prepend(entry),
+    },
+    demoViewer: {
+      get: async () => (await readJson<string>("demo-viewer")) ?? null,
+      set: (memberId) => writeJson("demo-viewer", memberId),
     },
     resetDemo: async () => {
       clearAllJson();

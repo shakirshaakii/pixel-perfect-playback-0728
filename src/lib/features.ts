@@ -3,7 +3,7 @@ export const features = {
   tutorials: false,
   ideaBoard: false,
   website: true,
-  business: false,
+  business: true,
   analytics: true,
   invitation: true,
   liveEvent: false,

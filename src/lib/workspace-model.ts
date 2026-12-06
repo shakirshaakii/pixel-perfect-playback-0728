@@ -56,7 +56,13 @@ export type Project = {
   upload: UploadPlan;
   album: AlbumDraft | null;
   isSample: boolean;
+  /** The Business client this event belongs to (one client, many projects). */
+  clientId?: string;
+  /** What was agreed at booking time. Money in integer minor units; not a payment record. */
+  booking?: BookingTerms;
 };
+
+export type BookingTerms = { packageName: string; agreedPriceMinor: number | null; advanceMinor: number | null };
 
 export type ActivityKind = "upload" | "published" | "invitation" | "integration" | "created" | "edited";
 export type Activity = { id: string; kind: ActivityKind; text: string; at: number; projectId?: string };
@@ -86,6 +92,10 @@ export type StudioProfile = {
   invitationSignature: string;
   photographerIntro: string;
   contactInfo: string;
+  /** IANA timezone; times are stored in UTC and shown in this zone. */
+  timezone: string;
+  /** ISO currency for every money amount (stored as integer minor units). */
+  currency: string;
 };
 
 export type FontPresetId = "classic" | "modern" | "editorial";
@@ -102,6 +112,8 @@ export const watermarkPositions: { id: WatermarkPosition; name: string }[] = [
   { id: "center", name: "Centre" },
 ];
 export const languages = ["English", "Malayalam", "Hindi", "Tamil", "Arabic"];
+export const studioTimezones = ["Asia/Kolkata", "Asia/Dubai", "Asia/Riyadh", "Asia/Qatar", "Asia/Kuwait", "Asia/Muscat", "Asia/Singapore", "Europe/London", "America/New_York", "Australia/Sydney"];
+export const studioCurrencies = ["INR", "AED", "SAR", "QAR", "KWD", "OMR", "BHD", "SGD", "GBP", "USD", "EUR"];
 
 export const mediaCategories = ["Studio Logos", "Watermarks", "Wedding Photos", "Videos", "Portfolio", "Invitation Assets", "Documents", "Other"] as const;
 export type MediaCategory = (typeof mediaCategories)[number];
@@ -365,6 +377,8 @@ export function sampleProfile(): StudioProfile {
     invitationSignature: "With love, the families",
     photographerIntro: "Photographed with care by Lumen Studio.",
     contactInfo: "hello@lumenstudio.in · +91 98470 12345",
+    timezone: "Asia/Kolkata",
+    currency: "INR",
   };
 }
 
@@ -395,7 +409,7 @@ function sampleProject(p: Partial<Project> & Pick<Project, "id" | "partner1" | "
 export function sampleProjects(now: number): Project[] {
   return [
     sampleProject({
-      id: "aisha-fahad", partner1: "Aisha", partner2: "Fahad", date: "2026-12-20", cover: ceremonyCover.url, status: "Ready", updatedAt: now - 2 * HOUR, tags: ["Kerala", "Nikah"],
+      id: "aisha-fahad", clientId: "client-aisha-fahad", partner1: "Aisha", partner2: "Fahad", date: "2026-12-20", cover: ceremonyCover.url, status: "Ready", updatedAt: now - 2 * HOUR, tags: ["Kerala", "Nikah"],
       upload: { mode: "multiple", events: ["Mehendi", "Nikah", "Reception"] },
       details: { ...emptyDetails, venue: "Le Méridien, Kochi", functions: [
         { id: "f1", name: "Mehendi", date: "2026-12-18", time: "17:00", venue: "Family home, Aluva" },

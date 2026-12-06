@@ -28,6 +28,9 @@
 - [ ] Approve Phase 1 (waiting on the user), then Analytics Phase 2: Gallery Expiry card and drawer, studio timezone, extension log.
 - [ ] Proposed separate step for the user's backend: billing tables, payment provider and an append-only credit ledger (waiting on approval).
 - [ ] Public guest gallery page (needed before gallery views, downloads, Face Search and QR scans can be counted).
-- [ ] Business → Studio Management Phase 1: Business foundation + booking calendar (tab bar, timezone, currency, money helper, roles, audit log) — waiting on approval.
+- [x] Business → Studio Management Phase 1: tab bar, booking calendar (month/week/day, mobile agenda), quick booking, overlap warning, drag/reschedule/cancel/restore with audit log, shoot reminders in the bell, studio timezone + currency, money helper, roles (demo Viewing as).
+- [ ] Approve Studio Management Phase 1 (waiting on the user), then Phase 2: Enquiries and clients.
+- [ ] Delivery deadlines in the calendar overview (needs project delivery dates; Phase 6 progress).
+- [ ] Real backend for Business: studio_id + row-level security, server-side pagination, two-studio isolation test (needs the user's backend).
 - [x] Business → Studio Management Phase 0: audit written (no code changes) — waiting on typed approval before Phase 1.
 - [ ] Domain connection: when the user sends a domain, run the connect flow to the end (resolve with connect_domain, then the connect card / DNS records). No domain name received yet.

@@ -8,6 +8,9 @@ import { isEnabled } from "@/lib/features";
 import { initialsOf, relativeTime } from "@/lib/workspace-model";
 import { cn } from "@/lib/utils";
 
+import { useBusiness } from "@/components/business/BusinessStore";
+import { formatDay } from "@/lib/business/dates";
+
 import { CommandPalette } from "./CommandPalette";
 import { Chip, demoBadgeStyles } from "./kit";
 import { useWorkspace } from "./WorkspaceStore";
@@ -96,13 +99,31 @@ function HelpMenu() {
 
 function Notifications() {
   const { activity, now } = useWorkspace();
+  const { due, dismissReminder } = useBusiness();
   const items = activity.slice(0, 5);
   return (
     <Popover>
-      <PopoverTrigger className={iconButton} aria-label="Notifications">
+      <PopoverTrigger className={cn(iconButton, "relative")} aria-label={due.length ? `Notifications, ${due.length} due` : "Notifications"}>
         <Bell aria-hidden="true" className="size-5" strokeWidth={1.6} />
+        {due.length ? <span aria-hidden="true" className="absolute right-1.5 top-1.5 grid min-w-4 place-items-center rounded-full bg-primary px-1 text-[10px] font-semibold leading-4 text-primary-foreground">{due.length}</span> : null}
       </PopoverTrigger>
       <PopoverContent align="end" className={cn(glassPopover, "w-80")}>
+        {due.length ? (
+          <>
+            <p className="px-3 pb-1 pt-2 text-[11px] font-semibold uppercase tracking-[0.14em] text-text-muted">Due</p>
+            <ul>
+              {due.map((r) => (
+                <li key={r.id} className="flex items-center justify-between gap-2 rounded-xl px-3 py-2">
+                  <Link to="/business" search={{ view: "day", date: r.dueDate }} className="min-w-0">
+                    <p className="truncate text-sm text-foreground">Shoot · {r.title}</p>
+                    <p className="text-xs text-text-muted">{formatDay(r.dueDate, { weekday: "short", day: "numeric", month: "short" })}</p>
+                  </Link>
+                  <button type="button" onClick={() => dismissReminder(r.id)} className="min-h-9 shrink-0 rounded-full px-2 text-xs text-text-secondary hover:bg-selected hover:text-foreground">Done</button>
+                </li>
+              ))}
+            </ul>
+          </>
+        ) : null}
         <p className="px-3 pb-1 pt-2 text-[11px] font-semibold uppercase tracking-[0.14em] text-text-muted">Notifications</p>
         {items.length ? (
           <ul>

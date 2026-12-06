@@ -7,6 +7,7 @@
  * UI needs to change.
  */
 import type { CreditSummary, Plan } from "@/lib/analytics/model";
+import type { AuditEntry, Client, ProjectEvent, Reminder, TeamMember } from "@/lib/business/model";
 import type { Invitation, Rsvp, Wish } from "@/lib/invitation/model";
 import type { QueueItem } from "@/lib/upload-queue";
 import type { Activity, MediaAsset, Project, StudioProfile } from "@/lib/workspace-model";
@@ -14,7 +15,8 @@ import type { Activity, MediaAsset, Project, StudioProfile } from "@/lib/workspa
 /** "demo" shows the Demo mode badge; a real backend reports "live". */
 export type BackendMode = "demo" | "live";
 
-export type Session = { userId: string; name: string; email: string };
+/** studioId scopes every Business record; a real backend enforces it with row-level security. */
+export type Session = { userId: string; studioId: string; memberId: string; name: string; email: string };
 
 export interface AuthRepo {
   getSession(): Promise<Session | null>;
@@ -107,6 +109,35 @@ export interface CreditsRepo {
   getCreditSummary(): Promise<CreditSummary | null>;
 }
 
+/** Business clients. One record per person/couple; projects point at it with clientId. */
+export interface ClientsRepo {
+  list(): Promise<Client[]>;
+  save(client: Client): Promise<void>;
+}
+
+/** Studio team and roles (Owner/Admin see everything; Member only assigned work). */
+export interface TeamRepo {
+  list(): Promise<TeamMember[]>;
+}
+
+/** project_events: booking status, team and notes for each project function (shoot day). */
+export interface ProjectEventsRepo {
+  list(): Promise<ProjectEvent[]>;
+  save(event: ProjectEvent): Promise<void>;
+}
+
+/** In-app reminders. upsert() keys on dedupeKey, so the same reminder is never created twice. */
+export interface RemindersRepo {
+  list(): Promise<Reminder[]>;
+  upsert(reminder: Reminder): Promise<void>;
+}
+
+/** Append-only audit log: there is no update or delete. */
+export interface AuditRepo {
+  list(): Promise<AuditEntry[]>;
+  append(entry: AuditEntry): Promise<void>;
+}
+
 export type Repositories = {
   mode: BackendMode;
   auth: AuthRepo;
@@ -121,6 +152,13 @@ export type Repositories = {
   wishes: WishesRepo;
   billing: BillingRepo;
   credits: CreditsRepo;
+  clients: ClientsRepo;
+  team: TeamRepo;
+  projectEvents: ProjectEventsRepo;
+  reminders: RemindersRepo;
+  audit: AuditRepo;
+  /** Demo only: look at Business as another team member, to check what a restricted member sees. */
+  demoViewer?: { get(): Promise<string | null>; set(memberId: string | null): Promise<void> };
   /** Demo only: which sample credit history to show ("low" triggers the Low balance warning). */
   demoCredits?: { get(): Promise<"healthy" | "low">; set(value: "healthy" | "low"): Promise<void> };
   /** Demo only: wipes everything saved on this device. */

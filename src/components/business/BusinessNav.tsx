@@ -9,7 +9,7 @@ export function BusinessNav({ className }: { className?: string }) {
   return (
     <nav aria-label="Business sections" className={cn("inline-flex rounded-full border border-border bg-panel p-1", className)}>
       <Link to="/business/analytics" className={tab} activeProps={{ className: "bg-selected text-foreground", "aria-current": "page" }}>Analytics</Link>
-      <Link to="/business" activeOptions={{ exact: true }} className={tab} activeProps={{ className: "bg-selected text-foreground", "aria-current": "page" }}>Business</Link>
+      <Link to="/business" activeOptions={{ exact: true, includeSearch: false }} className={tab} activeProps={{ className: "bg-selected text-foreground", "aria-current": "page" }}>Business</Link>
     </nav>
   );
 }

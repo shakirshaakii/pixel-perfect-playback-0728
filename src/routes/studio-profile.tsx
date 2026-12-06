@@ -7,7 +7,7 @@ import { AssetPicker } from "@/components/workspace/AssetPicker";
 import { Card, Chip, Field, inputStyles, textareaStyles } from "@/components/workspace/kit";
 import { useWorkspace } from "@/components/workspace/WorkspaceStore";
 import { pageHead } from "@/lib/seo";
-import { fontPresets, initialsOf, languages, sampleCovers, watermarkPositions, type StudioProfile } from "@/lib/workspace-model";
+import { fontPresets, initialsOf, languages, sampleCovers, studioCurrencies, studioTimezones, watermarkPositions, type StudioProfile } from "@/lib/workspace-model";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/studio-profile")({
@@ -171,6 +171,18 @@ function StudioProfilePage() {
                 <Field label="Language">
                   <select className={inputStyles} value={profile.language} onChange={(e) => updateProfile({ language: e.target.value })}>
                     {languages.map((l) => <option key={l}>{l}</option>)}
+                  </select>
+                </Field>
+              </div>
+              <div className="grid gap-4 sm:grid-cols-2">
+                <Field label="Studio timezone" hint="Times are saved in UTC and shown in this timezone.">
+                  <select className={inputStyles} value={profile.timezone} onChange={(e) => updateProfile({ timezone: e.target.value })}>
+                    {studioTimezones.map((z) => <option key={z} value={z}>{z.replace("_", " ")}</option>)}
+                  </select>
+                </Field>
+                <Field label="Currency" hint="Used for every price and payment.">
+                  <select className={inputStyles} value={profile.currency} onChange={(e) => updateProfile({ currency: e.target.value })}>
+                    {studioCurrencies.map((c) => <option key={c}>{c}</option>)}
                   </select>
                 </Field>
               </div>
