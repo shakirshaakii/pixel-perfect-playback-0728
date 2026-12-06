@@ -60,7 +60,7 @@ function MediaLibrary() {
   };
 
   return (
-    <AppShell crumbs={[<Link key="w" to="/workspace" className={crumbLink}>Workspace</Link>, "Media Library"]}>
+    <AppShell crumbs={[<Link key="w" to="/workspace" className={crumbLink}>Home</Link>, "Media Library"]}>
       <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <h1 className="font-display text-[40px] leading-tight text-foreground">Media Library</h1>

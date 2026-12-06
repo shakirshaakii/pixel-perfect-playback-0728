@@ -1,9 +1,10 @@
 import { useEffect, useState, type ReactNode } from "react";
-import { Link } from "@tanstack/react-router";
-import { Bell, ChevronRight, CircleHelp, FlaskConical, Lightbulb, LifeBuoy, Loader2, PlayCircle, RotateCcw, Search, Sparkles } from "lucide-react";
+import { Link, useRouterState } from "@tanstack/react-router";
+import { Bell, ChevronRight, CircleHelp, FlaskConical, Lightbulb, LifeBuoy, Loader2, Menu, PlayCircle, RotateCcw, Search, Sparkles } from "lucide-react";
 
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet";
 import { isEnabled } from "@/lib/features";
 import { initialsOf, relativeTime } from "@/lib/workspace-model";
 import { cn } from "@/lib/utils";
@@ -11,6 +12,7 @@ import { cn } from "@/lib/utils";
 import { useBusiness } from "@/components/business/BusinessStore";
 import { formatDay } from "@/lib/business/dates";
 
+import { SidebarNav, navTitle } from "./AppSidebar";
 import { CommandPalette } from "./CommandPalette";
 import { Chip, demoBadgeStyles } from "./kit";
 import { useWorkspace } from "./WorkspaceStore";
@@ -39,7 +41,7 @@ function DemoModeBadge() {
     <Popover onOpenChange={(open) => !open && setConfirming(false)}>
       <PopoverTrigger className={cn(demoBadgeStyles, "hover:border-border-strong focus-visible:outline-2 focus-visible:outline-ring")}>
         <FlaskConical aria-hidden="true" className="size-3.5 text-accent-text" strokeWidth={1.7} />
-        Demo mode
+        <span className="max-sm:sr-only">Demo mode</span>
       </PopoverTrigger>
       <PopoverContent align="start" className={cn(glassPopover, "w-80 p-4")}>
         <p className="text-sm font-medium text-foreground">You’re using demo data</p>
@@ -88,10 +90,7 @@ function HelpMenu() {
         <p className="px-3 pb-1 pt-2 text-[11px] font-semibold uppercase tracking-[0.14em] text-text-muted">Help</p>
         {soon("Tutorials", PlayCircle, isEnabled("tutorials"))}
         {soon("Share your idea", Lightbulb, isEnabled("ideaBoard"))}
-        <a href="mailto:support@dreamshooter.app" className="flex min-h-11 items-center gap-3 rounded-xl px-3 text-sm text-foreground hover:bg-selected focus-visible:outline-2 focus-visible:outline-ring">
-          <LifeBuoy aria-hidden="true" className="size-4 text-accent-text" strokeWidth={1.6} />
-          Contact support
-        </a>
+        {soon("Contact support", LifeBuoy, false)}
       </PopoverContent>
     </Popover>
   );
@@ -124,7 +123,8 @@ function Notifications() {
             </ul>
           </>
         ) : null}
-        <p className="px-3 pb-1 pt-2 text-[11px] font-semibold uppercase tracking-[0.14em] text-text-muted">Notifications</p>
+        {!due.length && !items.length ? <p className="px-3 py-6 text-center text-sm text-text-secondary">Nothing new</p> : null}
+        {items.length ? <p className="px-3 pb-1 pt-2 text-[11px] font-semibold uppercase tracking-[0.14em] text-text-muted">Notifications</p> : null}
         {items.length ? (
           <ul>
             {items.map((item) => (
@@ -134,32 +134,43 @@ function Notifications() {
               </li>
             ))}
           </ul>
-        ) : (
-          <p className="px-3 py-6 text-center text-sm text-text-secondary">You’re all caught up.</p>
-        )}
+        ) : null}
       </PopoverContent>
     </Popover>
   );
 }
 
-function AvatarMenu() {
+function AvatarMenu({ inSidebar, expanded }: { inSidebar?: boolean; expanded?: boolean }) {
   const { profile, mode } = useWorkspace();
   const item = "min-h-11 cursor-pointer rounded-xl px-3 text-sm focus:bg-selected";
+  const initials = <span className="grid size-9 shrink-0 place-items-center rounded-full border border-border bg-panel text-xs font-semibold text-foreground">{initialsOf(profile.name)}</span>;
   return (
     <DropdownMenu>
-      <DropdownMenuTrigger className="grid size-11 shrink-0 place-items-center rounded-full border border-border bg-panel text-xs font-semibold text-foreground focus-visible:outline-2 focus-visible:outline-ring" aria-label="Studio menu">
-        {initialsOf(profile.name)}
-      </DropdownMenuTrigger>
-      <DropdownMenuContent align="end" className={cn(glassPopover, "w-60")}>
+      {inSidebar ? (
+        <DropdownMenuTrigger className={cn("flex min-h-11 w-full min-w-0 items-center gap-2.5 rounded-xl px-1.5 text-left hover:bg-selected/60 focus-visible:outline-2 focus-visible:outline-ring", expanded ? "" : "max-xl:justify-center max-xl:px-0")} aria-label="Studio menu">
+          {initials}
+          <span className={cn("min-w-0", expanded ? "" : "max-xl:hidden")}>
+            <span className="block truncate text-[13px] font-medium text-foreground">{profile.name}</span>
+            <span className="block truncate text-[11px] text-text-secondary">{profile.email}</span>
+          </span>
+        </DropdownMenuTrigger>
+      ) : (
+        <DropdownMenuTrigger className="grid size-11 shrink-0 place-items-center rounded-full focus-visible:outline-2 focus-visible:outline-ring" aria-label="User menu">
+          {initials}
+        </DropdownMenuTrigger>
+      )}
+      <DropdownMenuContent align={inSidebar ? "start" : "end"} side={inSidebar ? "top" : "bottom"} className={cn(glassPopover, "w-60")}>
         <DropdownMenuLabel className="px-3 py-2">
           <span className="block truncate text-sm font-medium text-foreground">{profile.name}</span>
           <span className="block truncate text-xs font-normal text-text-secondary">{profile.email}</span>
         </DropdownMenuLabel>
         <DropdownMenuSeparator className="bg-border" />
-        <DropdownMenuItem asChild className={item}><Link to="/studio-profile">Studio Profile</Link></DropdownMenuItem>
-        <DropdownMenuItem asChild className={item}><Link to="/integrations">Integrations</Link></DropdownMenuItem>
+        <DropdownMenuItem asChild className={item}><Link to="/studio-profile">My Studio Profile</Link></DropdownMenuItem>
+        <DropdownMenuItem asChild className={item}><Link to="/analytics" search={{ panel: "plan" }}>Plan &amp; Usage</Link></DropdownMenuItem>
+        <DropdownMenuItem asChild className={item}><Link to="/settings">Settings</Link></DropdownMenuItem>
+        <DropdownMenuSeparator className="bg-border" />
         <DropdownMenuItem asChild className={item}><Link to="/media">Media Library</Link></DropdownMenuItem>
-        <DropdownMenuItem disabled className={cn(item, "justify-between")}>Settings <Chip tone="soon">Soon</Chip></DropdownMenuItem>
+        <DropdownMenuItem asChild className={item}><Link to="/integrations">Integrations</Link></DropdownMenuItem>
         <DropdownMenuSeparator className="bg-border" />
         <DropdownMenuItem disabled className={cn(item, "justify-between")}>Sign out <span className="text-[11px] text-text-muted">{mode === "demo" ? "Demo account" : ""}</span></DropdownMenuItem>
       </DropdownMenuContent>
@@ -214,8 +225,7 @@ export function WorkspaceFooter({ links }: { links?: ReactNode }) {
   );
 }
 
-export function AppHeader() {
-  const [open, setOpen] = useState(false);
+function useSearchShortcut(setOpen: (fn: (open: boolean) => boolean) => void) {
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
       if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
@@ -225,7 +235,13 @@ export function AppHeader() {
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, []);
+  }, [setOpen]);
+}
+
+/** The older full-width header, kept for full-screen tools (the Gallery Builder) that don't sit in the sidebar shell. */
+export function AppHeader() {
+  const [open, setOpen] = useState(false);
+  useSearchShortcut(setOpen);
 
   return (
     <>
@@ -267,17 +283,66 @@ export function AppHeader() {
   );
 }
 
-/** Shared page frame: glass header, breadcrumb, 1200px content column, footer row. */
-/** fit: no footer and tight bottom padding, for dashboards that must fit one screen. */
-export function AppShell({ crumbs, children, wide, fit }: { crumbs?: ReactNode[]; children: ReactNode; wide?: boolean; fit?: boolean }) {
+/** 56px header inside the shell: page title, Demo badge, search, notifications, help, user menu. */
+function ShellHeader({ title, onMenu, onSearch }: { title: string; onMenu: () => void; onSearch: () => void }) {
   return (
-    <div className="ds-page min-h-screen text-foreground">
-      <AppHeader />
-      <main className={cn("ds-enter mx-auto px-4 pt-6 sm:px-8", fit ? "pb-6 sm:pt-5" : "pb-28 sm:pt-8", wide ? "max-w-[1400px]" : "max-w-[1200px]")}>
-        {crumbs?.length ? <Breadcrumbs items={crumbs} /> : null}
-        {children}
-      </main>
-      {fit ? null : <WorkspaceFooter />}
+    <header className="ds-glass sticky top-0 z-40 rounded-none border-x-0 border-t-0">
+      <div className="grid h-14 grid-cols-[minmax(0,1fr)_auto] items-center gap-3 px-3 sm:px-6">
+        <div className="flex min-w-0 items-center gap-2">
+          <button type="button" onClick={onMenu} className={cn(iconButton, "md:hidden")} aria-label="Open menu">
+            <Menu aria-hidden="true" className="size-5" strokeWidth={1.6} />
+          </button>
+          <p className="min-w-0 truncate text-[15px] font-medium text-foreground">{title}</p>
+          <DemoModeBadge />
+        </div>
+        <div className="flex items-center gap-1">
+          <SaveStatus />
+          <button type="button" onClick={onSearch} className="hidden h-10 w-56 items-center gap-2.5 rounded-full border border-border bg-panel/80 px-3.5 text-left text-sm text-text-muted transition-colors hover:border-border-strong focus-visible:outline-2 focus-visible:outline-ring lg:flex">
+            <Search aria-hidden="true" className="size-4 shrink-0" strokeWidth={1.7} />
+            <span className="min-w-0 flex-1 truncate">Search projects</span>
+            <kbd className="shrink-0 rounded-md border border-border px-1.5 py-0.5 font-sans text-[11px] text-text-secondary">⌘K</kbd>
+          </button>
+          <button type="button" onClick={onSearch} className={cn(iconButton, "lg:hidden")} aria-label="Search">
+            <Search aria-hidden="true" className="size-5" strokeWidth={1.6} />
+          </button>
+          <Notifications />
+          <HelpMenu />
+          <AvatarMenu />
+        </div>
+      </div>
+    </header>
+  );
+}
+
+/**
+ * Shared page frame: left sidebar (232px, 64px icon rail under 1280px, a drawer on phones),
+ * 56px header, breadcrumb and content column. fit: no footer, for screens that must fit one view.
+ */
+export function AppShell({ crumbs, children, wide, fit, title }: { crumbs?: ReactNode[]; children: ReactNode; wide?: boolean; fit?: boolean; title?: string }) {
+  const [searchOpen, setSearchOpen] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
+  useSearchShortcut(setSearchOpen);
+  const path = useRouterState({ select: (s) => s.location.pathname });
+  return (
+    <div className="ds-page min-h-screen text-foreground md:grid md:grid-cols-[64px_minmax(0,1fr)] xl:grid-cols-[232px_minmax(0,1fr)]">
+      <aside aria-label="App navigation" className="sticky top-0 hidden h-screen overflow-y-auto border-r border-border bg-panel/70 md:block">
+        <SidebarNav account={<AvatarMenu inSidebar />} />
+      </aside>
+      <Sheet open={menuOpen} onOpenChange={setMenuOpen}>
+        <SheetContent side="left" className="w-[280px] border-border bg-panel p-0">
+          <SheetTitle className="sr-only">Menu</SheetTitle>
+          <SidebarNav expanded onNavigate={() => setMenuOpen(false)} account={<AvatarMenu inSidebar expanded />} />
+        </SheetContent>
+      </Sheet>
+      <div className="flex min-w-0 flex-col">
+        <ShellHeader title={title ?? navTitle(path)} onMenu={() => setMenuOpen(true)} onSearch={() => setSearchOpen(true)} />
+        <main className={cn("ds-enter mx-auto w-full px-4 pt-6 sm:px-8", fit ? "pb-6 sm:pt-5" : "pb-28 sm:pt-8", wide ? "max-w-[1400px]" : "max-w-[1200px]")}>
+          {crumbs?.length ? <Breadcrumbs items={crumbs} /> : null}
+          {children}
+        </main>
+        {fit ? null : <WorkspaceFooter />}
+      </div>
+      <CommandPalette open={searchOpen} onOpenChange={setSearchOpen} />
     </div>
   );
 }

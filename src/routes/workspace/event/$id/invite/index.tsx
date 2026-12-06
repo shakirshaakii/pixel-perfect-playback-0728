@@ -29,7 +29,7 @@ function InvitationHub() {
 
   if (!project) {
     return (
-      <AppShell crumbs={[<Link key="w" to="/workspace" className={crumbLink}>Workspace</Link>, "Not found"]}>
+      <AppShell crumbs={[<Link key="w" to="/workspace" className={crumbLink}>Home</Link>, "Not found"]}>
         <EmptyState icon={CalendarDays} title="This event isn’t here" body="It may have been deleted, or the demo data was reset." action={<Btn asChild><Link to="/workspace/projects">See all projects</Link></Btn>} />
       </AppShell>
     );
@@ -43,7 +43,7 @@ function InvitationHub() {
   };
 
   return (
-    <AppShell crumbs={[<Link key="w" to="/workspace" className={crumbLink}>Workspace</Link>, <Link key="e" to="/workspace/event/$id" params={{ id }} className={crumbLink}>{name}</Link>, "Invitations"]}>
+    <AppShell crumbs={[<Link key="w" to="/workspace" className={crumbLink}>Home</Link>, <Link key="e" to="/workspace/event/$id" params={{ id }} className={crumbLink}>{name}</Link>, "Invitations"]}>
       <Overline>Invitation</Overline>
       <h1 className="mt-2 font-display text-[44px] leading-tight text-foreground">Invite guests to {name}</h1>
       <p className="mt-1 max-w-xl text-sm leading-6 text-text-secondary">Pick a format. Names, date, venue and events come from this wedding, so you enter them once for every invitation.</p>

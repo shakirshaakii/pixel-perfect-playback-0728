@@ -13,7 +13,7 @@ export function ComingSoonLanding({ feature, icon: Icon, title, body, coming, na
   const { notifyList, notifyMe } = useWorkspace();
   const noted = notifyList.includes(title);
   return (
-    <AppShell crumbs={[<Link key="w" to="/workspace" className={crumbLink}>Workspace</Link>, title]}>
+    <AppShell crumbs={[<Link key="w" to="/workspace" className={crumbLink}>Home</Link>, title]}>
       {nav}
       <Card className="mx-auto max-w-3xl px-6 py-12 text-center sm:px-12 sm:py-16">
         <span className="mx-auto grid size-16 place-items-center rounded-full bg-selected text-accent-text"><Icon aria-hidden="true" className="size-7" strokeWidth={1.3} /></span>

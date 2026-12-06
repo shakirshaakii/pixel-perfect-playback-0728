@@ -41,7 +41,7 @@ function NewInvitation() {
 
   if (!project) {
     return (
-      <AppShell crumbs={[<Link key="w" to="/workspace" className={crumbLink}>Workspace</Link>, "Not found"]}>
+      <AppShell crumbs={[<Link key="w" to="/workspace" className={crumbLink}>Home</Link>, "Not found"]}>
         <EmptyState icon={CalendarDays} title="This event isn’t here" body="It may have been deleted, or the demo data was reset." action={<Btn asChild><Link to="/workspace/projects">See all projects</Link></Btn>} />
       </AppShell>
     );

@@ -1,8 +1,7 @@
 import { Link } from "@tanstack/react-router";
 
-import { BusinessNav } from "@/components/business/BusinessNav";
 import { useBusiness } from "@/components/business/BusinessStore";
-import { AppShell, crumbLink } from "@/components/workspace/AppShell";
+import { AppShell } from "@/components/workspace/AppShell";
 import { Btn, DemoTag, Skeleton } from "@/components/workspace/kit";
 import { useWorkspace } from "@/components/workspace/WorkspaceStore";
 import type { StudioTab } from "@/lib/business/model";
@@ -14,11 +13,10 @@ export function BusinessPage({ tab, calendar, onCalendar }: { tab: StudioTab; ca
   const biz = useBusiness();
   const { mode } = useWorkspace();
   return (
-    <AppShell wide crumbs={[<Link key="w" to="/workspace" className={crumbLink}>Workspace</Link>, "Business"]}>
+    <AppShell wide>
       <div className="mb-3 flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
         <div className="flex min-w-0 flex-wrap items-center gap-4">
           <h1 className="font-display text-[30px] leading-none text-foreground">Business</h1>
-          <BusinessNav />
         </div>
         <div className="flex flex-wrap items-center gap-3 text-xs text-text-secondary">
           <span>Times in {biz.timezone.replace("_", " ")} · {biz.currency} · <Link to="/studio-profile" className="underline underline-offset-2 hover:text-foreground">Change</Link></span>

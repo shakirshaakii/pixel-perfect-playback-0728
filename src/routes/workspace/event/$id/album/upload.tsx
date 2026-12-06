@@ -91,7 +91,7 @@ function AlbumUpload() {
 
   if (!project) {
     return (
-      <AppShell crumbs={[<Link key="w" to="/workspace" className={crumbLink}>Workspace</Link>, "Not found"]}>
+      <AppShell crumbs={[<Link key="w" to="/workspace" className={crumbLink}>Home</Link>, "Not found"]}>
         <EmptyState icon={UploadCloud} title="This event isn’t here" body="It may have been deleted, or the demo data was reset." action={<Btn asChild><Link to="/workspace/projects">See all projects</Link></Btn>} />
       </AppShell>
     );
@@ -115,7 +115,7 @@ function AlbumUpload() {
   const failed = items.filter((item) => item.status === "failed");
 
   return (
-    <AppShell crumbs={[<Link key="w" to="/workspace" className={crumbLink}>Workspace</Link>, <Link key="e" to="/workspace/event/$id" params={{ id }} className={crumbLink}>{coupleName(project)}</Link>, "Album upload"]}>
+    <AppShell crumbs={[<Link key="w" to="/workspace" className={crumbLink}>Home</Link>, <Link key="e" to="/workspace/event/$id" params={{ id }} className={crumbLink}>{coupleName(project)}</Link>, "Album upload"]}>
       <h1 className="font-display text-[40px] leading-tight text-foreground">Upload the day</h1>
       <p className="mt-1 text-sm text-text-secondary">Choose how the album is organised. You can add more files later.</p>
 

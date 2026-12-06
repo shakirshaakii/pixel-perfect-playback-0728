@@ -36,8 +36,9 @@ use the editor.
 - WorkspaceStore loads all repos before rendering and writes back only changed rows; the upload engine calls repos.uploads.send() with pure transitions in upload-queue.ts.
 - The create-album flow lives in src/components/album/CreateAlbumFlow.tsx and owns one AlbumDraft so moving between step tabs never loses work; step rules stay in validateStep in src/lib/album-model.ts.
 - Subdomain availability on grooci.com is checked against a sample taken list until a backend exists.
-- The Main Workspace (src/components/workspace/) is the front door: / redirects to /workspace; every screen uses the kit in workspace/kit.tsx and AppShell, and all shared state (projects, activity, profile, media, upload queue) lives in WorkspaceStore so the upload tray persists across pages.
-- Pure workspace rules live in src/lib/workspace-model.ts and src/lib/upload-queue.ts (tested in src/test/workspace-rules.test.ts); components only call them.
+- The Main Workspace (src/components/workspace/) is the front door: / redirects to /workspace; every screen uses the kit in workspace/kit.tsx and AppShell (left sidebar from AppSidebar.tsx + 56px header; full-screen builders keep the older AppHeader), and all shared state (projects, activity, profile, media, upload queue) lives in WorkspaceStore so the upload tray persists across pages.
+- Pure workspace rules live in src/lib/workspace-model.ts, src/lib/home-model.ts (Recently worked on) and src/lib/upload-queue.ts (tested in src/test/workspace-rules.test.ts, home-rules.test.ts); components only call them.
+- Home shortcuts for products that belong to a wedding (Album, Invitation) go through WeddingPicker, which reuses createEvent, so no second create-wedding path exists.
 - A Project is the one shared record per event; its AlbumDraft is stored on project.album and the existing CreateAlbumFlow is opened with albumDraftFromProject, so the Gallery Builder is reused, not rebuilt.
 - Albums and experiences read the studio via useStudio() (src/components/StudioIdentity.tsx); published versions snapshot it, so profile edits never reach guests until republished.
 - URL filters use a hand-written validateSearch returning optional fields plus compact() from src/lib/search-params.ts, because @tanstack/zod-adapter types break with zod v4.

@@ -63,7 +63,7 @@ function Library() {
   const filtered = Boolean(search.q || search.category || search.status || search.tag);
 
   return (
-    <AppShell crumbs={[<Link key="w" to="/workspace" className={crumbLink}>Workspace</Link>, "Projects"]}>
+    <AppShell crumbs={[<Link key="w" to="/workspace" className={crumbLink}>Home</Link>, "Projects"]}>
       <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <h1 className="font-display text-[40px] leading-tight text-foreground sm:text-[44px]">Projects</h1>

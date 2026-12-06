@@ -1,155 +1,182 @@
-import { useEffect, useState } from "react";
-import { createFileRoute, Link } from "@tanstack/react-router";
-import { ArrowRight, Briefcase, CalendarHeart, CheckCircle2, Globe, Pencil, Plug, Plus, Sparkles, UploadCloud } from "lucide-react";
+import { useEffect, useState, type ReactNode } from "react";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { BarChart3, Briefcase, CalendarHeart, Clapperboard, ExternalLink, Globe, Image as ImageIcon, Mail, MoreHorizontal, Plus, Radio, Sparkles } from "lucide-react";
 
-import { AppShell, HighlightsStrip } from "@/components/workspace/AppShell";
-import { Btn, Card, Chip, EmptyState, Overline, SectionHeader } from "@/components/workspace/kit";
-import { ProjectCard, ProjectRow } from "@/components/workspace/ProjectCard";
+import { AppShell } from "@/components/workspace/AppShell";
+import { Btn, Chip, EmptyState, SmartImage, StatusBadge } from "@/components/workspace/kit";
+import { ProjectMenu } from "@/components/workspace/ProjectCard";
+import { WeddingPicker, WeddingPickerPanel, type PickerProduct } from "@/components/workspace/WeddingPicker";
 import { useWorkspace } from "@/components/workspace/WorkspaceStore";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
+import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet";
 import { isEnabled } from "@/lib/features";
+import { eventDateLabel, recentItems, type RecentItem } from "@/lib/home-model";
+import { invitationTitle } from "@/lib/invitation/model";
 import { pageHead } from "@/lib/seo";
-import { greeting, recentWorks, relativeTime, type ActivityKind } from "@/lib/workspace-model";
-import { cn } from "@/lib/utils";
+import { coupleName, greeting, relativeTime } from "@/lib/workspace-model";
+
 
 export const Route = createFileRoute("/workspace/")({
-  head: () => pageHead("Workspace", "Everything your studio creates, in one workspace: events, websites and business."),
+  head: () => pageHead("Home", "Start an album, invitation or website, and pick up your latest work."),
   component: Home,
 });
 
-const activityIcon: Record<ActivityKind, typeof UploadCloud> = {
-  upload: UploadCloud,
-  published: CheckCircle2,
-  invitation: CalendarHeart,
-  integration: Plug,
-  created: Plus,
-  edited: Pencil,
-};
+type Shortcut = { id: string; title: string; body: string; icon: typeof Globe } & ({ picker: PickerProduct } | { to: "/live-event" | "/website" | "/business" | "/analytics"; soon?: boolean });
 
-function CreateMenu() {
-  const item = "min-h-11 cursor-pointer justify-between gap-3 rounded-xl px-3 text-sm focus:bg-selected";
+const shortcuts: Shortcut[] = [
+  { id: "album", title: "Album", body: "Upload and design a gallery", icon: ImageIcon, picker: "album" },
+  { id: "invitation", title: "Invitation", body: "Website, card or video invite", icon: CalendarHeart, picker: "invitation" },
+  { id: "live", title: "Live Event", body: "Share photos on the day", icon: Radio, to: "/live-event", soon: !isEnabled("liveEvent") },
+  { id: "website", title: "Website", body: "Pick a studio site template", icon: Globe, to: "/website" },
+  { id: "business", title: "Business", body: "Bookings and free dates", icon: Briefcase, to: "/business" },
+  { id: "analytics", title: "Analytics", body: "Plan, storage and credits", icon: BarChart3, to: "/analytics" },
+];
+
+const shortcutStyles = "group flex min-h-11 w-full min-w-0 items-start gap-3 rounded-2xl p-3 text-left transition-colors hover:bg-selected focus-visible:outline-2 focus-visible:outline-ring lg:flex-col lg:gap-2.5 lg:p-4";
+
+function ShortcutBody({ s }: { s: Shortcut }) {
+  const Icon = s.icon;
+  return (
+    <>
+      <span className="grid size-10 shrink-0 place-items-center rounded-full bg-selected text-accent-text transition-colors group-hover:bg-panel"><Icon aria-hidden="true" className="size-[18px]" strokeWidth={1.5} /></span>
+      <span className="min-w-0">
+        <span className="flex flex-wrap items-center gap-2 text-sm font-medium text-foreground">{s.title}{"soon" in s && s.soon ? <Chip tone="soon" className="h-5 px-2 text-[10px]">Coming soon</Chip> : null}</span>
+        <span className="mt-0.5 block text-xs leading-5 text-text-secondary">{s.body}</span>
+      </span>
+    </>
+  );
+}
+
+function ShortcutItem({ s }: { s: Shortcut }) {
+  if ("picker" in s) {
+    return (
+      <WeddingPicker product={s.picker} label={s.picker === "album" ? "Open an album" : "Open invitations"}>
+        <button type="button" className={shortcutStyles} aria-haspopup="dialog"><ShortcutBody s={s} /></button>
+      </WeddingPicker>
+    );
+  }
+  return <Link to={s.to} className={shortcutStyles}><ShortcutBody s={s} /></Link>;
+}
+
+const formatIcon = { website: Globe, card: Mail, video: Clapperboard } as const;
+
+function InvitationMenu({ item }: { item: Extract<RecentItem, { kind: "Invitation" }> }) {
+  const navigate = useNavigate();
+  const menuItem = "min-h-11 cursor-pointer gap-3 rounded-xl px-3 text-sm focus:bg-selected";
   return (
     <DropdownMenu>
-      <DropdownMenuTrigger asChild>
-        <Btn className="w-full sm:w-auto"><Plus aria-hidden="true" />Create new</Btn>
+      <DropdownMenuTrigger className="grid size-11 shrink-0 place-items-center rounded-full text-text-secondary hover:bg-selected hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring" aria-label={`More actions for ${invitationTitle(item.invitation)}`}>
+        <MoreHorizontal aria-hidden="true" className="size-5" />
       </DropdownMenuTrigger>
-      <DropdownMenuContent align="end" className="ds-glass w-60 rounded-2xl border-border p-2 text-foreground">
-        <DropdownMenuItem asChild className={item}>
-          <Link to="/workspace/event/new">New Event <CalendarHeart aria-hidden="true" className="size-4 text-accent-text" /></Link>
-        </DropdownMenuItem>
-        {isEnabled("website") ? (
-          <DropdownMenuItem asChild className={item}>
-            <Link to="/website">New Website <Globe aria-hidden="true" className="size-4 text-accent-text" /></Link>
-          </DropdownMenuItem>
-        ) : (
-          <DropdownMenuItem disabled className={item}>New Website <Chip tone="soon">Soon</Chip></DropdownMenuItem>
-        )}
-        <DropdownMenuItem disabled className={item}>New Business item <Chip tone="soon">Soon</Chip></DropdownMenuItem>
+      <DropdownMenuContent align="end" className="ds-glass w-56 rounded-2xl border-border p-2 text-foreground">
+        <DropdownMenuItem className={menuItem} onSelect={() => void navigate({ to: "/workspace/event/$id/invite/$inviteId", params: { id: item.project.id, inviteId: item.invitation.id } })}>Open and edit</DropdownMenuItem>
+        <DropdownMenuItem className={menuItem} onSelect={() => void navigate({ to: "/workspace/event/$id/invite", params: { id: item.project.id } })}><ExternalLink aria-hidden="true" className="size-4" />All invitations for this wedding</DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>
   );
 }
 
-type Tile = { to: "/workspace/projects" | "/website" | "/business/analytics"; title: string; body: string; icon: typeof Globe; chips: string[]; soon: boolean; primary?: boolean };
-
-function ProductTile({ tile }: { tile: Tile }) {
-  const Icon = tile.icon;
+function RecentRow({ item, now }: { item: RecentItem; now: number }) {
+  const name = item.kind === "Album" ? coupleName(item.project) : `${invitationTitle(item.invitation)} · ${coupleName(item.project)}`;
+  const FormatIcon = item.kind === "Invitation" ? formatIcon[item.invitation.format] : null;
+  const link: ReactNode = item.kind === "Album"
+    ? item.project.album
+      ? <Link to="/workspace/event/$id/album" params={{ id: item.project.id }} className="after:absolute after:inset-0 focus-visible:outline-none">{name}</Link>
+      : <Link to="/workspace/event/$id" params={{ id: item.project.id }} className="after:absolute after:inset-0 focus-visible:outline-none">{name}</Link>
+    : <Link to="/workspace/event/$id/invite/$inviteId" params={{ id: item.project.id, inviteId: item.invitation.id }} className="after:absolute after:inset-0 focus-visible:outline-none">{name}</Link>;
   return (
-    <Card interactive className={cn("group relative flex min-h-[200px] flex-col overflow-hidden p-5 sm:min-h-[260px] sm:p-7", tile.primary && "border-t-2 border-t-primary")}>
-      <span className="grid size-12 place-items-center rounded-full bg-selected text-accent-text sm:size-14">
-        <Icon aria-hidden="true" className="size-6" strokeWidth={1.3} />
-      </span>
-      <h2 className="mt-5 font-display text-[30px] leading-none text-foreground sm:text-[34px]">
-        <Link to={tile.to} className="after:absolute after:inset-0 after:rounded-card focus-visible:outline-none [&:focus-visible]:after:outline-2 [&:focus-visible]:after:outline-offset-2 [&:focus-visible]:after:outline-ring">{tile.title}</Link>
-      </h2>
-      <p className="mt-2 text-sm leading-6 text-text-secondary">{tile.body}</p>
-      <div className="mt-auto flex flex-wrap items-center gap-2 pt-5">
-        {tile.soon ? <Chip tone="soon">Coming soon</Chip> : tile.chips.map((chip) => <Chip key={chip} tone="gold">{chip}</Chip>)}
+    <li className="relative grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 rounded-xl px-2 py-1.5 transition-colors hover:bg-selected/60 has-[a:focus-visible]:outline-2 has-[a:focus-visible]:outline-ring sm:grid-cols-[auto_minmax(0,1fr)_auto_auto]">
+      {FormatIcon ? (
+        <span className="grid size-11 shrink-0 place-items-center rounded-lg bg-selected text-accent-text"><FormatIcon aria-hidden="true" className="size-[18px]" strokeWidth={1.5} /></span>
+      ) : (
+        <SmartImage src={item.project.cover} alt="" className="size-11 shrink-0 rounded-lg object-cover" />
+      )}
+      <div className="min-w-0">
+        <div className="flex min-w-0 items-center gap-2">
+          <p className="truncate text-sm font-medium text-foreground">{link}</p>
+          <Chip className="h-5 shrink-0 px-2 text-[10px]">{item.kind}</Chip>
+        </div>
+        <p className="mt-0.5 truncate text-xs text-text-secondary">
+          <span>{eventDateLabel(item.project)}</span>
+          <span aria-hidden="true" className="px-1.5 text-text-muted">·</span>
+          <span className="text-text-muted">Edited {relativeTime(item.updatedAt, Math.max(now, item.updatedAt))}</span>
+        </p>
       </div>
-      <ArrowRight aria-hidden="true" className="absolute right-6 top-7 size-5 text-accent-text opacity-0 transition-all duration-200 group-hover:translate-x-1 group-hover:opacity-100 motion-reduce:transition-none" />
-    </Card>
+      <StatusBadge status={item.status} className="relative z-10 max-sm:hidden" />
+      <div className="relative z-10">{item.kind === "Album" ? <ProjectMenu project={item.project} /> : <InvitationMenu item={item} />}</div>
+    </li>
+  );
+}
+
+function CreateSheet() {
+  const [open, setOpen] = useState(false);
+  const [picker, setPicker] = useState<PickerProduct | null>(null);
+  return (
+    <>
+      <button type="button" onClick={() => { setPicker(null); setOpen(true); }} className="fixed bottom-5 right-5 z-40 inline-flex min-h-12 items-center gap-2 rounded-full bg-primary px-5 text-sm font-medium text-primary-foreground shadow-lg hover:bg-accent-hover focus-visible:outline-2 focus-visible:outline-ring md:hidden">
+        <Plus aria-hidden="true" className="size-4" /> Create
+      </button>
+      <Sheet open={open} onOpenChange={setOpen}>
+        <SheetContent side="bottom" className="rounded-t-3xl border-border bg-panel px-4 pb-6 pt-5">
+          <SheetTitle className="text-base font-medium text-foreground">{picker === "album" ? "Open an album" : picker === "invitation" ? "Open invitations" : "Create"}</SheetTitle>
+          {picker ? (
+            <div className="mt-3"><WeddingPickerPanel product={picker} onDone={() => setOpen(false)} /></div>
+          ) : (
+            <ul className="mt-3 grid grid-cols-2 gap-1">
+              {shortcuts.map((s) => (
+                <li key={s.id}>
+                  {"picker" in s ? (
+                    <button type="button" onClick={() => setPicker(s.picker)} className={shortcutStyles}><ShortcutBody s={s} /></button>
+                  ) : (
+                    <Link to={s.to} onClick={() => setOpen(false)} className={shortcutStyles}><ShortcutBody s={s} /></Link>
+                  )}
+                </li>
+              ))}
+            </ul>
+          )}
+        </SheetContent>
+      </Sheet>
+    </>
   );
 }
 
 function Home() {
-  const { profile, projects, activity, now } = useWorkspace();
-  const [hello, setHello] = useState("Welcome back");
+  const { projects, invitations, now } = useWorkspace();
+  const [hello, setHello] = useState("Hello");
   useEffect(() => setHello(greeting(new Date().getHours())), []);
-  const recent = recentWorks(projects);
-  const tiles: Tile[] = [
-    { to: "/workspace/projects", title: "Event", body: "Create and manage wedding experiences.", icon: CalendarHeart, chips: ["Albums", "Invitations", "Live Events"], soon: false, primary: true },
-    { to: "/website", title: "Website", body: "Build and manage your digital presence.", icon: Globe, chips: ["Business", "Portfolio", "One-page", "Personal brand"], soon: !isEnabled("website") },
-    { to: "/business/analytics", title: "Business", body: "Manage and grow your photography business.", icon: Briefcase, chips: isEnabled("analytics") ? ["Analytics"] : [], soon: !isEnabled("business") && !isEnabled("analytics") },
-  ];
+  const recent = recentItems(projects, invitations);
 
   return (
-    <AppShell>
-      <section className="mb-8 flex flex-col gap-5 sm:mb-10 sm:flex-row sm:items-end sm:justify-between">
-        <div className="min-w-0">
-          <Overline>Welcome back</Overline>
-          <h1 className="mt-2 font-display text-[38px] leading-[1.05] text-foreground sm:text-[48px]">
-            {hello}, {profile.name || "your studio"}
-          </h1>
-          <p className="mt-2 text-sm text-text-secondary">Everything you create, in one workspace.</p>
+    <AppShell fit title="Home">
+      <section className="mb-6">
+        <h1 className="font-display text-[38px] leading-[1.05] text-foreground sm:text-[44px]">{hello}.</h1>
+        <p className="mt-1.5 text-sm text-text-secondary">Pick up where you left off, or start something new.</p>
+      </section>
+
+      <section aria-label="Shortcuts" className="mb-8 max-md:hidden">
+        <ul className="grid grid-cols-3 gap-1 lg:grid-cols-6">
+          {shortcuts.map((s) => <li key={s.id} className="min-w-0"><ShortcutItem s={s} /></li>)}
+        </ul>
+      </section>
+
+      <section aria-labelledby="recent-work" className="max-md:pb-20">
+        <div className="mb-2 flex items-center justify-between gap-3">
+          <h2 id="recent-work" className="text-[11px] font-semibold uppercase tracking-[0.14em] text-text-muted">Recently worked on</h2>
+          {recent.length ? <Link to="/projects" className="inline-flex min-h-11 items-center text-sm text-accent-text hover:underline focus-visible:outline-2 focus-visible:outline-ring">View all</Link> : null}
         </div>
-        <CreateMenu />
+        {recent.length ? (
+          <ul className="grid gap-0.5">{recent.map((item) => <RecentRow key={`${item.kind}-${item.id}`} item={item} now={now} />)}</ul>
+        ) : (
+          <EmptyState
+            icon={Sparkles}
+            title="Nothing here yet"
+            body="Start with the couple’s names and date. Albums, invitations and live events all grow from there."
+            action={<WeddingPicker product="album" label="Create your first album"><Btn><Plus aria-hidden="true" />Create your first album</Btn></WeddingPicker>}
+          />
+        )}
       </section>
 
-      <HighlightsStrip items={[]} />
-
-      <section aria-label="Products" className="mb-12 grid gap-4 md:grid-cols-3 md:gap-5">
-        {tiles.map((tile) => <ProductTile key={tile.title} tile={tile} />)}
-      </section>
-
-      {projects.length ? (
-        <>
-          <section aria-label="Recent Works" className="mb-12">
-            <SectionHeader
-              title="Recent Works"
-              action={<Link to="/workspace/projects" className="min-h-11 content-center text-sm text-accent-text hover:underline">View all</Link>}
-            />
-            {recent.length ? (
-              <>
-                <div className="hidden gap-5 sm:grid sm:grid-cols-2 lg:grid-cols-4">
-                  {recent.map((project, index) => <ProjectCard key={project.id} project={project} priority={index === 0} />)}
-                </div>
-                <div className="grid gap-3 sm:hidden">
-                  {recent.map((project) => <ProjectRow key={project.id} project={project} />)}
-                </div>
-              </>
-            ) : (
-              <p className="text-sm text-text-secondary">Everything here is archived. <Link to="/workspace/projects" search={{ status: "Archived" }} className="text-accent-text hover:underline">See archived work</Link></p>
-            )}
-          </section>
-
-          <section aria-labelledby="recent-activity" className="max-w-2xl">
-            <h2 id="recent-activity" className="mb-3 text-[11px] font-semibold uppercase tracking-[0.14em] text-text-muted">Recent activity</h2>
-            {activity.length ? (
-              <ul className="divide-y divide-border">
-                {activity.slice(0, 5).map((entry) => {
-                  const Icon = activityIcon[entry.kind];
-                  return (
-                    <li key={entry.id} className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 py-2.5 text-[13px] text-text-secondary">
-                      <Icon aria-hidden="true" className="size-3.5 text-text-muted" strokeWidth={1.6} />
-                      <span className="truncate">{entry.text}</span>
-                      <span className="text-xs text-text-muted">{relativeTime(entry.at, now)}</span>
-                    </li>
-                  );
-                })}
-              </ul>
-            ) : (
-              <p className="text-[13px] text-text-muted">Nothing yet. Activity shows up here as you work.</p>
-            )}
-          </section>
-        </>
-      ) : (
-        <EmptyState
-          icon={Sparkles}
-          title="Create your first wedding"
-          body="Add the couple’s names and date. Albums, invitations and live events all start from there."
-          action={<Btn asChild><Link to="/workspace/event/new"><Plus aria-hidden="true" />Create your first wedding</Link></Btn>}
-        />
-      )}
+      <CreateSheet />
     </AppShell>
   );
 }

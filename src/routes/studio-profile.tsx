@@ -95,7 +95,7 @@ function StudioProfilePage() {
   const [picker, setPicker] = useState<null | "main" | "alt">(null);
 
   return (
-    <AppShell crumbs={[<Link key="w" to="/workspace" className={crumbLink}>Workspace</Link>, "Studio Profile"]}>
+    <AppShell crumbs={[<Link key="w" to="/workspace" className={crumbLink}>Home</Link>, "Studio Profile"]}>
       <div className="mb-6 grid grid-cols-[minmax(0,1fr)_auto] items-end gap-3">
         <div className="min-w-0">
           <h1 className="font-display text-[40px] leading-tight text-foreground">Studio Profile</h1>

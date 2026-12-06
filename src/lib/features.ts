@@ -7,6 +7,7 @@ export const features = {
   analytics: true,
   invitation: true,
   liveEvent: false,
+  settings: false,
 } as const;
 
 export type FeatureName = keyof typeof features;

@@ -10,9 +10,14 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AnalyticsRouteImport } from './routes/analytics'
 import { Route as BusinessRouteImport } from './routes/business'
 import { Route as IntegrationsRouteImport } from './routes/integrations'
+import { Route as InvitationsRouteImport } from './routes/invitations'
+import { Route as LiveEventRouteImport } from './routes/live-event'
 import { Route as MediaRouteImport } from './routes/media'
+import { Route as ProjectsRouteImport } from './routes/projects'
+import { Route as SettingsRouteImport } from './routes/settings'
 import { Route as StudioProfileRouteImport } from './routes/studio-profile'
 import { Route as WebsiteRouteImport } from './routes/website'
 import { Route as BusinessIndexRouteImport } from './routes/business.index'
@@ -32,6 +37,11 @@ const IndexRoute = IndexRouteImport.update({
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AnalyticsRoute = AnalyticsRouteImport.update({
+  id: '/analytics',
+  path: '/analytics',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const BusinessRoute = BusinessRouteImport.update({
   id: '/business',
   path: '/business',
@@ -42,9 +52,29 @@ const IntegrationsRoute = IntegrationsRouteImport.update({
   path: '/integrations',
   getParentRoute: () => rootRouteImport,
 } as any)
+const InvitationsRoute = InvitationsRouteImport.update({
+  id: '/invitations',
+  path: '/invitations',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LiveEventRoute = LiveEventRouteImport.update({
+  id: '/live-event',
+  path: '/live-event',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const MediaRoute = MediaRouteImport.update({
   id: '/media',
   path: '/media',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ProjectsRoute = ProjectsRouteImport.update({
+  id: '/projects',
+  path: '/projects',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SettingsRoute = SettingsRouteImport.update({
+  id: '/settings',
+  path: '/settings',
   getParentRoute: () => rootRouteImport,
 } as any)
 const StudioProfileRoute = StudioProfileRouteImport.update({
@@ -120,9 +150,14 @@ const WorkspaceEventIdInviteNewRoute =
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/analytics': typeof AnalyticsRoute
   '/business': typeof BusinessRouteWithChildren
   '/integrations': typeof IntegrationsRoute
+  '/invitations': typeof InvitationsRoute
+  '/live-event': typeof LiveEventRoute
   '/media': typeof MediaRoute
+  '/projects': typeof ProjectsRoute
+  '/settings': typeof SettingsRoute
   '/studio-profile': typeof StudioProfileRoute
   '/website': typeof WebsiteRoute
   '/business/analytics': typeof BusinessAnalyticsRoute
@@ -139,8 +174,13 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/analytics': typeof AnalyticsRoute
   '/integrations': typeof IntegrationsRoute
+  '/invitations': typeof InvitationsRoute
+  '/live-event': typeof LiveEventRoute
   '/media': typeof MediaRoute
+  '/projects': typeof ProjectsRoute
+  '/settings': typeof SettingsRoute
   '/studio-profile': typeof StudioProfileRoute
   '/website': typeof WebsiteRoute
   '/business/analytics': typeof BusinessAnalyticsRoute
@@ -158,9 +198,14 @@ export interface FileRoutesByTo {
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/analytics': typeof AnalyticsRoute
   '/business': typeof BusinessRouteWithChildren
   '/integrations': typeof IntegrationsRoute
+  '/invitations': typeof InvitationsRoute
+  '/live-event': typeof LiveEventRoute
   '/media': typeof MediaRoute
+  '/projects': typeof ProjectsRoute
+  '/settings': typeof SettingsRoute
   '/studio-profile': typeof StudioProfileRoute
   '/website': typeof WebsiteRoute
   '/business/analytics': typeof BusinessAnalyticsRoute
@@ -179,9 +224,14 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/analytics'
     | '/business'
     | '/integrations'
+    | '/invitations'
+    | '/live-event'
     | '/media'
+    | '/projects'
+    | '/settings'
     | '/studio-profile'
     | '/website'
     | '/business/analytics'
@@ -198,8 +248,13 @@ export interface FileRouteTypes {
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/analytics'
     | '/integrations'
+    | '/invitations'
+    | '/live-event'
     | '/media'
+    | '/projects'
+    | '/settings'
     | '/studio-profile'
     | '/website'
     | '/business/analytics'
@@ -216,9 +271,14 @@ export interface FileRouteTypes {
   id:
     | '__root__'
     | '/'
+    | '/analytics'
     | '/business'
     | '/integrations'
+    | '/invitations'
+    | '/live-event'
     | '/media'
+    | '/projects'
+    | '/settings'
     | '/studio-profile'
     | '/website'
     | '/business/analytics'
@@ -236,9 +296,14 @@ export interface FileRouteTypes {
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  AnalyticsRoute: typeof AnalyticsRoute
   BusinessRoute: typeof BusinessRouteWithChildren
   IntegrationsRoute: typeof IntegrationsRoute
+  InvitationsRoute: typeof InvitationsRoute
+  LiveEventRoute: typeof LiveEventRoute
   MediaRoute: typeof MediaRoute
+  ProjectsRoute: typeof ProjectsRoute
+  SettingsRoute: typeof SettingsRoute
   StudioProfileRoute: typeof StudioProfileRoute
   WebsiteRoute: typeof WebsiteRoute
   WorkspaceProjectsRoute: typeof WorkspaceProjectsRoute
@@ -261,6 +326,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/analytics': {
+      id: '/analytics'
+      path: '/analytics'
+      fullPath: '/analytics'
+      preLoaderRoute: typeof AnalyticsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/business': {
       id: '/business'
       path: '/business'
@@ -275,11 +347,39 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IntegrationsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/invitations': {
+      id: '/invitations'
+      path: '/invitations'
+      fullPath: '/invitations'
+      preLoaderRoute: typeof InvitationsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/live-event': {
+      id: '/live-event'
+      path: '/live-event'
+      fullPath: '/live-event'
+      preLoaderRoute: typeof LiveEventRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/media': {
       id: '/media'
       path: '/media'
       fullPath: '/media'
       preLoaderRoute: typeof MediaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/projects': {
+      id: '/projects'
+      path: '/projects'
+      fullPath: '/projects'
+      preLoaderRoute: typeof ProjectsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/settings': {
+      id: '/settings'
+      path: '/settings'
+      fullPath: '/settings'
+      preLoaderRoute: typeof SettingsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/studio-profile': {
@@ -392,9 +492,14 @@ const BusinessRouteWithChildren = BusinessRoute._addFileChildren(
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  AnalyticsRoute: AnalyticsRoute,
   BusinessRoute: BusinessRouteWithChildren,
   IntegrationsRoute: IntegrationsRoute,
+  InvitationsRoute: InvitationsRoute,
+  LiveEventRoute: LiveEventRoute,
   MediaRoute: MediaRoute,
+  ProjectsRoute: ProjectsRoute,
+  SettingsRoute: SettingsRoute,
   StudioProfileRoute: StudioProfileRoute,
   WebsiteRoute: WebsiteRoute,
   WorkspaceProjectsRoute: WorkspaceProjectsRoute,

@@ -40,7 +40,7 @@ function Integrations() {
   const { notifyList, notifyMe } = useWorkspace();
   const [open, setOpen] = useState<Integration | null>(null);
   return (
-    <AppShell crumbs={[<Link key="w" to="/workspace" className={crumbLink}>Workspace</Link>, "Integrations"]}>
+    <AppShell crumbs={[<Link key="w" to="/workspace" className={crumbLink}>Home</Link>, "Integrations"]}>
       <h1 className="font-display text-[40px] leading-tight text-foreground">Integrations</h1>
       <p className="mt-1 max-w-xl text-sm text-text-secondary">Every connection is optional. None are live yet, so nothing here can reach your accounts. Ask to be told when one is ready.</p>
       <Card className="mt-6 divide-y divide-border">

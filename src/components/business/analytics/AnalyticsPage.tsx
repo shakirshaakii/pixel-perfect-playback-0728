@@ -1,14 +1,12 @@
-import { Link } from "@tanstack/react-router";
 import { useIsFetching } from "@tanstack/react-query";
 import { RefreshCw } from "lucide-react";
 
-import { AppShell, crumbLink } from "@/components/workspace/AppShell";
+import { AppShell } from "@/components/workspace/AppShell";
 import { Skeleton } from "@/components/workspace/kit";
 import { ACTIVITY_RANGES, creditTotals, isLowBalance, planDateLabel, storageLevel, type ActivityRange, type Panel } from "@/lib/analytics/model";
 import { formatBytes } from "@/lib/workspace-model";
 import { cn } from "@/lib/utils";
 
-import { BusinessNav } from "../BusinessNav";
 import { analyticsKey, formatDate, formatTime, isDemo, useCredits, usePlan, useRefreshAnalytics, useStorage } from "./data";
 import { CreditDetails, PlanDetails, StorageDetails } from "./Drawers";
 import { AnalyticsSheet, Bar, LoadError, NotTracked, PlanChip, StatusChip, Tile, cardBox, labelText, storageTone, valueText } from "./parts";
@@ -104,13 +102,12 @@ export function AnalyticsPage({ range, panel, onRange, onPanel }: { range: Activ
   const close = (open: boolean) => { if (!open) onPanel(undefined); };
 
   return (
-    <AppShell fit crumbs={[<Link key="w" to="/workspace" className={crumbLink}>Workspace</Link>, <Link key="b" to="/business" className={crumbLink}>Business</Link>, "Analytics"]}>
+    <AppShell fit>
       <div className="mb-4 flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
         <div className="flex min-w-0 flex-wrap items-center gap-4">
           <h1 className="font-display text-[30px] leading-none text-foreground">Analytics</h1>
-          <BusinessNav />
         </div>
-        <div className="flex flex-wrap items-center gap-3 max-md:sticky max-md:top-16 max-md:z-30 max-md:-mx-4 max-md:bg-background/95 max-md:px-4 max-md:py-2">
+        <div className="flex flex-wrap items-center gap-3 max-md:sticky max-md:top-14 max-md:z-30 max-md:-mx-4 max-md:bg-background/95 max-md:px-4 max-md:py-2">
           <div role="group" aria-label="Activity range" className="inline-flex items-center gap-1 rounded-full border border-border bg-panel p-1">
             <span className="px-2 text-[11px] text-text-muted">Activity</span>
             {ACTIVITY_RANGES.map((r) => (
