@@ -10,6 +10,7 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AlbumsRouteImport } from './routes/albums'
 import { Route as AnalyticsRouteImport } from './routes/analytics'
 import { Route as BusinessRouteImport } from './routes/business'
 import { Route as IntegrationsRouteImport } from './routes/integrations'
@@ -35,6 +36,11 @@ import { Route as WorkspaceEventIdInviteNewRouteImport } from './routes/workspac
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AlbumsRoute = AlbumsRouteImport.update({
+  id: '/albums',
+  path: '/albums',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AnalyticsRoute = AnalyticsRouteImport.update({
@@ -150,6 +156,7 @@ const WorkspaceEventIdInviteNewRoute =
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/albums': typeof AlbumsRoute
   '/analytics': typeof AnalyticsRoute
   '/business': typeof BusinessRouteWithChildren
   '/integrations': typeof IntegrationsRoute
@@ -174,6 +181,7 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/albums': typeof AlbumsRoute
   '/analytics': typeof AnalyticsRoute
   '/integrations': typeof IntegrationsRoute
   '/invitations': typeof InvitationsRoute
@@ -198,6 +206,7 @@ export interface FileRoutesByTo {
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/albums': typeof AlbumsRoute
   '/analytics': typeof AnalyticsRoute
   '/business': typeof BusinessRouteWithChildren
   '/integrations': typeof IntegrationsRoute
@@ -224,6 +233,7 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/albums'
     | '/analytics'
     | '/business'
     | '/integrations'
@@ -248,6 +258,7 @@ export interface FileRouteTypes {
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/albums'
     | '/analytics'
     | '/integrations'
     | '/invitations'
@@ -271,6 +282,7 @@ export interface FileRouteTypes {
   id:
     | '__root__'
     | '/'
+    | '/albums'
     | '/analytics'
     | '/business'
     | '/integrations'
@@ -296,6 +308,7 @@ export interface FileRouteTypes {
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  AlbumsRoute: typeof AlbumsRoute
   AnalyticsRoute: typeof AnalyticsRoute
   BusinessRoute: typeof BusinessRouteWithChildren
   IntegrationsRoute: typeof IntegrationsRoute
@@ -324,6 +337,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/albums': {
+      id: '/albums'
+      path: '/albums'
+      fullPath: '/albums'
+      preLoaderRoute: typeof AlbumsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/analytics': {
@@ -492,6 +512,7 @@ const BusinessRouteWithChildren = BusinessRoute._addFileChildren(
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  AlbumsRoute: AlbumsRoute,
   AnalyticsRoute: AnalyticsRoute,
   BusinessRoute: BusinessRouteWithChildren,
   IntegrationsRoute: IntegrationsRoute,

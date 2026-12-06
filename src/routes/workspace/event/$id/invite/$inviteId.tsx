@@ -28,7 +28,7 @@ function InvitationEditorPage() {
   if (!project || !invitation || !template) {
     return (
       <AppShell crumbs={[<Link key="w" to="/workspace" className={crumbLink}>Home</Link>, "Not found"]}>
-        <EmptyState icon={Mail} title="This invitation isn’t here" body="It may have been deleted, or the demo data was reset." action={project ? <Btn asChild><Link to="/workspace/event/$id/invite" params={{ id }}>See invitations</Link></Btn> : <Btn asChild><Link to="/workspace/projects">See all projects</Link></Btn>} />
+        <EmptyState icon={Mail} title="This invitation isn’t here" body="It may have been deleted, or the demo data was reset." action={project ? <Btn asChild><Link to="/workspace/event/$id/invite" params={{ id }}>See invitations</Link></Btn> : <Btn asChild><Link to="/albums">See all projects</Link></Btn>} />
       </AppShell>
     );
   }

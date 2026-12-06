@@ -126,7 +126,7 @@ function EventWorkspace() {
   if (!project) {
     return (
       <AppShell crumbs={[<Link key="w" to="/workspace" className={crumbLink}>Home</Link>, "Not found"]}>
-        <EmptyState icon={CalendarDays} title="This event isn’t here" body="It may have been deleted, or the demo data was reset." action={<Btn asChild><Link to="/workspace/projects">See all projects</Link></Btn>} />
+        <EmptyState icon={CalendarDays} title="This event isn’t here" body="It may have been deleted, or the demo data was reset." action={<Btn asChild><Link to="/albums">See all projects</Link></Btn>} />
       </AppShell>
     );
   }
@@ -145,7 +145,7 @@ function EventWorkspace() {
     );
 
   return (
-    <AppShell crumbs={[<Link key="w" to="/workspace" className={crumbLink}>Home</Link>, <Link key="e" to="/workspace/projects" className={crumbLink}>Event</Link>, name]}>
+    <AppShell crumbs={[<Link key="w" to="/workspace" className={crumbLink}>Home</Link>, <Link key="e" to="/albums" className={crumbLink}>Event</Link>, name]}>
       <Card className="mb-8 grid gap-5 overflow-hidden p-4 sm:grid-cols-[180px_minmax(0,1fr)] sm:p-5">
         <SmartImage src={project.cover} alt={`Cover for ${name}`} className="aspect-[4/3] w-full rounded-xl sm:aspect-square" priority />
         <div className="flex min-w-0 flex-col">

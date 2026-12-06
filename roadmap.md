@@ -34,5 +34,6 @@
 - [ ] Real backend for Business: studio_id + row-level security, server-side pagination, two-studio isolation test (needs the user's backend).
 - [x] Business → Studio Management Phase 0: audit written (no code changes) — waiting on typed approval before Phase 1.
 - [x] Dashboard Phase 1: left sidebar (icon rail on tablet, drawer on phones), 56px header, new Home with six shortcuts + wedding picker, Recently worked on (5), /analytics with /business/analytics redirect, Live Event and Settings Coming soon pages.
-- [ ] Approve Dashboard Phase 1 (waiting on the user), then Phase 2 (a /projects page of its own; it redirects to the Project Library until then).
+- [x] Dashboard Phase 2: Project Library at /projects, reused by Albums and Invitation Studio; grid/list, month groups, 24 per page, URL state, empty/no-results/error states, mobile filter sheet.
+- [ ] Approve Dashboard Phase 2 (waiting on the user). Websites and live events join the library once they are saved.
 - [ ] Domain connection: when the user sends a domain, run the connect flow to the end (resolve with connect_domain, then the connect card / DNS records). No domain name received yet.

@@ -92,7 +92,7 @@ function AlbumUpload() {
   if (!project) {
     return (
       <AppShell crumbs={[<Link key="w" to="/workspace" className={crumbLink}>Home</Link>, "Not found"]}>
-        <EmptyState icon={UploadCloud} title="This event isn’t here" body="It may have been deleted, or the demo data was reset." action={<Btn asChild><Link to="/workspace/projects">See all projects</Link></Btn>} />
+        <EmptyState icon={UploadCloud} title="This event isn’t here" body="It may have been deleted, or the demo data was reset." action={<Btn asChild><Link to="/albums">See all projects</Link></Btn>} />
       </AppShell>
     );
   }

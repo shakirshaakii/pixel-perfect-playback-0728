@@ -40,3 +40,10 @@ export function eventDateLabel(project: Pick<Project, "category" | "date">): str
   if (!parsed || Number.isNaN(parsed.getTime())) return `${project.category} · date to be set`;
   return `${project.category} ${new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", year: "numeric" }).format(parsed)}`;
 }
+
+/** "14 Dec 2026" for a date-only string; "" when there is none. */
+export function formatEventDate(date: string): string {
+  const parsed = date ? new Date(`${date}T12:00:00`) : null;
+  if (!parsed || Number.isNaN(parsed.getTime())) return "";
+  return new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", year: "numeric" }).format(parsed);
+}

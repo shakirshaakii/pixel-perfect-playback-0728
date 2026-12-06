@@ -8,12 +8,12 @@ import { cn } from "@/lib/utils";
 
 import { DemoTag } from "./kit";
 
-type NavTo = "/workspace" | "/workspace/projects" | "/invitations" | "/live-event" | "/website" | "/business" | "/analytics" | "/studio-profile" | "/settings";
+type NavTo = "/workspace" | "/albums" | "/invitations" | "/live-event" | "/website" | "/business" | "/analytics" | "/studio-profile" | "/settings";
 type NavItem = { label: string; to: NavTo; icon: typeof Home; match: (path: string) => boolean };
 
 export const mainNav: NavItem[] = [
   { label: "Home", to: "/workspace", icon: Home, match: (p) => p === "/workspace" || p === "/workspace/" },
-  { label: "Albums", to: "/workspace/projects", icon: ImageIcon, match: (p) => p.startsWith("/workspace/projects") || (p.startsWith("/workspace/event") && !p.includes("/invite")) },
+  { label: "Albums", to: "/albums", icon: ImageIcon, match: (p) => p.startsWith("/albums") || (p.startsWith("/workspace/event") && !p.includes("/invite")) },
   { label: "Invitation Studio", to: "/invitations", icon: CalendarHeart, match: (p) => p.startsWith("/invitations") || p.includes("/invite") },
   { label: "Live Event", to: "/live-event", icon: Radio, match: (p) => p.startsWith("/live-event") },
   { label: "Website Builder", to: "/website", icon: Globe, match: (p) => p.startsWith("/website") },
