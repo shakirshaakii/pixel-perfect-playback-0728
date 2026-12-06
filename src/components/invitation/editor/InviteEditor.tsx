@@ -103,14 +103,16 @@ function ChangeTemplate({ onClose }: { onClose: () => void }) {
   return (
     <div role="dialog" aria-modal="true" aria-label="Change template" className="fixed inset-0 z-[60] flex flex-col bg-invite-canvas">
       <StudioTopBar title={coupleName(shared)} date={shared.date} status={inv.status} step={1} onBack={onClose} backLabel="Cancel" onContinue={apply} continueLabel="Apply" continueDisabled={picked === template.id} />
-      <TemplateLibrary format={inv.format} project={{ ...shared, id: project.id }} filters={filters} onFilters={setFilters} selectedId={picked} onSelect={setPicked} current={inv} weddingTags={project.tags} />
+      <TemplateLibrary format={inv.format} project={{ ...shared, id: project.id, ...(project.studio ? { studio: project.studio } : {}) }} filters={filters} onFilters={setFilters} selectedId={picked} onSelect={setPicked} current={inv} weddingTags={project.tags} />
     </div>
   );
 }
 
 export function InviteEditor({ step, onBack, onStep }: { step: 2 | 3; onBack: () => void; onStep: (step: 2 | 3) => void }) {
   const ed = useEditor();
-  const { inv, template, shared, tool, setTool, selected, select } = ed;
+  const { inv, template, shared, tool, setTool, selected, select, project } = ed;
+  // Same studio the invitation list shows: this project's snapshot, not the live profile.
+  const previewProject = { ...shared, ...(project.studio ? { studio: project.studio } : {}) };
   const phone = useIsPhone();
   const [device, setDevice] = useState<Device>("desktop");
   const [replay, setReplay] = useState(0);
@@ -142,7 +144,7 @@ export function InviteEditor({ step, onBack, onStep }: { step: 2 | 3; onBack: ()
   };
 
   const preview = (dev: Device, key: number, interactive: boolean) => (
-    <InvitePreview project={shared} inv={inv} template={template} mode="interactive" device={dev} replayKey={key} {...(interactive ? { selected, onSelect } : {})} />
+    <InvitePreview project={previewProject} inv={inv} template={template} mode="interactive" device={dev} replayKey={key} {...(interactive ? { selected, onSelect } : {})} />
   );
 
   const title = `${coupleName(shared)} · ${invitationTitle(inv)}`;

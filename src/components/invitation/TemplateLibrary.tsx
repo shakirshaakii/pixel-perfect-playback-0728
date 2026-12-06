@@ -75,7 +75,7 @@ function FilterPanel({ filters, onChange }: { filters: TemplateFilters; onChange
 
 export function TemplateLibrary({ format, project, filters, onFilters, selectedId, onSelect, current, weddingTags }: {
   format: InviteFormat;
-  project: Pick<Project, "id" | "partner1" | "partner2" | "date" | "details">;
+  project: Pick<Project, "id" | "partner1" | "partner2" | "date" | "details" | "studio">;
   filters: TemplateFilters;
   onFilters: (f: TemplateFilters) => void;
   selectedId: string | null;
