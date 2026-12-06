@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type DragEvent } from "react";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { ArrowRight, Check, FolderOpen, Image as ImageIcon, Layers, Plus, RotateCcw, Sparkles, Square, TriangleAlert, UploadCloud, X } from "lucide-react";
 import { toast } from "sonner";
+import { LimitNotice } from "@/components/plan/LimitNotice";
 
 import { AppShell, crumbLink } from "@/components/workspace/AppShell";
 import { Btn, Card, Chip, EmptyState, Field, inputStyles } from "@/components/workspace/kit";
@@ -63,6 +64,7 @@ function DropZone({ event, onFiles, onSamples, compact }: { event: string; onFil
         <Btn variant="secondary" onClick={() => folder.current?.click()}><FolderOpen aria-hidden="true" />Choose a folder</Btn>
         <Btn variant="ghost" onClick={onSamples}><Sparkles aria-hidden="true" />Add sample photos</Btn>
       </div>
+      <LimitNotice kind="upload" className="mx-auto mt-4 max-w-md text-left" />
       <input ref={files} type="file" multiple accept="image/*,video/*" className="sr-only" aria-label={`Choose files for ${event}`} onChange={(e) => { onFiles(Array.from(e.target.files ?? [])); e.target.value = ""; }} />
       <input ref={folder} type="file" multiple className="sr-only" aria-label={`Choose a folder for ${event}`} {...{ webkitdirectory: "" }} onChange={(e) => { onFiles(Array.from(e.target.files ?? [])); e.target.value = ""; }} />
     </div>

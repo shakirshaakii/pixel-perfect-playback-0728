@@ -8,7 +8,7 @@ import { cn } from "@/lib/utils";
 
 import { DemoTag } from "./kit";
 
-type NavTo = "/workspace" | "/albums" | "/invitations" | "/live-event" | "/website" | "/business" | "/analytics" | "/studio" | "/settings";
+type NavTo = "/plan" | "/workspace" | "/albums" | "/invitations" | "/live-event" | "/website" | "/business" | "/analytics" | "/studio" | "/settings";
 type NavItem = { label: string; to: NavTo; icon: typeof Home; match: (path: string) => boolean };
 
 export const mainNav: NavItem[] = [
@@ -64,10 +64,10 @@ function PlanIndicator({ expanded, onNavigate }: { expanded: boolean; onNavigate
           {plan.data ? <DemoTag className="h-5 px-1.5 text-[10px]" /> : null}
         </div>
         <p className="mt-0.5 text-xs text-text-secondary">{formatBytes(storage.used)} used</p>
-        <Link to="/analytics" search={{ panel: "storage" }} onClick={onNavigate} className="mt-1 inline-flex min-h-8 items-center text-xs text-accent-text hover:underline focus-visible:outline-2 focus-visible:outline-ring">View usage</Link>
+        <Link to="/plan" onClick={onNavigate} className="mt-1 inline-flex min-h-8 items-center text-xs text-accent-text hover:underline focus-visible:outline-2 focus-visible:outline-ring">View usage</Link>
       </div>
       {expanded ? null : (
-        <Link to="/analytics" search={{ panel: "storage" }} title={`${name} · ${formatBytes(storage.used)} used`} className="hidden min-h-10 items-center justify-center rounded-xl text-text-secondary hover:bg-selected/60 hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring max-xl:flex">
+        <Link to="/plan" title={`${name} · ${formatBytes(storage.used)} used`} className="hidden min-h-10 items-center justify-center rounded-xl text-text-secondary hover:bg-selected/60 hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring max-xl:flex">
           <HardDrive aria-hidden="true" className="size-[18px]" strokeWidth={1.6} />
           <span className="sr-only">View usage: {name}, {formatBytes(storage.used)} used</span>
         </Link>

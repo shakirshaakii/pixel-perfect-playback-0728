@@ -1,6 +1,7 @@
 import { useRef, useState, type DragEvent } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { FolderPlus, ImageOff, MoreHorizontal, Upload } from "lucide-react";
+import { LimitNotice } from "@/components/plan/LimitNotice";
 
 import { AppShell, crumbLink } from "@/components/workspace/AppShell";
 import { AssetThumb } from "@/components/workspace/AssetPicker";
@@ -133,6 +134,7 @@ function MediaLibrary() {
           <EmptyState icon={Upload} title={media.length ? "No files match" : "Your library is empty"} body={media.length ? "Try another category, type or date." : "Drop files here, or upload your logo and watermark first."} action={<Btn onClick={() => input.current?.click()}>Upload files</Btn>} />
         )}
       </div>
+      <LimitNotice kind="upload" className="mt-4" />
       <p className="mt-4 text-xs text-text-muted">Drag files anywhere on the grid to add them{category ? ` to ${category}` : ""}. Files stay on this device until accounts arrive.</p>
 
       <input ref={input} type="file" multiple className="sr-only" aria-label="Upload files" onChange={(e) => { upload(Array.from(e.target.files ?? [])); e.target.value = ""; }} />

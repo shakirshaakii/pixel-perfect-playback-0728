@@ -17,6 +17,7 @@ import { Route as IntegrationsRouteImport } from './routes/integrations'
 import { Route as InvitationsRouteImport } from './routes/invitations'
 import { Route as LiveEventRouteImport } from './routes/live-event'
 import { Route as MediaRouteImport } from './routes/media'
+import { Route as PlanRouteImport } from './routes/plan'
 import { Route as ProjectsRouteImport } from './routes/projects'
 import { Route as SettingsRouteImport } from './routes/settings'
 import { Route as StudioRouteImport } from './routes/studio'
@@ -72,6 +73,11 @@ const LiveEventRoute = LiveEventRouteImport.update({
 const MediaRoute = MediaRouteImport.update({
   id: '/media',
   path: '/media',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PlanRoute = PlanRouteImport.update({
+  id: '/plan',
+  path: '/plan',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ProjectsRoute = ProjectsRouteImport.update({
@@ -169,6 +175,7 @@ export interface FileRoutesByFullPath {
   '/invitations': typeof InvitationsRoute
   '/live-event': typeof LiveEventRoute
   '/media': typeof MediaRoute
+  '/plan': typeof PlanRoute
   '/projects': typeof ProjectsRoute
   '/settings': typeof SettingsRoute
   '/studio': typeof StudioRoute
@@ -194,6 +201,7 @@ export interface FileRoutesByTo {
   '/invitations': typeof InvitationsRoute
   '/live-event': typeof LiveEventRoute
   '/media': typeof MediaRoute
+  '/plan': typeof PlanRoute
   '/projects': typeof ProjectsRoute
   '/settings': typeof SettingsRoute
   '/studio': typeof StudioRoute
@@ -221,6 +229,7 @@ export interface FileRoutesById {
   '/invitations': typeof InvitationsRoute
   '/live-event': typeof LiveEventRoute
   '/media': typeof MediaRoute
+  '/plan': typeof PlanRoute
   '/projects': typeof ProjectsRoute
   '/settings': typeof SettingsRoute
   '/studio': typeof StudioRoute
@@ -249,6 +258,7 @@ export interface FileRouteTypes {
     | '/invitations'
     | '/live-event'
     | '/media'
+    | '/plan'
     | '/projects'
     | '/settings'
     | '/studio'
@@ -274,6 +284,7 @@ export interface FileRouteTypes {
     | '/invitations'
     | '/live-event'
     | '/media'
+    | '/plan'
     | '/projects'
     | '/settings'
     | '/studio'
@@ -300,6 +311,7 @@ export interface FileRouteTypes {
     | '/invitations'
     | '/live-event'
     | '/media'
+    | '/plan'
     | '/projects'
     | '/settings'
     | '/studio'
@@ -327,6 +339,7 @@ export interface RootRouteChildren {
   InvitationsRoute: typeof InvitationsRoute
   LiveEventRoute: typeof LiveEventRoute
   MediaRoute: typeof MediaRoute
+  PlanRoute: typeof PlanRoute
   ProjectsRoute: typeof ProjectsRoute
   SettingsRoute: typeof SettingsRoute
   StudioRoute: typeof StudioRoute
@@ -399,6 +412,13 @@ declare module '@tanstack/react-router' {
       path: '/media'
       fullPath: '/media'
       preLoaderRoute: typeof MediaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/plan': {
+      id: '/plan'
+      path: '/plan'
+      fullPath: '/plan'
+      preLoaderRoute: typeof PlanRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/projects': {
@@ -539,6 +559,7 @@ const rootRouteChildren: RootRouteChildren = {
   InvitationsRoute: InvitationsRoute,
   LiveEventRoute: LiveEventRoute,
   MediaRoute: MediaRoute,
+  PlanRoute: PlanRoute,
   ProjectsRoute: ProjectsRoute,
   SettingsRoute: SettingsRoute,
   StudioRoute: StudioRoute,

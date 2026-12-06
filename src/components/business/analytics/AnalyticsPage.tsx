@@ -1,3 +1,4 @@
+import { Link } from "@tanstack/react-router";
 import { useIsFetching } from "@tanstack/react-query";
 import { RefreshCw } from "lucide-react";
 
@@ -33,6 +34,7 @@ function PlanTile({ onOpen }: { onOpen: () => void }) {
           <p className={cn(labelText, "mt-2.5")}>{plan.cycle} · {planDateLabel(plan)} {formatDate(plan.renewsAt)}</p>
         </>
       )}
+      <Link to="/plan" className="pointer-events-auto relative z-10 mt-2 inline-flex min-h-8 items-center self-start text-xs text-accent-text hover:underline focus-visible:outline-2 focus-visible:outline-ring">Plan &amp; Usage</Link>
     </Tile>
   );
 }

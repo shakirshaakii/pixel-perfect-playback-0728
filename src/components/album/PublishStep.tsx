@@ -1,6 +1,7 @@
 import { findTemplate } from "@/lib/build-presets";
 import { useEffect, useRef, useState } from "react";
 import { CalendarClock, CircleCheck, CircleX, Globe, Link2, Loader2 } from "lucide-react";
+import { LimitNotice } from "@/components/plan/LimitNotice";
 
 import { ShareActions } from "@/components/album/ShareActions";
 import { Button } from "@/components/ui/button";
@@ -86,6 +87,7 @@ export function PublishStep({ draft, update, error, onNotice, onPublish }: Publi
   return (
     <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_320px]">
       <div className="space-y-8">
+        <LimitNotice kind="publish" />
         <div>
           <h2 className="font-display text-[28px] leading-tight text-foreground">Share it with the world</h2>
           <p className="mt-1 text-sm leading-6 text-text-secondary">Choose a link, how long it stays open, and how you’ll send it.</p>
