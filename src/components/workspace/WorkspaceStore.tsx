@@ -411,7 +411,9 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
       project: (id) => projects.find((project) => project.id === id),
       createEvent: (input) => {
         const id = uid("ev");
-        const project = newEventProject(input, id, Date.now());
+        const logoUrl = media.find((asset) => asset.id === profile.logoId)?.url;
+        // Prefill from My Studio Profile once; later profile edits reach drafts only via "Apply updated studio profile".
+        const project = { ...newEventProject(input, id, Date.now()), studio: identityFromProfile(profile, logoUrl) };
         setProjects((list) => [project, ...list]);
         log("created", `Event created · ${coupleName(project)}`, id);
         return id;

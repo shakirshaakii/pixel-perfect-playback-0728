@@ -60,6 +60,8 @@ export type Project = {
   clientId?: string;
   /** What was agreed at booking time. Money in integer minor units; not a payment record. */
   booking?: BookingTerms;
+  /** Studio identity this project's drafts use, copied from My Studio Profile at creation. Never written back to the profile. */
+  studio?: StudioIdentity;
 };
 
 export type BookingTerms = { packageName: string; agreedPriceMinor: number | null; advanceMinor: number | null };
@@ -92,6 +94,10 @@ export type StudioProfile = {
   invitationSignature: string;
   photographerIntro: string;
   contactInfo: string;
+  /** WhatsApp number saved as a contact only; not a WhatsApp Business connection. */
+  whatsapp: string;
+  /** Media Library watermark image. */
+  watermarkId: string | null;
   /** IANA timezone; times are stored in UTC and shown in this zone. */
   timezone: string;
   /** ISO currency for every money amount (stored as integer minor units). */
@@ -399,6 +405,8 @@ export function sampleProfile(): StudioProfile {
     invitationSignature: "With love, the families",
     photographerIntro: "Photographed with care by Lumen Studio.",
     contactInfo: "hello@lumenstudio.in · +91 98470 12345",
+    whatsapp: "",
+    watermarkId: "m-wm",
     timezone: "Asia/Kolkata",
     currency: "INR",
   };

@@ -1,6 +1,8 @@
 /** Draws any invitation (website, card or video) inside a realistic frame, for the library, editor and thumbnails. */
 import { useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
 
+import { useStudioIdentity } from "@/components/StudioIdentity";
+import { inviteStudio } from "@/lib/studio-identity";
 import { useWorkspace } from "@/components/workspace/WorkspaceStore";
 import type { TemplateMeta } from "@/lib/invitation/catalogue";
 import { resolveInvite, type Invitation } from "@/lib/invitation/model";
@@ -15,7 +17,7 @@ import { WebsiteRender, type Device, type SiteMode } from "./render/WebsiteRende
 export type { Device } from "./render/WebsiteRender";
 
 export type PreviewProps = {
-  project: Pick<Project, "partner1" | "partner2" | "date" | "details">;
+  project: Pick<Project, "partner1" | "partner2" | "date" | "details" | "studio">;
   inv: Invitation;
   template: TemplateMeta;
   mode: SiteMode;
@@ -96,8 +98,10 @@ function VideoInner({ autoplay, stillAt }: { autoplay: boolean; stillAt?: number
 }
 
 export function InvitePreview({ project, inv, template, mode, device, replayKey = 0, selected = null, onSelect, stillAt, className }: PreviewProps) {
-  const { media, profile } = useWorkspace();
-  const studio = useMemo(() => ({ name: profile.name || "Your studio", instagram: profile.instagram, portfolio: profile.portfolio }), [profile.name, profile.instagram, profile.portfolio]);
+  const { media } = useWorkspace();
+  const { forProject } = useStudioIdentity();
+  const projectIdentity = forProject(project);
+  const studio = useMemo(() => inviteStudio(inv, projectIdentity), [inv, projectIdentity]);
   const data = useMemo(
     () => resolveInvite(project, inv, template, studio, (id) => media.find((m) => m.id === id && m.status === "ready")?.url),
     [project, inv, template, studio, media],

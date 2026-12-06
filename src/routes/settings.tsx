@@ -3,7 +3,9 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { Download, FileJson, Link2Off, ShieldCheck } from "lucide-react";
 
 import { AppShell, crumbLink } from "@/components/workspace/AppShell";
-import { Btn, Card, Chip, Overline } from "@/components/workspace/kit";
+import { Btn, Card, Chip, Field, inputStyles, Overline } from "@/components/workspace/kit";
+import { useWorkspace } from "@/components/workspace/WorkspaceStore";
+import { studioCurrencies, studioTimezones } from "@/lib/workspace-model";
 import { buildLocalExport } from "@/lib/data-export";
 import { repos } from "@/lib/repos";
 import { saveBlob } from "@/lib/save-file";
@@ -15,6 +17,28 @@ export const Route = createFileRoute("/settings")({
 });
 
 const included = ["Projects and wedding details, including album drafts", "Invitations, RSVPs and guest wishes", "Studio profile and workspace settings", "Business clients, bookings, reminders and history", "Media Library file list (names, sizes, folders)"];
+
+function RegionSettings() {
+  const { profile, updateProfile } = useWorkspace();
+  return (
+    <section aria-labelledby="region" className="mt-8 max-w-3xl">
+      <Overline>Region</Overline>
+      <Card className="mt-3 grid gap-4 p-6 sm:grid-cols-2">
+        <h2 id="region" className="sr-only">Region</h2>
+        <Field label="Studio timezone" hint="Event dates, “today” and reminders use this timezone.">
+          <select className={inputStyles} value={profile.timezone} onChange={(e) => updateProfile({ timezone: e.target.value })}>
+            {studioTimezones.map((z) => <option key={z} value={z}>{z.replace("_", " ")}</option>)}
+          </select>
+        </Field>
+        <Field label="Currency" hint="Used for every price and payment.">
+          <select className={inputStyles} value={profile.currency} onChange={(e) => updateProfile({ currency: e.target.value })}>
+            {studioCurrencies.map((c) => <option key={c}>{c}</option>)}
+          </select>
+        </Field>
+      </Card>
+    </section>
+  );
+}
 
 function SettingsPage() {
   const [state, setState] = useState<"idle" | "working" | "done" | "error">("idle");
@@ -31,7 +55,9 @@ function SettingsPage() {
   return (
     <AppShell crumbs={[<Link key="w" to="/workspace" className={crumbLink}>Home</Link>, "Settings"]}>
       <h1 className="font-display text-[36px] leading-tight text-foreground sm:text-[40px]">Settings</h1>
-      <p className="mt-1 text-sm text-text-secondary">Account and theme settings come later. Studio details live in My Studio Profile.</p>
+      <p className="mt-1 text-sm text-text-secondary">Region, privacy and your data. Studio name, logo and Instagram live in My Studio Profile.</p>
+
+      <RegionSettings />
 
       <section aria-labelledby="privacy" className="mt-8 max-w-3xl">
         <Overline>Privacy & Legal</Overline>

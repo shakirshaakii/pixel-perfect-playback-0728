@@ -43,6 +43,8 @@ export type Invitation = {
   photos: Record<string, string>;
   language: string;
   publishedVersionId: string | null;
+  /** Studio frozen at publish time, so profile changes never reach guests. */
+  studio?: { name: string; instagram: string; portfolio: string };
   createdAt: number;
   updatedAt: number;
 };

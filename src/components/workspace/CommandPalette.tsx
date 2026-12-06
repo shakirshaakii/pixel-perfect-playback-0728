@@ -11,7 +11,7 @@ import { useWorkspace } from "./WorkspaceStore";
 
 const groupIcon = { Couples: Heart, Albums: BookImage, Events: CalendarDays, Files: FileImage } as const;
 const pages = [
-  { label: "Studio Profile", to: "/studio-profile", icon: UserRound },
+  { label: "My Studio Profile", to: "/studio", icon: UserRound },
   { label: "Media Library", to: "/media", icon: Image },
   { label: "Integrations", to: "/integrations", icon: Plug },
   { label: "Website", to: "/website", icon: Globe },

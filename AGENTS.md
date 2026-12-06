@@ -41,7 +41,8 @@ use the editor.
 - One ProjectLibrary (src/components/workspace/ProjectLibrary.tsx) serves /projects, /albums and /invitations (lockedType + own Create); rows are ProjectSummary from src/lib/library-model.ts with eventDate/createdAt/updatedAt kept separate; state in the URL via src/lib/library-search.ts. /workspace/projects redirects to /albums.
 - Home shortcuts for products that belong to a wedding (Album, Invitation) go through WeddingPicker, which reuses createEvent, so no second create-wedding path exists.
 - A Project is the one shared record per event; its AlbumDraft is stored on project.album and the existing CreateAlbumFlow is opened with albumDraftFromProject, so the Gallery Builder is reused, not rebuilt.
-- Albums and experiences read the studio via useStudio() (src/components/StudioIdentity.tsx); published versions snapshot it, so profile edits never reach guests until republished.
+- My Studio Profile (/studio) prefills each new project once as project.studio; drafts read it via useStudioIdentity().forProject (album flow wraps StudioIdentityProvider with it, InvitePreview uses inviteStudio), change only through "Apply updated studio profile", and published album versions / invitations keep their own snapshot. Rules in src/lib/studio-identity.ts; SavePrompt asks before any collected value reaches the profile.
+- Integrations list only built connections (src/lib/integrations.ts, empty today); /integrations and /studio-profile redirect to /studio.
 - URL filters use a hand-written validateSearch returning optional fields plus compact() from src/lib/search-params.ts, because @tanstack/zod-adapter types break with zod v4.
 - Unbuilt products are gated by src/lib/features.ts flags and show a "Coming soon" state, never a broken page.
 - Folder rules: src/components/album/, invitation/, site/ and business/ each have their own AGENTS.md.

@@ -19,7 +19,7 @@ export function BusinessPage({ tab, calendar, onCalendar }: { tab: StudioTab; ca
           <h1 className="font-display text-[30px] leading-none text-foreground">Business</h1>
         </div>
         <div className="flex flex-wrap items-center gap-3 text-xs text-text-secondary">
-          <span>Times in {biz.timezone.replace("_", " ")} · {biz.currency} · <Link to="/studio-profile" className="underline underline-offset-2 hover:text-foreground">Change</Link></span>
+          <span>Times in {biz.timezone.replace("_", " ")} · {biz.currency} · <Link to="/settings" className="underline underline-offset-2 hover:text-foreground">Change</Link></span>
           {mode === "demo" && biz.status === "ready" ? (
             <label className="flex items-center gap-2">
               <DemoTag />

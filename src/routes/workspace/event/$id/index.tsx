@@ -4,6 +4,7 @@ import { BookImage, CalendarDays, ClipboardList, Download, History, MapPin, Plus
 
 import { AppShell, crumbLink, SaveStatus } from "@/components/workspace/AppShell";
 import { AssetPicker } from "@/components/workspace/AssetPicker";
+import { ProjectStudioCard } from "@/components/workspace/ProjectStudioCard";
 import { DownloadDialog } from "@/components/workspace/DownloadDialog";
 import { Btn, Card, Chip, Drawer, EmptyState, Field, SmartImage, StatusBadge, inputStyles, textareaStyles } from "@/components/workspace/kit";
 import { useWorkspace } from "@/components/workspace/WorkspaceStore";
@@ -164,6 +165,8 @@ function EventWorkspace() {
           </div>
         </div>
       </Card>
+
+      <ProjectStudioCard project={project} />
 
       <section aria-label="Products" className="grid gap-5 md:grid-cols-3">
         <ProductCard

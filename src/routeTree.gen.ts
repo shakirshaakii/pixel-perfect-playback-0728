@@ -19,6 +19,7 @@ import { Route as LiveEventRouteImport } from './routes/live-event'
 import { Route as MediaRouteImport } from './routes/media'
 import { Route as ProjectsRouteImport } from './routes/projects'
 import { Route as SettingsRouteImport } from './routes/settings'
+import { Route as StudioRouteImport } from './routes/studio'
 import { Route as StudioProfileRouteImport } from './routes/studio-profile'
 import { Route as WebsiteRouteImport } from './routes/website'
 import { Route as BusinessIndexRouteImport } from './routes/business.index'
@@ -81,6 +82,11 @@ const ProjectsRoute = ProjectsRouteImport.update({
 const SettingsRoute = SettingsRouteImport.update({
   id: '/settings',
   path: '/settings',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const StudioRoute = StudioRouteImport.update({
+  id: '/studio',
+  path: '/studio',
   getParentRoute: () => rootRouteImport,
 } as any)
 const StudioProfileRoute = StudioProfileRouteImport.update({
@@ -165,6 +171,7 @@ export interface FileRoutesByFullPath {
   '/media': typeof MediaRoute
   '/projects': typeof ProjectsRoute
   '/settings': typeof SettingsRoute
+  '/studio': typeof StudioRoute
   '/studio-profile': typeof StudioProfileRoute
   '/website': typeof WebsiteRoute
   '/business/analytics': typeof BusinessAnalyticsRoute
@@ -189,6 +196,7 @@ export interface FileRoutesByTo {
   '/media': typeof MediaRoute
   '/projects': typeof ProjectsRoute
   '/settings': typeof SettingsRoute
+  '/studio': typeof StudioRoute
   '/studio-profile': typeof StudioProfileRoute
   '/website': typeof WebsiteRoute
   '/business/analytics': typeof BusinessAnalyticsRoute
@@ -215,6 +223,7 @@ export interface FileRoutesById {
   '/media': typeof MediaRoute
   '/projects': typeof ProjectsRoute
   '/settings': typeof SettingsRoute
+  '/studio': typeof StudioRoute
   '/studio-profile': typeof StudioProfileRoute
   '/website': typeof WebsiteRoute
   '/business/analytics': typeof BusinessAnalyticsRoute
@@ -242,6 +251,7 @@ export interface FileRouteTypes {
     | '/media'
     | '/projects'
     | '/settings'
+    | '/studio'
     | '/studio-profile'
     | '/website'
     | '/business/analytics'
@@ -266,6 +276,7 @@ export interface FileRouteTypes {
     | '/media'
     | '/projects'
     | '/settings'
+    | '/studio'
     | '/studio-profile'
     | '/website'
     | '/business/analytics'
@@ -291,6 +302,7 @@ export interface FileRouteTypes {
     | '/media'
     | '/projects'
     | '/settings'
+    | '/studio'
     | '/studio-profile'
     | '/website'
     | '/business/analytics'
@@ -317,6 +329,7 @@ export interface RootRouteChildren {
   MediaRoute: typeof MediaRoute
   ProjectsRoute: typeof ProjectsRoute
   SettingsRoute: typeof SettingsRoute
+  StudioRoute: typeof StudioRoute
   StudioProfileRoute: typeof StudioProfileRoute
   WebsiteRoute: typeof WebsiteRoute
   WorkspaceProjectsRoute: typeof WorkspaceProjectsRoute
@@ -400,6 +413,13 @@ declare module '@tanstack/react-router' {
       path: '/settings'
       fullPath: '/settings'
       preLoaderRoute: typeof SettingsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/studio': {
+      id: '/studio'
+      path: '/studio'
+      fullPath: '/studio'
+      preLoaderRoute: typeof StudioRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/studio-profile': {
@@ -521,6 +541,7 @@ const rootRouteChildren: RootRouteChildren = {
   MediaRoute: MediaRoute,
   ProjectsRoute: ProjectsRoute,
   SettingsRoute: SettingsRoute,
+  StudioRoute: StudioRoute,
   StudioProfileRoute: StudioProfileRoute,
   WebsiteRoute: WebsiteRoute,
   WorkspaceProjectsRoute: WorkspaceProjectsRoute,

@@ -165,12 +165,12 @@ function AvatarMenu({ inSidebar, expanded }: { inSidebar?: boolean; expanded?: b
           <span className="block truncate text-xs font-normal text-text-secondary">{profile.email}</span>
         </DropdownMenuLabel>
         <DropdownMenuSeparator className="bg-border" />
-        <DropdownMenuItem asChild className={item}><Link to="/studio-profile">My Studio Profile</Link></DropdownMenuItem>
+        <DropdownMenuItem asChild className={item}><Link to="/studio">My Studio Profile</Link></DropdownMenuItem>
         <DropdownMenuItem asChild className={item}><Link to="/analytics" search={{ panel: "plan" }}>Plan &amp; Usage</Link></DropdownMenuItem>
         <DropdownMenuItem asChild className={item}><Link to="/settings">Settings</Link></DropdownMenuItem>
         <DropdownMenuSeparator className="bg-border" />
         <DropdownMenuItem asChild className={item}><Link to="/media">Media Library</Link></DropdownMenuItem>
-        <DropdownMenuItem asChild className={item}><Link to="/integrations">Integrations</Link></DropdownMenuItem>
+        <DropdownMenuItem asChild className={item}><Link to="/studio" search={{ tab: "integrations" }}>Integrations</Link></DropdownMenuItem>
         <DropdownMenuSeparator className="bg-border" />
         <DropdownMenuItem disabled className={cn(item, "justify-between")}>Sign out <span className="text-[11px] text-text-muted">{mode === "demo" ? "Demo account" : ""}</span></DropdownMenuItem>
       </DropdownMenuContent>

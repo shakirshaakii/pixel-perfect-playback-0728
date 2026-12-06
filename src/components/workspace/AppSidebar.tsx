@@ -8,7 +8,7 @@ import { cn } from "@/lib/utils";
 
 import { DemoTag } from "./kit";
 
-type NavTo = "/workspace" | "/albums" | "/invitations" | "/live-event" | "/website" | "/business" | "/analytics" | "/studio-profile" | "/settings";
+type NavTo = "/workspace" | "/albums" | "/invitations" | "/live-event" | "/website" | "/business" | "/analytics" | "/studio" | "/settings";
 type NavItem = { label: string; to: NavTo; icon: typeof Home; match: (path: string) => boolean };
 
 export const mainNav: NavItem[] = [
@@ -22,7 +22,7 @@ export const mainNav: NavItem[] = [
 ];
 
 const footerNav: NavItem[] = [
-  { label: "My Studio Profile", to: "/studio-profile", icon: UserRound, match: (p) => p.startsWith("/studio-profile") },
+  { label: "My Studio Profile", to: "/studio", icon: UserRound, match: (p) => p.startsWith("/studio") },
   { label: "Settings", to: "/settings", icon: Settings, match: (p) => p.startsWith("/settings") },
 ];
 

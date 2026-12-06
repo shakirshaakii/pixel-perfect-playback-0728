@@ -1,6 +1,7 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { BookImage } from "lucide-react";
 
+import { StudioIdentityProvider, useStudioIdentity } from "@/components/StudioIdentity";
 import { CreateAlbumFlow } from "@/components/album/CreateAlbumFlow";
 import { AppHeader, AppShell, crumbLink } from "@/components/workspace/AppShell";
 import { Btn, EmptyState } from "@/components/workspace/kit";
@@ -22,6 +23,7 @@ function AlbumBuilder() {
   const { step } = Route.useSearch();
   const { project: find, queue, saveAlbum, markPublished } = useWorkspace();
   const navigate = useNavigate();
+  const { forProject } = useStudioIdentity();
   const project = find(id);
 
   if (!project) {
@@ -39,6 +41,7 @@ function AlbumBuilder() {
   return (
     <div className="ds-page min-h-screen">
       <AppHeader />
+      <StudioIdentityProvider value={forProject(project)}>
       <CreateAlbumFlow
         key={id}
         initialDraft={draft}
@@ -49,6 +52,7 @@ function AlbumBuilder() {
         onPublished={(album) => markPublished(id, album.cover)}
         onDone={toEvent}
       />
+      </StudioIdentityProvider>
     </div>
   );
 }
