@@ -16,6 +16,8 @@ import { UploadTray } from "@/components/workspace/UploadTray";
 import { BusinessProvider } from "@/components/business/BusinessStore";
 import { WorkspaceProvider } from "@/components/workspace/WorkspaceStore";
 import { reportLovableError } from "../lib/lovable-error-reporting";
+import { ICON_PATHS, PWA_THEME } from "@/lib/pwa.config";
+import { PwaProvider } from "@/components/workspace/PwaInstall";
 
 function NotFoundComponent() {
   return (
@@ -88,6 +90,9 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { title: "Dreamshooter — Studio Workspace" },
       { name: "description", content: "Wedding albums, experiences and your studio, in one calm workspace." },
       { name: "author", content: "Dreamshooter" },
+      { name: "theme-color", content: PWA_THEME },
+      { name: "apple-mobile-web-app-capable", content: "yes" },
+      { name: "apple-mobile-web-app-title", content: "Dreamshooter" },
       { property: "og:title", content: "Dreamshooter — Studio Workspace" },
       { property: "og:description", content: "Wedding albums, experiences and your studio, in one calm workspace." },
       { property: "og:type", content: "website" },
@@ -104,7 +109,9 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         rel: "stylesheet",
         href: "https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500&family=Inter:wght@400;500;600&display=swap",
       },
-      { rel: "icon", href: "/favicon.ico", type: "image/x-icon" },
+      { rel: "manifest", href: "/manifest.webmanifest" },
+      { rel: "apple-touch-icon", href: ICON_PATHS.apple, sizes: "180x180" },
+      { rel: "icon", href: ICON_PATHS.favicon, type: "image/png", sizes: "48x48" },
     ],
   }),
   shellComponent: RootShell,
@@ -133,13 +140,13 @@ function RootComponent() {
   return (
     <QueryClientProvider client={queryClient}>
       {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
-      <WorkspaceProvider>
+      <PwaProvider><WorkspaceProvider>
         <BusinessProvider>
           <Outlet />
           <UploadTray />
           <Toaster position="bottom-center" />
         </BusinessProvider>
-      </WorkspaceProvider>
+      </WorkspaceProvider></PwaProvider>
     </QueryClientProvider>
   );
 }

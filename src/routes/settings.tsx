@@ -3,6 +3,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { Bell, Download, FileJson, Globe, Info, Link2Off, Palette, ShieldCheck, UserRound } from "lucide-react";
 
 import { AppShell, crumbLink } from "@/components/workspace/AppShell";
+import { InstallButton } from "@/components/workspace/PwaInstall";
 import { Btn, Card, Chip, Field, inputStyles, Overline, textareaStyles } from "@/components/workspace/kit";
 import { useWorkspace } from "@/components/workspace/WorkspaceStore";
 import { buildLocalExport } from "@/lib/data-export";
@@ -218,6 +219,7 @@ function About() {
   return (
     <Section title="About & Support">
       <Card className="divide-y divide-border px-5">
+        <InstallButton settings />
         <Row label="Help Centre">{SUPPORT.helpCentreUrl ? <a href={SUPPORT.helpCentreUrl} target="_blank" rel="noreferrer" className="text-sm text-accent-text hover:underline">Open</a> : <Chip tone="soon">Not connected</Chip>}</Row>
         <Row label="Contact Support">{SUPPORT.supportEmail ? <a href={`mailto:${SUPPORT.supportEmail}`} className="text-sm text-accent-text hover:underline">{SUPPORT.supportEmail}</a> : <Chip tone="soon">Not connected</Chip>}</Row>
         <Row label="App version"><span className="text-sm text-text-secondary">{APP_VERSION}</span></Row>

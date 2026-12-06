@@ -9,6 +9,9 @@
 // You can pass additional config via defineConfig({ vite: { ... }, etc... }) if needed.
 import { execSync } from "node:child_process";
 import { defineConfig } from "@lovable.dev/vite-tanstack-config";
+import { VitePWA } from "vite-plugin-pwa";
+import { CACHE_VERSION } from "./src/lib/pwa.config";
+import { cacheNavigation, cacheStaticAsset } from "./src/lib/pwa-policy";
 
 /** App version shown in Settings → About: short commit + build date. */
 function appVersion(): string {
@@ -22,7 +25,26 @@ function appVersion(): string {
 }
 
 export default defineConfig({
-  vite: { define: { __APP_VERSION__: JSON.stringify(appVersion()) } },
+  vite: {
+    define: { __APP_VERSION__: JSON.stringify(appVersion()) },
+    plugins: [VitePWA({
+      strategies: "generateSW", outDir: "dist/client", filename: "sw.js",
+      manifest: false, injectRegister: null, registerType: "autoUpdate",
+      devOptions: { enabled: false },
+      // autoUpdate overwrites skipWaiting during option resolution; restore the
+      // user-controlled update policy immediately before generateSW.
+      integration: { beforeBuildServiceWorker: (options) => { options.workbox.skipWaiting = false; } },
+      workbox: {
+        cacheId: `dreamshooter-${CACHE_VERSION}`, navigateFallback: null,
+        skipWaiting: false, clientsClaim: true, cleanupOutdatedCaches: true,
+        globPatterns: ["assets/**/*.{js,css,woff2}"],
+        runtimeCaching: [
+          { urlPattern: cacheNavigation, handler: "NetworkFirst" },
+          { urlPattern: cacheStaticAsset, handler: "CacheFirst" },
+        ],
+      },
+    })],
+  },
   tanstackStart: {
     // Redirect TanStack Start's bundled server entry to src/server.ts (our SSR error wrapper).
     // nitro/vite builds from this

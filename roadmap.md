@@ -37,4 +37,5 @@
 - [x] Dashboard Phase 2: Project Library at /projects, reused by Albums and Invitation Studio; grid/list, month groups, 24 per page, URL state, empty/no-results/error states, mobile filter sheet.
 - [ ] Approve Dashboard Phase 2 (waiting on the user). Websites and live events join the library once they are saved.
 - [ ] Domain connection: when the user sends a domain, run the connect flow to the end (resolve with connect_domain, then the connect card / DNS records). No domain name received yet.
-- [ ] Phase 8: PWA (manifest, app-shell service worker with update toast, Install button, iOS guide) — waiting on the user's icon files (192, 512 and maskable 512 PNG); stopped per the brief.
+- [x] Phase 8 implementation: real placeholder PNGs, manifest, guarded generated app-shell worker, install controls, 14-day dismissal, standalone hiding, iOS guide and replacement documentation; local rule/browser checks passed.
+- [ ] Phase 8 published acceptance: Lighthouse, real device install and two-deployment update/cache checks (requires publishing these changes).

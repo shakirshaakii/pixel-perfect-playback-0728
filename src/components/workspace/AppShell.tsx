@@ -19,6 +19,7 @@ import { SidebarNav, navTitle } from "./AppSidebar";
 import { CommandPalette } from "./CommandPalette";
 import { Chip, demoBadgeStyles } from "./kit";
 import { useWorkspace } from "./WorkspaceStore";
+import { InstallButton } from "./PwaInstall";
 
 
 const iconButton = "grid size-11 shrink-0 place-items-center rounded-full text-text-secondary transition-colors hover:bg-selected hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring";
@@ -369,6 +370,7 @@ function ShellHeader({ title, onMenu, onSearch }: { title: string; onMenu: () =>
           <button type="button" onClick={onSearch} className={cn(iconButton, "lg:hidden")} aria-label="Search">
             <Search aria-hidden="true" className="size-5" strokeWidth={1.6} />
           </button>
+          <InstallButton />
           <Notifications />
           <HelpMenu />
           <AvatarMenu />
