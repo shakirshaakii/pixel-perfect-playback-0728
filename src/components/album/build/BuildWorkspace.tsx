@@ -1,5 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { ArrowLeft, ChevronLeft, ChevronRight, Expand, Monitor, PanelLeftClose, PanelLeftOpen, Redo2, Smartphone, Undo2, X } from "lucide-react";
+import { HelpMenu } from "@/components/workspace/AppShell";
 
 import { formatAlbumDate } from "@/lib/album-model";
 import { findPhoto, isBuildReady } from "@/lib/build-model";
@@ -60,6 +61,7 @@ function TopBar({ onBack, onContinue, onPreview, compact }: { onBack: () => void
       </div>
       <p className="hidden text-[13px] text-text-secondary md:block">Build · 3 of 5</p>
       <div className="flex shrink-0 items-center justify-end gap-1">
+        <HelpMenu />
         <IconButton label="Undo" onClick={undo} disabled={!canUndo}><Undo2 {...ICON} /></IconButton>
         <IconButton label="Redo" onClick={redo} disabled={!canRedo}><Redo2 {...ICON} /></IconButton>
         {!compact ? (

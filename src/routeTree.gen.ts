@@ -13,6 +13,7 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as AlbumsRouteImport } from './routes/albums'
 import { Route as AnalyticsRouteImport } from './routes/analytics'
 import { Route as BusinessRouteImport } from './routes/business'
+import { Route as HelpRouteImport } from './routes/help'
 import { Route as IntegrationsRouteImport } from './routes/integrations'
 import { Route as InvitationsRouteImport } from './routes/invitations'
 import { Route as LiveEventRouteImport } from './routes/live-event'
@@ -22,6 +23,7 @@ import { Route as ProjectsRouteImport } from './routes/projects'
 import { Route as SettingsRouteImport } from './routes/settings'
 import { Route as StudioRouteImport } from './routes/studio'
 import { Route as StudioProfileRouteImport } from './routes/studio-profile'
+import { Route as TutorialsRouteImport } from './routes/tutorials'
 import { Route as WebsiteRouteImport } from './routes/website'
 import { Route as BusinessIndexRouteImport } from './routes/business.index'
 import { Route as BusinessAnalyticsRouteImport } from './routes/business.analytics'
@@ -54,6 +56,11 @@ const AnalyticsRoute = AnalyticsRouteImport.update({
 const BusinessRoute = BusinessRouteImport.update({
   id: '/business',
   path: '/business',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const HelpRoute = HelpRouteImport.update({
+  id: '/help',
+  path: '/help',
   getParentRoute: () => rootRouteImport,
 } as any)
 const IntegrationsRoute = IntegrationsRouteImport.update({
@@ -99,6 +106,11 @@ const StudioRoute = StudioRouteImport.update({
 const StudioProfileRoute = StudioProfileRouteImport.update({
   id: '/studio-profile',
   path: '/studio-profile',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const TutorialsRoute = TutorialsRouteImport.update({
+  id: '/tutorials',
+  path: '/tutorials',
   getParentRoute: () => rootRouteImport,
 } as any)
 const WebsiteRoute = WebsiteRouteImport.update({
@@ -177,6 +189,7 @@ export interface FileRoutesByFullPath {
   '/albums': typeof AlbumsRoute
   '/analytics': typeof AnalyticsRoute
   '/business': typeof BusinessRouteWithChildren
+  '/help': typeof HelpRoute
   '/integrations': typeof IntegrationsRoute
   '/invitations': typeof InvitationsRoute
   '/live-event': typeof LiveEventRoute
@@ -186,6 +199,7 @@ export interface FileRoutesByFullPath {
   '/settings': typeof SettingsRoute
   '/studio': typeof StudioRoute
   '/studio-profile': typeof StudioProfileRoute
+  '/tutorials': typeof TutorialsRoute
   '/website': typeof WebsiteRoute
   '/business/analytics': typeof BusinessAnalyticsRoute
   '/legal/$slug': typeof LegalSlugRoute
@@ -204,6 +218,7 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/albums': typeof AlbumsRoute
   '/analytics': typeof AnalyticsRoute
+  '/help': typeof HelpRoute
   '/integrations': typeof IntegrationsRoute
   '/invitations': typeof InvitationsRoute
   '/live-event': typeof LiveEventRoute
@@ -213,6 +228,7 @@ export interface FileRoutesByTo {
   '/settings': typeof SettingsRoute
   '/studio': typeof StudioRoute
   '/studio-profile': typeof StudioProfileRoute
+  '/tutorials': typeof TutorialsRoute
   '/website': typeof WebsiteRoute
   '/business/analytics': typeof BusinessAnalyticsRoute
   '/legal/$slug': typeof LegalSlugRoute
@@ -233,6 +249,7 @@ export interface FileRoutesById {
   '/albums': typeof AlbumsRoute
   '/analytics': typeof AnalyticsRoute
   '/business': typeof BusinessRouteWithChildren
+  '/help': typeof HelpRoute
   '/integrations': typeof IntegrationsRoute
   '/invitations': typeof InvitationsRoute
   '/live-event': typeof LiveEventRoute
@@ -242,6 +259,7 @@ export interface FileRoutesById {
   '/settings': typeof SettingsRoute
   '/studio': typeof StudioRoute
   '/studio-profile': typeof StudioProfileRoute
+  '/tutorials': typeof TutorialsRoute
   '/website': typeof WebsiteRoute
   '/business/analytics': typeof BusinessAnalyticsRoute
   '/legal/$slug': typeof LegalSlugRoute
@@ -263,6 +281,7 @@ export interface FileRouteTypes {
     | '/albums'
     | '/analytics'
     | '/business'
+    | '/help'
     | '/integrations'
     | '/invitations'
     | '/live-event'
@@ -272,6 +291,7 @@ export interface FileRouteTypes {
     | '/settings'
     | '/studio'
     | '/studio-profile'
+    | '/tutorials'
     | '/website'
     | '/business/analytics'
     | '/legal/$slug'
@@ -290,6 +310,7 @@ export interface FileRouteTypes {
     | '/'
     | '/albums'
     | '/analytics'
+    | '/help'
     | '/integrations'
     | '/invitations'
     | '/live-event'
@@ -299,6 +320,7 @@ export interface FileRouteTypes {
     | '/settings'
     | '/studio'
     | '/studio-profile'
+    | '/tutorials'
     | '/website'
     | '/business/analytics'
     | '/legal/$slug'
@@ -318,6 +340,7 @@ export interface FileRouteTypes {
     | '/albums'
     | '/analytics'
     | '/business'
+    | '/help'
     | '/integrations'
     | '/invitations'
     | '/live-event'
@@ -327,6 +350,7 @@ export interface FileRouteTypes {
     | '/settings'
     | '/studio'
     | '/studio-profile'
+    | '/tutorials'
     | '/website'
     | '/business/analytics'
     | '/legal/$slug'
@@ -347,6 +371,7 @@ export interface RootRouteChildren {
   AlbumsRoute: typeof AlbumsRoute
   AnalyticsRoute: typeof AnalyticsRoute
   BusinessRoute: typeof BusinessRouteWithChildren
+  HelpRoute: typeof HelpRoute
   IntegrationsRoute: typeof IntegrationsRoute
   InvitationsRoute: typeof InvitationsRoute
   LiveEventRoute: typeof LiveEventRoute
@@ -356,6 +381,7 @@ export interface RootRouteChildren {
   SettingsRoute: typeof SettingsRoute
   StudioRoute: typeof StudioRoute
   StudioProfileRoute: typeof StudioProfileRoute
+  TutorialsRoute: typeof TutorialsRoute
   WebsiteRoute: typeof WebsiteRoute
   LegalSlugRoute: typeof LegalSlugRoute
   WorkspaceProjectsRoute: typeof WorkspaceProjectsRoute
@@ -397,6 +423,13 @@ declare module '@tanstack/react-router' {
       path: '/business'
       fullPath: '/business'
       preLoaderRoute: typeof BusinessRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/help': {
+      id: '/help'
+      path: '/help'
+      fullPath: '/help'
+      preLoaderRoute: typeof HelpRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/integrations': {
@@ -460,6 +493,13 @@ declare module '@tanstack/react-router' {
       path: '/studio-profile'
       fullPath: '/studio-profile'
       preLoaderRoute: typeof StudioProfileRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/tutorials': {
+      id: '/tutorials'
+      path: '/tutorials'
+      fullPath: '/tutorials'
+      preLoaderRoute: typeof TutorialsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/website': {
@@ -575,6 +615,7 @@ const rootRouteChildren: RootRouteChildren = {
   AlbumsRoute: AlbumsRoute,
   AnalyticsRoute: AnalyticsRoute,
   BusinessRoute: BusinessRouteWithChildren,
+  HelpRoute: HelpRoute,
   IntegrationsRoute: IntegrationsRoute,
   InvitationsRoute: InvitationsRoute,
   LiveEventRoute: LiveEventRoute,
@@ -584,6 +625,7 @@ const rootRouteChildren: RootRouteChildren = {
   SettingsRoute: SettingsRoute,
   StudioRoute: StudioRoute,
   StudioProfileRoute: StudioProfileRoute,
+  TutorialsRoute: TutorialsRoute,
   WebsiteRoute: WebsiteRoute,
   LegalSlugRoute: LegalSlugRoute,
   WorkspaceProjectsRoute: WorkspaceProjectsRoute,

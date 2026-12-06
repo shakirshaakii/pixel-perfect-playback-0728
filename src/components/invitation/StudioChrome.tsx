@@ -1,6 +1,7 @@
 /** Shared Invitation Studio chrome: top bar, device toggle, fullscreen preview. Same for every format and step. */
 import { useEffect, useState, type ReactNode } from "react";
 import { ArrowLeft, Expand, Monitor, Redo2, RotateCcw, Smartphone, Undo2, X } from "lucide-react";
+import { HelpMenu } from "@/components/workspace/AppShell";
 
 import { formatShortDate } from "@/lib/workspace-model";
 import { cn } from "@/lib/utils";
@@ -51,6 +52,7 @@ export function StudioTopBar({ title, date, subtitle, status, step, stepLabel, o
         {stepLabel ?? <>Invite · <span className="font-medium text-foreground">{step} of 3</span></>}
       </p>
       <div className="flex items-center justify-end gap-1">
+        <HelpMenu />
         {undo ? <IconBtn label="Undo" onClick={undo.run} disabled={!undo.can}><Undo2 {...ICON} /></IconBtn> : null}
         {redo ? <IconBtn label="Redo" onClick={redo.run} disabled={!redo.can}><Redo2 {...ICON} /></IconBtn> : null}
         {onPreview ? (

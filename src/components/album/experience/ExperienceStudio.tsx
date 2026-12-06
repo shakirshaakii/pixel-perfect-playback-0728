@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { ArrowLeft, Check, Expand, Monitor, Pause, Play, Redo2, RotateCcw, Smartphone, Undo2, Volume2, VolumeX, Wand2, X } from "lucide-react";
+import { HelpMenu } from "@/components/workspace/AppShell";
 
 import { completeUploads, eventList, type AlbumDraft } from "@/lib/album-model";
 import { coupleNames, formatDuration } from "@/lib/build-model";
@@ -152,6 +153,7 @@ export function ExperienceStudio({ draft, update, onContinue, onBack }: { draft:
               <p className="truncate font-['Cormorant_Garamond',serif] text-xl leading-tight">{ctx.names}</p>
               <p className="text-[11px] text-text-muted max-md:hidden">Experience Studio</p>
             </div>
+            <HelpMenu />
             <span className={`shrink-0 rounded-full px-2.5 py-0.5 text-[11px] font-medium ${live ? "bg-emerald-500/15 text-emerald-300" : "border border-border text-text-secondary"}`}>{live ? `Published v${live.version}` : "Draft"}</span>
           </header>
 

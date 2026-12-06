@@ -1,7 +1,8 @@
 import { useEffect, useLayoutEffect, useState, type ReactNode } from "react";
 import { Link, useRouterState } from "@tanstack/react-router";
-import { Bell, ChevronRight, CircleHelp, FlaskConical, Lightbulb, LifeBuoy, Loader2, Menu, PlayCircle, RotateCcw, Search, Sparkles } from "lucide-react";
+import { Bell, BookOpen, Bug, ChevronRight, CircleHelp, MessageCircle, MessageCircleQuestion, FlaskConical, Lightbulb, LifeBuoy, Loader2, Menu, PlayCircle, RotateCcw, Search, Sparkles } from "lucide-react";
 import { directionOf } from "@/lib/i18n";
+import { chatDestination, helpFor, HELP } from "@/lib/help.config";
 import { resolveTheme } from "@/lib/preferences";
 
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
@@ -76,23 +77,52 @@ function DemoModeBadge() {
   );
 }
 
-function HelpMenu() {
-  const soon = (label: string, Icon: typeof PlayCircle, enabled: boolean) => (
-    <div className="flex min-h-11 items-center justify-between gap-3 rounded-xl px-3 text-sm text-text-secondary">
-      <span className="flex items-center gap-3"><Icon aria-hidden="true" className="size-4" strokeWidth={1.6} />{label}</span>
-      {enabled ? null : <Chip tone="soon">Coming soon</Chip>}
-    </div>
-  );
+/** Header Help panel. Every item opens a real destination; unconfigured ones say "Coming soon". */
+export function HelpMenu() {
+  const row = "flex min-h-11 items-center justify-between gap-3 rounded-xl px-3 text-sm";
+  const live = cn(row, "text-foreground hover:bg-selected/60 focus-visible:outline-2 focus-visible:outline-ring");
+  const chat = chatDestination(HELP.chatUrl);
   return (
     <Popover>
       <PopoverTrigger className={iconButton} aria-label="Help">
         <CircleHelp aria-hidden="true" className="size-5" strokeWidth={1.6} />
       </PopoverTrigger>
-      <PopoverContent align="end" className={glassPopover}>
+      <PopoverContent align="end" className={cn(glassPopover, "w-64")}>
         <p className="px-3 pb-1 pt-2 text-[11px] font-semibold uppercase tracking-[0.14em] text-text-muted">Help</p>
-        {soon("Tutorials", PlayCircle, isEnabled("tutorials"))}
-        {soon("Share your idea", Lightbulb, isEnabled("ideaBoard"))}
-        {soon("Contact support", LifeBuoy, false)}
+        {HELP.helpCentreUrl ? (
+          <a href={HELP.helpCentreUrl} target="_blank" rel="noreferrer" className={live}><span className="flex items-center gap-3"><BookOpen aria-hidden="true" className="size-4" />Help Centre</span></a>
+        ) : (
+          <div className={cn(row, "text-text-secondary")}><span className="flex items-center gap-3"><BookOpen aria-hidden="true" className="size-4" />Help Centre</span><Chip tone="soon">Coming soon</Chip></div>
+        )}
+        <Link to="/tutorials" className={live}><span className="flex items-center gap-3"><PlayCircle aria-hidden="true" className="size-4" />Tutorials</span></Link>
+        <Link to="/help" search={{ form: "support" }} className={live}><span className="flex items-center gap-3"><LifeBuoy aria-hidden="true" className="size-4" />Contact Support</span></Link>
+        <Link to="/help" search={{ form: "question" }} className={live}><span className="flex items-center gap-3"><MessageCircleQuestion aria-hidden="true" className="size-4" />Ask a Question</span></Link>
+        <Link to="/help" search={{ form: "problem" }} className={live}><span className="flex items-center gap-3"><Bug aria-hidden="true" className="size-4" />Report a Problem</span></Link>
+        {chat.kind === "external" ? (
+          <a href={chat.url} target="_blank" rel="noreferrer" className={live}><span className="flex items-center gap-3"><MessageCircle aria-hidden="true" className="size-4" />Chat</span></a>
+        ) : (
+          <Link to="/help" search={{ form: "support" }} className={live}><span className="flex items-center gap-3"><MessageCircle aria-hidden="true" className="size-4" />Chat</span></Link>
+        )}
+        <Link to="/help" hash="voice" className={live}><span className="flex items-center gap-3"><Lightbulb aria-hidden="true" className="size-4" />Dreamshooter Voice</span></Link>
+      </PopoverContent>
+    </Popover>
+  );
+}
+
+/** The one contextual "?" for the current page, fed by helpContent in help.config.ts. */
+export function PageHelp() {
+  const path = useRouterState({ select: (s) => s.location.pathname });
+  const entry = helpFor(path);
+  if (!entry) return null;
+  return (
+    <Popover>
+      <PopoverTrigger className="grid size-7 shrink-0 place-items-center rounded-full text-text-muted hover:bg-selected/60 hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring" aria-label={`About ${entry.title}`}>
+        <CircleHelp aria-hidden="true" className="size-4" strokeWidth={1.6} />
+      </PopoverTrigger>
+      <PopoverContent align="start" className={cn(glassPopover, "w-72 p-4")}>
+        <p className="text-sm font-medium text-foreground">{entry.title}</p>
+        <p className="mt-1 text-xs leading-5 text-text-secondary">{entry.body}</p>
+        <Link to="/tutorials" className="mt-3 inline-flex text-xs text-accent-text hover:underline">Tutorials</Link>
       </PopoverContent>
     </Popover>
   );
@@ -326,6 +356,7 @@ function ShellHeader({ title, onMenu, onSearch }: { title: string; onMenu: () =>
             <Menu aria-hidden="true" className="size-5" strokeWidth={1.6} />
           </button>
           <p className="min-w-0 truncate text-[15px] font-medium text-foreground">{title}</p>
+          <PageHelp />
           <DemoModeBadge />
         </div>
         <div className="flex items-center gap-1">

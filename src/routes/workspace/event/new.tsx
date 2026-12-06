@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from "react";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { ArrowLeft } from "lucide-react";
+import { HelpMenu } from "@/components/workspace/AppShell";
 
 import { Btn, Field, GlassPanel, inputStyles } from "@/components/workspace/kit";
 import { useWorkspace } from "@/components/workspace/WorkspaceStore";
@@ -28,7 +29,8 @@ function NewEvent() {
   };
 
   return (
-    <div className="ds-page grid min-h-screen place-items-center bg-cream px-4 py-10">
+    <div className="ds-page relative grid min-h-screen place-items-center bg-cream px-4 py-10">
+      <div className="absolute right-3 top-3"><HelpMenu /></div>
       <GlassPanel className="ds-enter w-full max-w-md p-6 sm:p-8">
         <Link to="/workspace" className="-ml-2 mb-4 inline-flex min-h-11 items-center gap-2 rounded-full px-2 text-sm text-text-secondary hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring">
           <ArrowLeft aria-hidden="true" className="size-4" /> Workspace
