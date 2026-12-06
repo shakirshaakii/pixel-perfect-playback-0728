@@ -4,6 +4,8 @@ import { toast } from "sonner";
 import { StudioIdentityProvider } from "@/components/StudioIdentity";
 import { samplePhotos, type AlbumDraft } from "@/lib/album-model";
 import type { Invitation } from "@/lib/invitation/model";
+import { supportedCodes } from "@/lib/i18n";
+import { defaultPreferences, normalizePreferences, type Preferences } from "@/lib/preferences";
 import { repos, type BackendMode, type Session, type WorkspaceSettings } from "@/lib/repos";
 import * as Q from "@/lib/upload-queue";
 import {
@@ -43,6 +45,8 @@ type Store = {
   notifyList: string[];
   uploadChime: boolean;
   setUploadChime: (on: boolean) => void;
+  preferences: Preferences;
+  updatePreferences: (patch: Partial<Preferences>) => void;
   resetDemo: () => Promise<void>;
   project: (id: string) => Project | undefined;
   createEvent: (input: { partner1: string; partner2: string; date: string }) => string;
@@ -126,6 +130,9 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
   const [recentSearches, setRecentSearches] = useState<string[]>([]);
   const [notifyList, setNotifyList] = useState<string[]>([]);
   const [uploadChime, setUploadChime] = useState(false);
+  const [preferences, setPreferences] = useState<Preferences>(defaultPreferences);
+  const prefsRef = useRef(preferences);
+  prefsRef.current = preferences;
   const [bytesPerSecond, setBytesPerSecond] = useState(0);
   const pending = useRef(0);
   const verifying = useRef(new Set<string>());
@@ -177,6 +184,7 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
       setNotifyList(settings.notifyList);
       setExtraFolders(settings.extraFolders);
       setUploadChime(settings.uploadChime);
+      setPreferences(normalizePreferences(settings.preferences, supportedCodes));
       setQueue(restored);
       setSavedAt(Date.now());
       setNow(Date.now());
@@ -220,12 +228,12 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
   }, [profile, ready, track]);
   useEffect(() => {
     if (!ready) return;
-    const settings: WorkspaceSettings = { recentSearches, notifyList, extraFolders, uploadChime };
+    const settings: WorkspaceSettings = { recentSearches, notifyList, extraFolders, uploadChime, preferences };
     const key = JSON.stringify(settings);
     if (synced.current.settings === key) return;
     synced.current.settings = key;
     track(repos.settings.save(settings));
-  }, [recentSearches, notifyList, extraFolders, uploadChime, ready, track]);
+  }, [recentSearches, notifyList, extraFolders, uploadChime, preferences, ready, track]);
   useEffect(() => {
     if (!ready) return;
     const timer = window.setTimeout(() => void repos.uploads.saveQueue(queue), 800);
@@ -345,6 +353,7 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
         const cover = queue.find((item) => item.projectId === id && item.status === "complete" && item.type.startsWith("image/"));
         if (project && cover && !project.cover) setProjects((list) => list.map((p) => (p.id === id ? { ...p, cover: cover.url } : p)));
         log("upload", `Upload completed · ${project ? coupleName(project) : "Event"} · ${s.complete} file${s.complete === 1 ? "" : "s"}`, id);
+        if (prefsRef.current.notifications.uploadComplete) toast.success(`Upload complete · ${s.complete} file${s.complete === 1 ? "" : "s"}`);
       }
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -403,6 +412,8 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
       notifyList,
       uploadChime,
       setUploadChime,
+      preferences,
+      updatePreferences: (patch) => setPreferences((p) => ({ ...p, ...patch })),
       resetDemo: async () => {
         for (const controller of running.current.values()) controller.abort();
         await repos.resetDemo?.();
@@ -530,7 +541,7 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
       },
       log,
     };
-  }, [session, now, projects, activity, profile, media, invitations, extraFolders, queue, online, bytesPerSecond, saving, savedAt, recentSearches, notifyList, uploadChime, updateProject, log]);
+  }, [session, now, projects, activity, profile, media, invitations, extraFolders, queue, online, bytesPerSecond, saving, savedAt, recentSearches, notifyList, uploadChime, preferences, updateProject, log]);
 
   const logo = media.find((asset) => asset.id === profile.logoId);
   const identity = useMemo(() => identityFromProfile(profile, logo?.url), [profile, logo?.url]);

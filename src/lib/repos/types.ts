@@ -9,6 +9,7 @@
 import type { CreditSummary, Plan } from "@/lib/analytics/model";
 import type { AuditEntry, Client, ProjectEvent, Reminder, TeamMember } from "@/lib/business/model";
 import type { Invitation, Rsvp, Wish } from "@/lib/invitation/model";
+import type { Preferences } from "@/lib/preferences";
 import type { QueueItem } from "@/lib/upload-queue";
 import type { Activity, MediaAsset, Project, StudioProfile } from "@/lib/workspace-model";
 
@@ -45,6 +46,8 @@ export type WorkspaceSettings = {
   notifyList: string[];
   extraFolders: string[];
   uploadChime: boolean;
+  /** Theme, interface language and notification choices (Settings). */
+  preferences?: Partial<Preferences>;
 };
 
 export interface SettingsRepo {

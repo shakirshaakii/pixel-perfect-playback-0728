@@ -1,6 +1,8 @@
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useLayoutEffect, useState, type ReactNode } from "react";
 import { Link, useRouterState } from "@tanstack/react-router";
 import { Bell, ChevronRight, CircleHelp, FlaskConical, Lightbulb, LifeBuoy, Loader2, Menu, PlayCircle, RotateCcw, Search, Sparkles } from "lucide-react";
+import { directionOf } from "@/lib/i18n";
+import { resolveTheme } from "@/lib/preferences";
 
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
@@ -166,7 +168,7 @@ function AvatarMenu({ inSidebar, expanded }: { inSidebar?: boolean; expanded?: b
         </DropdownMenuLabel>
         <DropdownMenuSeparator className="bg-border" />
         <DropdownMenuItem asChild className={item}><Link to="/studio">My Studio Profile</Link></DropdownMenuItem>
-        <DropdownMenuItem asChild className={item}><Link to="/analytics" search={{ panel: "plan" }}>Plan &amp; Usage</Link></DropdownMenuItem>
+        <DropdownMenuItem asChild className={item}><Link to="/plan">Plan &amp; Usage</Link></DropdownMenuItem>
         <DropdownMenuItem asChild className={item}><Link to="/settings">Settings</Link></DropdownMenuItem>
         <DropdownMenuSeparator className="bg-border" />
         <DropdownMenuItem asChild className={item}><Link to="/media">Media Library</Link></DropdownMenuItem>
@@ -176,6 +178,29 @@ function AvatarMenu({ inSidebar, expanded }: { inSidebar?: boolean; expanded?: b
       </DropdownMenuContent>
     </DropdownMenu>
   );
+}
+
+/**
+ * Applies the Settings theme to the html element only while a workspace screen (AppShell) is
+ * mounted, so builders and guest pages, which don't use AppShell, always stay light.
+ */
+function useShellAppearance() {
+  const { preferences } = useWorkspace();
+  const [systemDark, setSystemDark] = useState(false);
+  useEffect(() => {
+    const mq = window.matchMedia("(prefers-color-scheme: dark)");
+    setSystemDark(mq.matches);
+    const on = (e: MediaQueryListEvent) => setSystemDark(e.matches);
+    mq.addEventListener("change", on);
+    return () => mq.removeEventListener("change", on);
+  }, []);
+  const dark = resolveTheme(preferences.theme, systemDark) === "dark";
+  useLayoutEffect(() => {
+    const root = document.documentElement;
+    root.classList.toggle("dark", dark);
+    return () => root.classList.remove("dark");
+  }, [dark]);
+  return { lang: preferences.language, dir: directionOf(preferences.language) };
 }
 
 export const crumbLink = "rounded-sm hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring";
@@ -331,8 +356,9 @@ export function AppShell({ crumbs, children, wide, fit, title }: { crumbs?: Reac
   const [menuOpen, setMenuOpen] = useState(false);
   useSearchShortcut(setSearchOpen);
   const path = useRouterState({ select: (s) => s.location.pathname });
+  const { lang, dir } = useShellAppearance();
   return (
-    <div className="ds-page min-h-screen text-foreground md:grid md:grid-cols-[64px_minmax(0,1fr)] xl:grid-cols-[232px_minmax(0,1fr)]">
+    <div lang={lang} dir={dir} className="ds-page min-h-screen text-foreground md:grid md:grid-cols-[64px_minmax(0,1fr)] xl:grid-cols-[232px_minmax(0,1fr)]">
       <aside aria-label="App navigation" className="sticky top-0 hidden h-screen overflow-y-auto border-r border-border bg-panel/70 md:block">
         <SidebarNav account={<AvatarMenu inSidebar />} />
       </aside>
