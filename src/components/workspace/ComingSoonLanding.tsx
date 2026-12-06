@@ -25,11 +25,7 @@ export function ComingSoonLanding({ feature, icon: Icon, title, body, coming, na
         </ul>
         <div className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
           <Btn onClick={() => notifyMe(title)} disabled={noted}>{noted ? <><Check aria-hidden="true" />You’re on the list</> : <><Bell aria-hidden="true" />Notify me</>}</Btn>
-          {isEnabled("ideaBoard") ? (
-            <Btn variant="ghost"><Lightbulb aria-hidden="true" />Share your idea</Btn>
-          ) : (
-            <span className="inline-flex min-h-11 items-center gap-2 text-[13px] text-text-muted"><Lightbulb aria-hidden="true" className="size-4" />Share your idea · coming soon</span>
-          )}
+          <Link to="/help" hash="voice" className="inline-flex min-h-11 items-center gap-2 rounded-full px-4 text-[13px] text-text-secondary hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring"><Lightbulb aria-hidden="true" className="size-4" />Share your idea</Link>
         </div>
       </Card>
     </AppShell>
