@@ -29,7 +29,7 @@ function NewEvent() {
   };
 
   return (
-    <div className="ds-page relative grid min-h-screen place-items-center bg-cream px-4 py-10">
+    <main className="ds-page relative grid min-h-screen place-items-center bg-cream px-4 py-10">
       <div className="absolute right-3 top-3"><HelpMenu /></div>
       <GlassPanel className="ds-enter w-full max-w-md p-6 sm:p-8">
         <Link to="/workspace" className="-ml-2 mb-4 inline-flex min-h-11 items-center gap-2 rounded-full px-2 text-sm text-text-secondary hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring">
@@ -56,6 +56,6 @@ function NewEvent() {
           <p className="text-center text-[11px] text-text-muted">{profile.name}’s studio profile is applied automatically.</p>
         </form>
       </GlassPanel>
-    </div>
+    </main>
   );
 }

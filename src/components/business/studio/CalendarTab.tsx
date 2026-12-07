@@ -132,15 +132,16 @@ export function CalendarTab({ state, onChange }: { state: CalendarState; onChang
               <div role="row" className="grid grid-cols-7 border-b border-border bg-background">
                 {WEEKDAYS.map((d) => <div key={d} role="columnheader" className="px-2 py-1.5 text-[11px] font-medium text-text-muted">{d}</div>)}
               </div>
-              <div className="grid grid-cols-7">
-                {monthGrid(state.date).map((day) => {
+              {weeksOf(monthGrid(state.date)).map((week) => (
+              <div key={week[0]} role="row" className="grid grid-cols-7">
+                {week.map((day) => {
                   const list = byDate.get(day) ?? [];
                   const inMonth = monthOf(day) === monthOf(state.date);
                   const free = !busy.has(day);
                   const past = day < biz.today;
                   const shown = list.slice(0, 2);
                   return (
-                    <div key={day} role="gridcell" aria-label={`${formatDay(day, { weekday: "long", day: "numeric", month: "long" })}${free ? ", available" : `, ${list.length} booking${list.length === 1 ? "" : "s"}`}`} {...dropProps(day)} className={cn("relative min-h-[112px] border-b border-r border-border p-1.5 [&:nth-child(7n)]:border-r-0", !inMonth && "bg-background")}>
+                    <div key={day} role="gridcell" aria-label={`${formatDay(day, { weekday: "long", day: "numeric", month: "long" })}${free ? ", available" : `, ${list.length} booking${list.length === 1 ? "" : "s"}`}`} {...dropProps(day)} className={cn("relative min-h-[112px] border-b border-r border-border p-1.5 last:border-r-0", !inMonth && "bg-background")}>
                       {addButton(day, `New booking on ${formatDay(day, { day: "numeric", month: "long" })}`)}
                       <div className="pointer-events-none relative grid gap-1">
                         <div className="flex items-center justify-between">
@@ -156,6 +157,7 @@ export function CalendarTab({ state, onChange }: { state: CalendarState; onChang
                   );
                 })}
               </div>
+              ))}
             </div>
           ) : state.view === "week" ? (
             <div className="grid grid-cols-7 overflow-hidden rounded-card border border-border">
@@ -341,3 +343,9 @@ function Overview({ onOpen, onPick }: { onOpen: (id: string) => void; onPick: (d
   );
 }
 
+/** Split a flat month grid into rows of seven days for the grid/row/cell structure. */
+function weeksOf(days: string[]): string[][] {
+  const weeks: string[][] = [];
+  for (let i = 0; i < days.length; i += 7) weeks.push(days.slice(i, i + 7));
+  return weeks;
+}

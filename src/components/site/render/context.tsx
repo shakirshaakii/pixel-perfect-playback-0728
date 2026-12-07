@@ -113,7 +113,7 @@ export function Section({ id, index, eyebrow, title, children, className, center
   const alt = (rhythm === "airy" || rhythm === "cinematic") && index % 2 === 1;
   const centred = center ?? s.align === "center";
   return (
-    <section id={id} className={cn(rhythmPad[rhythm], bleed && "px-0! @3xl:px-0! @5xl:px-0!", className)} style={{ background: alt ? "var(--s-surface)" : "var(--s-bg)", borderTop: rhythm === "editorial" ? "1px solid color-mix(in oklab, var(--s-ink) 14%, transparent)" : undefined }}>
+    <section data-section={id} className={cn(rhythmPad[rhythm], bleed && "px-0! @3xl:px-0! @5xl:px-0!", className)} style={{ background: alt ? "var(--s-surface)" : "var(--s-bg)", borderTop: rhythm === "editorial" ? "1px solid color-mix(in oklab, var(--s-ink) 14%, transparent)" : undefined }}>
       {eyebrow || title ? (
         <header className={cn("mx-auto mb-10 max-w-[1120px] @3xl:mb-14", bleed && "px-6 @3xl:px-12 @5xl:px-20", centred ? "text-center" : "text-left", rhythm === "editorial" && "grid gap-3 @3xl:grid-cols-[120px_minmax(0,1fr)] @3xl:items-baseline")}>
           {rhythm === "editorial" ? <span className="site-display text-[28px] leading-none" style={{ color: "var(--s-accent)" }}>{String(index).padStart(2, "0")}</span> : null}

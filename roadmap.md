@@ -39,3 +39,4 @@
 - [ ] Domain connection: when the user sends a domain, run the connect flow to the end (resolve with connect_domain, then the connect card / DNS records). No domain name received yet.
 - [x] Phase 8 implementation: real placeholder PNGs, manifest, guarded generated app-shell worker, install controls, 14-day dismissal, standalone hiding, iOS guide and replacement documentation; local rule/browser checks passed.
 - [ ] Phase 8 published acceptance: Lighthouse, real device install and two-deployment update/cache checks (requires publishing these changes).
+- [x] Phase 9 final review: three screen sizes, keyboard, accessibility checks, contrast, dark mode, 1,000-project library, all links, earlier flows; fixes applied.

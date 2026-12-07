@@ -181,7 +181,7 @@ export function WebsiteLibrary({ category, filters, selectedId, onCategory, onFi
           <SearchField value={filters.q} onChange={(q) => onFilters({ ...filters, q })} label="Search templates" placeholder="Search: dark, masonry, video, editorial…" className="min-w-0 flex-1 lg:max-w-[320px]" />
           <Popover>
             <PopoverTrigger asChild>
-              <button type="button" className={cn("inline-flex min-h-11 shrink-0 items-center gap-2 rounded-full border px-4 text-sm hover:bg-selected focus-visible:outline-2 focus-visible:outline-ring", active ? "border-primary bg-selected text-foreground" : "border-border bg-panel text-foreground")}>
+              <button type="button" aria-label={active ? `Filters, ${active} active` : "Filters"} className={cn("inline-flex min-h-11 shrink-0 items-center gap-2 rounded-full border px-4 text-sm hover:bg-selected focus-visible:outline-2 focus-visible:outline-ring", active ? "border-primary bg-selected text-foreground" : "border-border bg-panel text-foreground")}>
                 <SlidersHorizontal aria-hidden="true" className="size-4" /><span className="hidden sm:inline">Filters</span>{active ? <span className="text-accent-text">· {active}</span> : null}
               </button>
             </PopoverTrigger>
@@ -200,7 +200,7 @@ export function WebsiteLibrary({ category, filters, selectedId, onCategory, onFi
         </div>
       </div>
 
-      <div className="grid min-h-0 flex-1 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
+      <main className="grid min-h-0 flex-1 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
         {/* Grid */}
         <section id="site-template-grid" role="tabpanel" aria-label={`${cat.long} templates`} className="flex min-h-0 flex-col">
           <div className="flex min-h-10 shrink-0 items-center justify-between gap-3 px-4 pt-2 text-xs text-text-secondary">
@@ -262,7 +262,7 @@ export function WebsiteLibrary({ category, filters, selectedId, onCategory, onFi
             </p>
           ) : null}
         </section>
-      </div>
+      </main>
 
       <HoverPeek peek={peek} content={content} />
       {fullscreen && focus ? <FullscreenSite t={focus} content={content} onClose={() => setFullscreen(false)} /> : null}

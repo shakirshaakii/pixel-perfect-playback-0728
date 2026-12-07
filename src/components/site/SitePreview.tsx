@@ -71,7 +71,7 @@ export function SiteDevicePreview({ template, content, device, label }: { templa
           <span className="flex gap-1.5" aria-hidden="true">{[0, 1, 2].map((i) => <span key={i} className="size-2.5 rounded-full bg-border-strong" />)}</span>
           <span className="min-w-0 flex-1 truncate rounded-full bg-background px-3 py-1 text-center text-[11px] text-text-muted">{label}</span>
         </div>
-        <div key={`${template.id}-desktop`} className={scroller} tabIndex={0} aria-label={`${template.name} desktop preview, scrolls`}>
+        <div key={`${template.id}-desktop`} className={scroller} tabIndex={0} role="region" aria-label={`${template.name} desktop preview, scrolls`}>
           <ScaledSite width={1280}>{site}</ScaledSite>
         </div>
       </div>
@@ -81,7 +81,7 @@ export function SiteDevicePreview({ template, content, device, label }: { templa
   return (
     <div className="flex size-full justify-center">
       <div className={cn("flex h-full w-full flex-col overflow-hidden border-foreground bg-foreground shadow-card", device === "tablet" ? "max-w-[620px] rounded-[28px] border-[10px]" : "max-w-[340px] rounded-[36px] border-[9px]")}>
-        <div key={`${template.id}-${device}`} className={cn(scroller, "bg-panel", device === "tablet" ? "rounded-[18px]" : "rounded-[27px]")} tabIndex={0} aria-label={`${template.name} ${device} preview, scrolls`}>
+        <div key={`${template.id}-${device}`} className={cn(scroller, "bg-panel", device === "tablet" ? "rounded-[18px]" : "rounded-[27px]")} tabIndex={0} role="region" aria-label={`${template.name} ${device} preview, scrolls`}>
           <ScaledSite width={w}>{site}</ScaledSite>
         </div>
       </div>

@@ -59,7 +59,7 @@ export function StudioTopBar({ title, date, subtitle, status, step, stepLabel, o
           <button type="button" onClick={onPreview} className="hidden min-h-10 rounded-full px-3 text-sm text-text-secondary hover:bg-selected hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring sm:inline-flex sm:items-center">Preview</button>
         ) : null}
         {onContinue ? (
-          <button type="button" onClick={onContinue} disabled={continueDisabled} className="ml-1 inline-flex min-h-10 items-center rounded-full bg-primary px-5 text-sm font-medium text-primary-foreground hover:bg-accent-hover disabled:pointer-events-none disabled:opacity-45 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring">
+          <button type="button" onClick={onContinue} disabled={continueDisabled} className="ml-1 inline-flex min-h-10 shrink-0 items-center whitespace-nowrap rounded-full bg-primary px-5 text-sm font-medium text-primary-foreground hover:bg-accent-hover disabled:pointer-events-none disabled:opacity-45 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring">
             {continueLabel}
           </button>
         ) : null}
