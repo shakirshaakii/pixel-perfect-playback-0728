@@ -1,268 +1,767 @@
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
-import { ArrowLeft, Check, Expand, Monitor, Pause, Play, Redo2, RotateCcw, Smartphone, Undo2, Volume2, VolumeX, Wand2, X } from "lucide-react";
-import { HelpMenu } from "@/components/workspace/AppShell";
-
-import { completeUploads, eventList, type AlbumDraft } from "@/lib/album-model";
-import { coupleNames, formatDuration } from "@/lib/build-model";
 import {
-  OPENING_SECONDS, STUDIO_STEPS, buildItForMe, checklist, createExperience, hasUnpublishedChanges, layoutWarnings, liveVersion, paceSeconds, progress, publishVersion, slideOrder, timeline,
-  type ExperienceConfig, type StudioPhoto,
-} from "@/lib/experience-model";
-import { GuestPlayer } from "./GuestPlayer";
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+  type ReactNode,
+} from "react";
+import {
+  ArrowLeft,
+  ChevronLeft,
+  ChevronRight,
+  Expand,
+  Monitor,
+  Pause,
+  Play,
+  Redo2,
+  RotateCcw,
+  Smartphone,
+  Undo2,
+  Volume2,
+  VolumeX,
+} from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
+import { HelpMenu } from "@/components/workspace/AppShell";
 import { StudioIdentityProvider, useStudio } from "@/components/StudioIdentity";
+import { completeUploads, eventList, type AlbumDraft } from "@/lib/album-model";
+import { formatDuration } from "@/lib/build-model";
+import {
+  createExperience,
+  hasUnpublishedChanges,
+  liveVersion,
+  publishVersion,
+  slideOrder,
+  timeline,
+  type ExperienceConfig,
+  type StudioPhoto,
+} from "@/lib/experience-model";
+import {
+  applyTemplate,
+  createRedesign,
+  effectiveExperience,
+  eventBoundaries,
+  isCustomised,
+  migrateExperience,
+  secondsPerPhoto,
+  type ExperienceV2,
+} from "@/lib/experience/model";
+import { experienceTemplate, experienceTemplates } from "@/lib/experience/catalogue";
+import { repos } from "@/lib/repos";
+import { useWorkspace } from "@/components/workspace/WorkspaceStore";
 import { ExperienceFrame, useClock } from "./Player";
-import { StudioSound } from "./sound";
-import { StepOutro, StepPublish } from "./StepFinish";
-import { StepOpening } from "./StepOpening";
-import { StepSlideshow } from "./StepSlideshow";
-import { StepSound } from "./StepSound";
-import { StudioProvider, useStudioHistory } from "./StudioContext";
+import { GuestPlayer } from "./GuestPlayer";
+import { useStudioHistory } from "./StudioContext";
+import { ExperienceMixer } from "./audio-mixer";
+import { ExperiencePanels, type Section } from "./ExperiencePanels";
+import { AnimatedTile, Chip, FineTune, ToolButton } from "./redesign-ui";
 
 export function studioPhotos(draft: AlbumDraft): StudioPhoto[] {
-  if (draft.build) {
-    return draft.build.photos.filter((p) => !p.trashed).map((p) => ({ id: p.id, url: p.url, event: p.event, quality: p.quality, moment: p.moment, group: p.group, favourite: p.favourite }));
-  }
+  if (draft.build)
+    return draft.build.photos
+      .filter((p) => !p.trashed)
+      .map((p) => ({
+        ...p,
+        focalX: p.id === draft.build?.cover.photoId ? draft.build.cover.focalX : 50,
+        focalY: p.id === draft.build?.cover.photoId ? draft.build.cover.focalY : 50,
+      }));
   const events = eventList(draft);
-  return completeUploads(draft).map((u, i) => ({ id: u.id, url: u.url, event: events[i % Math.max(1, events.length)] ?? "Wedding", quality: 60 + ((i * 37) % 40), moment: null, group: "couple", favourite: false }));
+  return completeUploads(draft).map((p, i) => ({
+    id: p.id,
+    url: p.url,
+    event: events[i % Math.max(1, events.length)] ?? "Wedding",
+    quality: 0,
+    moment: null,
+    group: "couple",
+    favourite: false,
+  }));
 }
-
 function useFit(ratio: number) {
   const box = useRef<HTMLDivElement>(null);
   const [size, setSize] = useState({ w: 0, h: 0 });
   useLayoutEffect(() => {
-    const el = box.current;
-    if (!el) return;
+    const element = box.current;
+    if (!element) return;
     const measure = () => {
-      const { width, height } = el.getBoundingClientRect();
+      const { width, height } = element.getBoundingClientRect();
       const w = Math.min(width, height * ratio);
       setSize({ w, h: w / ratio });
     };
     measure();
-    const ro = new ResizeObserver(measure);
-    ro.observe(el);
-    return () => ro.disconnect();
+    const observer = new ResizeObserver(measure);
+    observer.observe(element);
+    return () => observer.disconnect();
   }, [ratio]);
   return { box, size };
 }
-
-export function ExperienceStudio({ draft, update, onContinue, onBack }: { draft: AlbumDraft; update: (patch: Partial<AlbumDraft>) => void; onContinue: () => void; onBack: () => void }) {
-  const photos = useMemo(() => studioPhotos(draft), [draft.build, draft.uploads]); // eslint-disable-line react-hooks/exhaustive-deps
-  const [a, b] = coupleNames(draft.title);
-  const ctx = useMemo(() => ({ names: b ? `${a} & ${b}` : a, date: draft.date, events: eventList(draft) }), [a, b, draft.date, draft.eventMode, draft.events]); // eslint-disable-line react-hooks/exhaustive-deps
-  const fallback = useMemo(() => createExperience(photos, ctx, draft.build?.cover.photoId), []); // eslint-disable-line react-hooks/exhaustive-deps
-  const config = draft.experience ?? fallback;
-  const versions = draft.experienceVersions;
-
-  useEffect(() => { if (!draft.experience) update({ experience: fallback }); }, []); // eslint-disable-line react-hooks/exhaustive-deps
-
+const sections: Section[] = ["intro", "slideshow", "music", "outro"];
+export function ExperienceStudio({
+  draft,
+  update,
+  onContinue,
+  onBack,
+  stepBar,
+}: {
+  draft: AlbumDraft;
+  update: (patch: Partial<AlbumDraft>) => void;
+  onContinue: () => void;
+  onBack: () => void;
+  stepBar?: ReactNode;
+}) {
+  const photos = useMemo(() => studioPhotos(draft), [draft.build, draft.uploads]);
+  const ctx = useMemo(
+    () => ({ names: draft.title, date: draft.date, events: eventList(draft) }),
+    [draft.title, draft.date, draft.events, draft.eventMode],
+  );
+  const { profile } = useWorkspace();
+  const config = useMemo(() => {
+    const result = draft.experience
+      ? migrateExperience(draft.experience, ctx)
+      : createRedesign(createExperience(photos, ctx, draft.build?.cover.photoId));
+    return result.contactDefaults
+      ? result
+      : { ...result, contactDefaults: { whatsapp: profile.whatsapp } };
+  }, [draft.experience, ctx, photos, draft.build?.cover.photoId, profile.whatsapp]);
+  const configRef = useRef(config);
+  configRef.current = config;
+  useEffect(() => {
+    if (config !== draft.experience) update({ experience: config });
+  }, [config, draft.experience]); // eslint-disable-line react-hooks/exhaustive-deps
   const onChange = useCallback((next: ExperienceConfig) => update({ experience: next }), [update]);
   const history = useStudioHistory(config, onChange);
-  const [step, setStep] = useState(0);
+  const [section, setSection] = useState<Section>("intro");
+  const [collapsed, setCollapsed] = useState(() => true);
+  const [browse, setBrowse] = useState(false);
+  const [filter, setFilter] = useState("All");
+  const [pending, setPending] = useState<string | null>(null);
+  const [confirm, setConfirm] = useState(false);
   const [device, setDevice] = useState<"desktop" | "mobile">("desktop");
-  const [hover, setHover] = useState<((c: ExperienceConfig) => ExperienceConfig) | null>(null);
-  const [soundOn, setSoundOn] = useState(false);
   const [guest, setGuest] = useState<"draft" | "live" | null>(null);
-  const [toast, setToast] = useState("");
-  const sound = useMemo(() => new StudioSound(), []);
-  const previewRef = useRef<HTMLDivElement>(null);
-
-  const shown = hover ? hover(config) : config;
-  const order = slideOrder(shown, photos);
+  const [soundOn, setSoundOn] = useState(false);
+  const [notice, setNotice] = useState("");
+  const carousel = useRef<HTMLDivElement>(null);
+  const preview = useRef<HTMLDivElement>(null);
+  const mixer = useMemo(() => new ExperienceMixer(), []);
+  const studio = useStudio();
+  const live = liveVersion(draft.experienceVersions);
+  const shown = pending ? applyTemplate(config, pending) : config;
+  const e = effectiveExperience(shown);
+  const order = useMemo(() => slideOrder(shown, photos), [shown, photos]);
   const tl = timeline(shown, order.length);
+  const sec = secondsPerPhoto(shown, order.length);
   const outroStart = tl.opening + tl.slideshow;
-  const range: [number, number | undefined] =
-    step === 0 ? [0, OPENING_SECONDS] : step === 1 ? [OPENING_SECONDS, outroStart] : step === 3 && shown.outro.enabled ? [outroStart, tl.total] : step === 2 ? [OPENING_SECONDS, undefined] : [0, undefined];
-  const clock = useClock(tl.total, { loopFrom: range[0], ...(range[1] !== undefined ? { loopTo: range[1] } : {}) });
-
-  const notify = useCallback((message: string) => { setToast(message); window.setTimeout(() => setToast(""), 2600); }, []);
-  const goStep = useCallback((next: number) => {
-    setStep(next);
-    setHover(null);
-    if (next === 2) setSoundOn(true);
+  const from = section === "intro" ? 0 : section === "outro" ? outroStart : tl.opening;
+  const to = section === "intro" ? tl.opening : section === "outro" ? tl.total : outroStart;
+  const clock = useClock(tl.total, { loopFrom: from, loopTo: Math.max(from + 0.01, to) });
+  const { box, size } = useFit(device === "desktop" ? 16 / 9 : 9 / 16);
+  const ticks = useMemo(
+    () => eventBoundaries(order, photos, tl.opening, sec),
+    [order, photos, tl.opening, sec],
+  );
+  const notify = useCallback((text: string) => {
+    setNotice(text);
+    window.setTimeout(() => setNotice(""), 4200);
   }, []);
-  useEffect(() => { clock.setTime(range[0]); clock.setPlaying(true); }, [step]); // eslint-disable-line react-hooks/exhaustive-deps
-  const jump = useCallback((s: number) => { clock.setTime(s); clock.setPlaying(true); }, [clock]);
-
+  const jump = (time: number) => {
+    clock.setTime(Math.max(0, Math.min(tl.total, time)));
+    clock.setPlaying(true);
+  };
+  const chooseSection = (next: Section) => {
+    setSection(next);
+    setCollapsed(true);
+    setPending(null);
+    clock.setTime(next === "intro" ? 0 : next === "outro" ? outroStart : tl.opening);
+    clock.setPlaying(true);
+  };
   useEffect(() => {
-    if (clock.playing && soundOn) sound.start(config.sound);
-    else sound.stop();
-  }, [clock.playing, soundOn, config.sound.mode, config.sound.trackId, config.sound.customUrl, config.sound.voiceUrl, config.sound.trimStart, config.sound.trimEnd]); // eslint-disable-line react-hooks/exhaustive-deps
-  useEffect(() => () => sound.stop(), [sound]);
+    clock.setTime(from);
+    clock.setPlaying(true);
+  }, [pending]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
-    const hide = () => { if (document.hidden) clock.setPlaying(false); };
-    document.addEventListener("visibilitychange", hide);
-    return () => document.removeEventListener("visibilitychange", hide);
-  }, [clock]);
+    if (clock.time > tl.total) clock.setTime(from);
+  }, [tl.total]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
-    const key = (e: KeyboardEvent) => {
-      if (!(e.metaKey || e.ctrlKey) || e.key.toLowerCase() !== "z") return;
-      const tag = (e.target as HTMLElement | null)?.tagName;
-      if (tag === "INPUT" || tag === "TEXTAREA") return;
-      e.preventDefault();
-      if (e.shiftKey) history.redo(); else history.undo();
+    const key = (event: KeyboardEvent) => {
+      const target = event.target as HTMLElement | null;
+      if (target?.matches("input,textarea,select")) return;
+      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "z") {
+        event.preventDefault();
+        event.shiftKey ? history.redo() : history.undo();
+      }
+    };
+    const hide = () => {
+      if (document.hidden) clock.setPlaying(false);
     };
     window.addEventListener("keydown", key);
-    return () => window.removeEventListener("keydown", key);
-  }, [history]);
-
-  const live = liveVersion(versions);
-  const studio = useStudio();
-  const pct = progress(config, photos, Boolean(live) && !hasUnpublishedChanges(versions, config));
-  const done = checklist(config, photos);
-  const warnings = layoutWarnings(shown, ctx, device === "mobile");
-  const sub = draft.checkedSubdomain || draft.subdomain || draft.title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "our-wedding";
-  const link = draft.domainMode === "custom" && draft.customDomain ? `https://${draft.customDomain}` : `https://${sub}.grooci.com`;
-
+    document.addEventListener("visibilitychange", hide);
+    return () => {
+      window.removeEventListener("keydown", key);
+      document.removeEventListener("visibilitychange", hide);
+    };
+  }, [history, clock]);
+  const music = useMemo(() => effectiveExperience(shown).music, [shown]);
+  useEffect(() => {
+    if (clock.playing && soundOn && !guest) void mixer.start(music, clock.time, tl.total);
+    else mixer.stop();
+    return () => mixer.stop();
+  }, [clock.playing, soundOn, music, tl.total, guest]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => {
+    if (soundOn && clock.playing) mixer.sync(clock.time, tl.total);
+  }, [clock.time, clock.playing, soundOn, mixer, tl.total]);
+  useEffect(() => () => mixer.dispose(), [mixer]);
+  const soundToggle = () => {
+    if (!soundOn)
+      void mixer
+        .unlock()
+        .then(() => setSoundOn(true))
+        .catch(() => notify("Sound is unavailable. Photos will continue silently."));
+    else setSoundOn(false);
+  };
+  const apply = (keep: boolean) => {
+    if (!pending) return;
+    history.set((c) => applyTemplate(c as ExperienceV2, pending, keep));
+    setPending(null);
+    setConfirm(false);
+    setCollapsed(true);
+    notify("Template applied.");
+  };
+  const requestApply = () => {
+    if (isCustomised(config)) setConfirm(true);
+    else apply(true);
+  };
   const publish = () => {
-    update({ experienceVersions: publishVersion(versions, config, new Date(), studio) });
-    notify(live ? `Updated · v${versions.length + 1} is live` : "Published · v1 is live");
+    update({
+      experienceVersions: publishVersion(draft.experienceVersions, config, new Date(), studio),
+    });
+    notify(`Experience snapshot v${draft.experienceVersions.length + 1} saved.`);
   };
-  const buildForMe = () => {
-    history.set((c) => buildItForMe(c, photos, ctx));
-    goStep(4);
-    notify("Built for you — change anything you like.");
-  };
-
-  const { box, size } = useFit(device === "desktop" ? 16 / 9 : 9 / 16);
-  const fmt = (s: number) => formatDuration(s);
-  const sec = paceSeconds(shown.slideshow.paceId);
-
-  const reorder = (from: number, to: number) => history.set((c) => {
-    const ids = [...slideOrder(c, photos)];
-    const [moved] = ids.splice(from, 1);
-    if (moved === undefined) return c;
-    ids.splice(to, 0, moved);
-    return { ...c, slideshow: { ...c.slideshow, order: ids } };
-  });
-  const dragFrom = useRef<number | null>(null);
-
-  const value = { config, photos, ctx, ...history, setHover: (r: ((c: ExperienceConfig) => ExperienceConfig) | null) => setHover(() => r), goStep, jump, sound, notify };
-
+  const prevSection = () =>
+    chooseSection(sections[Math.max(0, sections.indexOf(section) - 1)] ?? "intro");
+  const nextSection = () =>
+    chooseSection(sections[Math.min(3, sections.indexOf(section) + 1)] ?? "outro");
+  const currentTemplate = experienceTemplate(config.templateId);
+  const changed = hasUnpublishedChanges(draft.experienceVersions, config);
   return (
-    <StudioProvider value={value}>
-      <div className="fixed inset-0 z-50 flex h-dvh flex-col overflow-hidden bg-[#F6EFE3] md:flex-row">
-        {/* Controls panel */}
-        <aside className="dark order-2 flex min-h-0 flex-1 flex-col bg-[#121212] text-foreground md:order-1 md:w-[33%] md:min-w-[380px] md:max-w-[460px] md:flex-none md:rounded-r-3xl">
-          <header className="flex items-center gap-3 px-5 pb-2 pt-4 max-md:py-2">
-            <button type="button" onClick={onBack} aria-label="Back to Build" className="grid size-8 shrink-0 place-items-center rounded-full border border-border text-text-secondary hover:text-foreground"><ArrowLeft className="size-4" /></button>
-            <div className="relative size-10 shrink-0" role="img" aria-label={`${pct}% complete`}>
-              <svg viewBox="0 0 36 36" className="size-full -rotate-90"><circle cx="18" cy="18" r="15.5" fill="none" stroke="currentColor" strokeOpacity="0.15" strokeWidth="3" /><circle cx="18" cy="18" r="15.5" fill="none" stroke="#D9B26F" strokeWidth="3" strokeDasharray={`${pct * 0.974} 100`} strokeLinecap="round" /></svg>
-              <span className="absolute inset-0 grid place-items-center text-[10px] font-semibold tabular-nums">{pct}%</span>
+    <div className="exp-workspace fixed inset-0 z-50 flex h-dvh flex-col overflow-hidden">
+      <header className="flex h-16 shrink-0 items-center justify-between gap-2 border-b border-border bg-panel px-3 md:px-4">
+        <div className="flex min-w-0 items-center gap-2">
+          <ToolButton label="Back to Build" onClick={onBack}>
+            <ArrowLeft />
+          </ToolButton>
+          <div className="min-w-0">
+            <p className="truncate text-sm font-medium">{draft.title || "Untitled album"}</p>
+            <p className="hidden text-[10px] text-text-secondary md:block">
+              Experience Studio {repos.mode === "demo" ? "· Demo mode" : ""}
+            </p>
+          </div>
+          <span className="hidden shrink-0 rounded border border-border px-2 py-1 text-[10px] text-text-secondary sm:block">
+            {live
+              ? changed
+                ? "Published · draft changes"
+                : `Published v${live.version}`
+              : "Draft"}
+          </span>
+        </div>
+        <div className="flex shrink-0 items-center gap-0.5">
+          <HelpMenu />
+          <ToolButton label="Undo" disabled={!history.canUndo} onClick={history.undo}>
+            <Undo2 />
+          </ToolButton>
+          <ToolButton label="Redo" disabled={!history.canRedo} onClick={history.redo}>
+            <Redo2 />
+          </ToolButton>
+          <Button
+            variant="ghost"
+            title="Preview full experience"
+            aria-label="Preview full experience"
+            className="h-9 px-2 text-xs"
+            onClick={() => {
+              clock.setPlaying(false);
+              setGuest("draft");
+            }}
+          >
+            <Play />
+            <span className="hidden lg:inline">Preview full experience</span>
+          </Button>
+          <Button className="h-9 px-3 text-xs" onClick={onContinue}>
+            Continue
+          </Button>
+        </div>
+      </header>
+      {stepBar ? (
+        <div className="shrink-0 border-b border-border bg-panel px-4 py-2 [&_nav]:mb-0 [&_nav]:max-w-none">
+          {stepBar}
+        </div>
+      ) : null}
+      <div className="flex min-h-0 flex-1 flex-col md:flex-row">
+        <aside
+          className="order-2 flex min-h-0 flex-1 flex-col border-border bg-panel md:order-1 md:w-[38%] md:min-w-[350px] md:flex-none md:border-r"
+          aria-label="Experience controls"
+        >
+          <div className="hidden shrink-0 border-b border-border px-4 py-3 md:block">
+            {collapsed && !pending ? (
+              <div className="flex items-center justify-between">
+                <span className="text-xs">
+                  Template: <strong className="font-medium">{currentTemplate.name}</strong>
+                </span>
+                <Button
+                  variant="ghost"
+                  className="h-7 px-2 text-xs"
+                  onClick={() => setCollapsed(false)}
+                >
+                  Change
+                </Button>
+              </div>
+            ) : (
+              <>
+                <div className="mb-2 flex items-center justify-between">
+                  <p className="text-xs font-medium">Experience templates</p>
+                  <Button
+                    variant="ghost"
+                    className="h-6 px-0 text-[11px] text-text-secondary"
+                    onClick={() => setBrowse(true)}
+                  >
+                    Browse all 15
+                  </Button>
+                </div>
+                <div className="flex items-center gap-1">
+                  <ToolButton
+                    label="Previous templates"
+                    onClick={() => carousel.current?.scrollBy({ left: -310, behavior: "smooth" })}
+                  >
+                    <ChevronLeft />
+                  </ToolButton>
+                  <div
+                    ref={carousel}
+                    className="exp-template-strip flex min-w-0 flex-1 gap-3 overflow-x-auto py-1"
+                  >
+                    {experienceTemplates
+                      .filter((t) => t.built)
+                      .map((t) => (
+                        <div key={t.id} className="w-[140px] shrink-0">
+                          <AnimatedTile
+                            label={t.name}
+                            description={t.description}
+                            selected={(pending ?? config.templateId) === t.id}
+                            config={applyTemplate(config, t.id)}
+                            photos={photos}
+                            ctx={ctx}
+                            onClick={() => setPending(t.id)}
+                          />
+                          <div className="mt-1 flex items-center gap-1">
+                            <span
+                              className={`size-2 rounded-full border border-border exp-swatch-${t.palette}`}
+                            />
+                            <span className="truncate text-[9px] text-text-secondary">
+                              {t.tags.join(" · ")}
+                            </span>
+                          </div>
+                        </div>
+                      ))}
+                  </div>
+                  <ToolButton
+                    label="Next templates"
+                    onClick={() => carousel.current?.scrollBy({ left: 310, behavior: "smooth" })}
+                  >
+                    <ChevronRight />
+                  </ToolButton>
+                </div>
+              </>
+            )}
+          </div>
+          <div className="flex shrink-0 items-center justify-between border-b border-border px-4 py-1 md:hidden">
+            <span className="truncate text-[11px]">Template: {currentTemplate.name}</span>
+            <Button variant="ghost" className="h-7 text-xs" onClick={() => setBrowse(true)}>
+              Change · 15
+            </Button>
+          </div>
+          {pending ? (
+            <div
+              className="flex shrink-0 flex-wrap items-center justify-between gap-2 border-b border-border px-4 py-2"
+              role="status"
+            >
+              <span className="text-xs">Previewing {experienceTemplate(pending).name}</span>
+              <div className="flex gap-1">
+                <Button variant="outline" className="h-7 px-3 text-xs" onClick={requestApply}>
+                  Apply
+                </Button>
+                <Button
+                  variant="ghost"
+                  className="h-7 px-3 text-xs"
+                  onClick={() => setPending(null)}
+                >
+                  Cancel
+                </Button>
+              </div>
             </div>
-            <div className="min-w-0 flex-1">
-              <p className="truncate font-['Cormorant_Garamond',serif] text-xl leading-tight">{ctx.names}</p>
-              <p className="text-[11px] text-text-muted max-md:hidden">Experience Studio</p>
+          ) : null}
+          <div
+            role="tablist"
+            aria-label="Experience sections"
+            className="grid shrink-0 grid-cols-4 border-b border-border"
+          >
+            {sections.map((id) => (
+              <Button
+                key={id}
+                variant="ghost"
+                role="tab"
+                id={`exp-tab-${id}`}
+                aria-controls={`exp-panel-${id}`}
+                aria-selected={section === id}
+                tabIndex={section === id ? 0 : -1}
+                onKeyDown={(event) => {
+                  if (event.key === "ArrowRight" || event.key === "ArrowLeft") {
+                    event.preventDefault();
+                    const at = (sections.indexOf(id) + (event.key === "ArrowRight" ? 1 : 3)) % 4;
+                    const next = sections[at] ?? "intro";
+                    chooseSection(next);
+                    document.getElementById(`exp-tab-${next}`)?.focus();
+                  }
+                }}
+                className={`h-11 rounded-none border-b-2 px-1 text-xs capitalize ${section === id ? "border-primary" : "border-transparent text-text-secondary"}`}
+                onClick={() => chooseSection(id)}
+              >
+                {id}
+              </Button>
+            ))}
+          </div>
+          <div
+            id={`exp-panel-${section}`}
+            role="tabpanel"
+            aria-labelledby={`exp-tab-${section}`}
+            className="min-h-0 flex-1 overflow-y-auto px-4 py-3 max-md:py-2"
+            onFocus={() => setCollapsed(true)}
+          >
+            <ExperiencePanels
+              section={section}
+              config={config}
+              photos={photos}
+              ctx={ctx}
+              set={history.set}
+              jump={jump}
+              onBuild={onBack}
+              notify={notify}
+              total={tl.total}
+              opening={tl.opening}
+              outroStart={outroStart}
+            />
+          </div>
+          <footer className="flex shrink-0 items-center justify-between gap-2 border-t border-border px-4 py-2">
+            <FineTune label="Guest settings">
+              {(
+                [
+                  "skipIntro",
+                  "replay",
+                  "soundControl",
+                  "fullscreen",
+                  "autoEnter",
+                  "allowSkip",
+                ] as const
+              ).map((key) => (
+                <Chip
+                  key={key}
+                  active={config.guest[key]}
+                  onClick={() =>
+                    history.set((c) => ({ ...c, guest: { ...c.guest, [key]: !c.guest[key] } }))
+                  }
+                >
+                  {
+                    {
+                      skipIntro: "Skip intro",
+                      replay: "Replay",
+                      soundControl: "Sound control",
+                      fullscreen: "Fullscreen",
+                      autoEnter: "Auto-enter gallery",
+                      allowSkip: "Explore gallery",
+                    }[key]
+                  }
+                </Chip>
+              ))}
+              <label className="grid gap-2 text-xs">
+                Open automatically for first visits
+                <select
+                  aria-label="Auto-open visits"
+                  value={config.guest.autoOpenVisits}
+                  onChange={(event) =>
+                    history.set((c) => ({
+                      ...c,
+                      guest: { ...c.guest, autoOpenVisits: Number(event.target.value) },
+                    }))
+                  }
+                  className="h-8 rounded border border-border bg-panel px-2"
+                >
+                  {[1, 2, 3, 5, 10].map((n) => (
+                    <option key={n} value={n}>
+                      {n}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            </FineTune>
+            <div className="flex gap-1">
+              {live ? (
+                <Button
+                  variant="ghost"
+                  className="h-8 px-2 text-[11px]"
+                  onClick={() => setGuest("live")}
+                >
+                  View published
+                </Button>
+              ) : null}
+              <Button
+                variant="outline"
+                className="h-8 px-3 text-[11px]"
+                disabled={!changed || !order.length}
+                onClick={publish}
+              >
+                {live ? "Publish updates" : "Save published version"}
+              </Button>
             </div>
-            <HelpMenu />
-            <span className={`shrink-0 rounded-full px-2.5 py-0.5 text-[11px] font-medium ${live ? "bg-emerald-500/15 text-emerald-300" : "border border-border text-text-secondary"}`}>{live ? `Published v${live.version}` : "Draft"}</span>
-          </header>
-
-          <nav aria-label="Studio steps" className="px-5 py-2 max-md:py-1">
-            <ol className="flex items-center">
-              {STUDIO_STEPS.map((name, i) => {
-                const ok = i < 4 ? done[i]?.ok : Boolean(live) && !hasUnpublishedChanges(versions, config);
-                return (
-                  <li key={name} className="flex flex-1 items-center last:flex-none">
-                    <button type="button" aria-label={name} onClick={() => goStep(i)} aria-current={step === i ? "step" : undefined} className="flex flex-col items-center gap-1">
-                      <span className={`grid size-7 place-items-center rounded-full border text-[11px] font-semibold ${step === i ? "border-[#D9B26F] bg-[#D9B26F] text-[#1a1408]" : ok ? "border-[#D9B26F] text-[#F1D9A8]" : "border-border text-text-muted"}`}>
-                        {ok && step !== i ? <Check className="size-3.5" /> : i + 1}
-                      </span>
-                      <span className={`text-[10px] max-md:hidden ${step === i ? "text-foreground" : "text-text-muted"}`}>{name}</span>
-                    </button>
-                    {i < 4 ? <span className={`mx-1 mb-4 max-md:mb-0 h-px flex-1 ${ok ? "bg-[#D9B26F]/60" : "bg-border"}`} /> : null}
-                  </li>
-                );
-              })}
-            </ol>
-          </nav>
-
-          <section className="min-h-0 flex-1 overflow-hidden px-5 py-2 max-md:py-0.5" aria-label={STUDIO_STEPS[step]}>
-            {step === 0 ? <StepOpening /> : null}
-            {step === 1 ? <StepSlideshow onCreate={() => jump(OPENING_SECONDS)} /> : null}
-            {step === 2 ? <StepSound /> : null}
-            {step === 3 ? <StepOutro /> : null}
-            {step === 4 ? <StepPublish versions={versions} link={link} onPublish={publish} onGuest={() => setGuest("live")} /> : null}
-          </section>
-
-          <footer className="flex items-center gap-2 border-t border-border px-5 py-3 max-md:py-2">
-            <button type="button" onClick={buildForMe} className="flex h-10 flex-1 items-center justify-center gap-2 rounded-full bg-[#D9B26F] text-sm font-semibold text-[#1a1408] hover:bg-[#E3C58F]"><Wand2 className="size-4" /> Build it for me</button>
-            <button type="button" aria-label="Undo" disabled={!history.canUndo} onClick={history.undo} className="grid size-10 place-items-center rounded-full border border-border disabled:opacity-40"><Undo2 className="size-4" /></button>
-            <button type="button" aria-label="Redo" disabled={!history.canRedo} onClick={history.redo} className="grid size-10 place-items-center rounded-full border border-border disabled:opacity-40"><Redo2 className="size-4" /></button>
-            <button type="button" onClick={onContinue} className="h-10 rounded-full bg-[#D9B26F] px-4 text-sm font-semibold text-[#1a1408] md:hidden">Continue</button>
           </footer>
         </aside>
-
-        {/* Preview */}
-        <main className="order-1 flex h-[40dvh] min-h-0 flex-col gap-2 p-3 md:order-2 md:h-auto md:flex-1 md:gap-3 md:p-6">
-          <div className="flex items-center justify-between gap-2">
-            <div role="radiogroup" aria-label="Preview device" className="flex rounded-full border border-[#E3D7C3] bg-white p-0.5">
-              {([["desktop", Monitor, "Desktop"], ["mobile", Smartphone, "Mobile"]] as const).map(([id, Icon, name]) => (
-                <button key={id} type="button" role="radio" aria-checked={device === id} onClick={() => setDevice(id)} className={`inline-flex h-7 items-center gap-1.5 rounded-full px-3 text-xs ${device === id ? "bg-[#2B2622] text-white" : "text-[#6B5E4E]"}`}>
-                  <Icon className="size-3.5" /> <span className="max-sm:hidden">{name}</span>
-                </button>
-              ))}
-            </div>
-            {warnings.length ? (
-              <span title={warnings.join(" ")} className="inline-flex min-w-0 items-center gap-1.5 truncate text-[11px] text-amber-700"><span className="size-2 shrink-0 rounded-full bg-amber-500" /> <span className="truncate">{warnings[0]}</span></span>
-            ) : null}
-            <div className="flex items-center gap-1.5">
-              <button type="button" aria-label="Fullscreen" onClick={() => void previewRef.current?.requestFullscreen?.().catch(() => undefined)} className="grid size-8 place-items-center rounded-full border border-[#E3D7C3] bg-white text-[#2B2622]"><Expand className="size-3.5" /></button>
-              <button type="button" onClick={() => setGuest("draft")} className="h-8 rounded-full border border-[#E3D7C3] bg-white px-3 text-xs font-medium text-[#2B2622]">Preview</button>
+        <section
+          className="order-1 flex h-[36dvh] min-h-0 shrink-0 flex-col bg-background p-3 md:order-2 md:h-auto md:min-w-0 md:flex-1 md:p-6"
+          aria-label="Experience preview"
+        >
+          <div className="mb-2 flex shrink-0 items-center justify-between">
+            <p className="text-[11px] capitalize text-text-secondary">
+              {pending ? "Template preview" : `${section} preview`}
+            </p>
+            <div className="flex items-center gap-1" role="group" aria-label="Preview device">
+              <ToolButton
+                label="Desktop"
+                aria-pressed={device === "desktop"}
+                onClick={() => setDevice("desktop")}
+              >
+                <Monitor />
+              </ToolButton>
+              <ToolButton
+                label="Mobile"
+                aria-pressed={device === "mobile"}
+                onClick={() => setDevice("mobile")}
+              >
+                <Smartphone />
+              </ToolButton>
+              <ToolButton
+                label="Fullscreen preview"
+                onClick={() =>
+                  void preview.current
+                    ?.requestFullscreen?.()
+                    .catch(() => notify("Fullscreen is unavailable in this browser."))
+                }
+              >
+                <Expand />
+              </ToolButton>
             </div>
           </div>
-
           <div ref={box} className="grid min-h-0 flex-1 place-items-center">
-            <div ref={previewRef} className="overflow-hidden rounded-xl bg-black shadow-[0_20px_50px_-20px_rgba(43,38,34,0.45)] ring-1 ring-[#E3D7C3]" style={{ width: size.w, height: size.h }}>
-              <ExperienceFrame config={shown} photos={photos} ctx={ctx} time={clock.time} className="size-full" />
+            <div
+              ref={preview}
+              className="exp-preview-window overflow-hidden rounded bg-panel"
+              style={{ width: size.w, height: size.h }}
+            >
+              <ExperienceFrame
+                config={shown}
+                photos={photos}
+                ctx={ctx}
+                time={clock.time}
+                className="size-full"
+              />
             </div>
           </div>
-
-          <div className="grid gap-2">
-            <div className="flex items-center gap-2">
-              <button type="button" aria-label={clock.playing ? "Pause" : "Play"} onClick={() => clock.setPlaying(!clock.playing)} className="grid size-8 shrink-0 place-items-center rounded-full bg-[#2B2622] text-white">{clock.playing ? <Pause className="size-3.5" /> : <Play className="size-3.5" />}</button>
-              <button type="button" aria-label="Replay" onClick={() => jump(range[0])} className="grid size-8 shrink-0 place-items-center rounded-full border border-[#E3D7C3] bg-white text-[#2B2622]"><RotateCcw className="size-3.5" /></button>
-              <button type="button" aria-label={soundOn ? "Sound off" : "Sound on"} onClick={() => setSoundOn(!soundOn)} className="grid size-8 shrink-0 place-items-center rounded-full border border-[#E3D7C3] bg-white text-[#2B2622]">{soundOn ? <Volume2 className="size-3.5" /> : <VolumeX className="size-3.5" />}</button>
-              <div className="relative flex h-6 min-w-0 flex-1 gap-0.5" aria-label="Timeline">
-                {([["Opening", 0, tl.opening], ["Slideshow", tl.opening, tl.slideshow], ["Outro", outroStart, tl.outro]] as const).filter(([, , len]) => len > 0).map(([name, start, len]) => (
-                  <button key={name} type="button" onClick={() => jump(start + 0.01)} style={{ flexGrow: len }} className="relative min-w-0 basis-0 overflow-hidden rounded bg-[#E9DFCD] text-left hover:bg-[#E3D3B6]">
-                    <span className="absolute inset-y-0 left-0 bg-[#D9B26F]/70" style={{ width: `${Math.min(100, Math.max(0, ((clock.time - start) / len) * 100))}%` }} />
-                    <span className="relative truncate px-1.5 text-[10px] leading-6 text-[#4A3F33]">{name}</span>
-                  </button>
-                ))}
+          <div className="mt-3 shrink-0">
+            <div className="flex items-center justify-between gap-2">
+              <div className="flex items-center gap-0.5">
+                <ToolButton
+                  label={clock.playing ? "Pause" : "Play"}
+                  onClick={() => clock.setPlaying(!clock.playing)}
+                >
+                  {clock.playing ? <Pause /> : <Play />}
+                </ToolButton>
+                <ToolButton label="Restart section" onClick={() => jump(from)}>
+                  <RotateCcw />
+                </ToolButton>
+                <ToolButton label="Previous section" onClick={prevSection}>
+                  <ChevronLeft />
+                </ToolButton>
+                <ToolButton label="Next section" onClick={nextSection}>
+                  <ChevronRight />
+                </ToolButton>
+                <ToolButton
+                  label={soundOn ? "Mute preview" : "Play preview with sound"}
+                  onClick={soundToggle}
+                >
+                  {soundOn ? <Volume2 /> : <VolumeX />}
+                </ToolButton>
               </div>
-              <span className="shrink-0 text-[11px] tabular-nums text-[#6B5E4E]">{fmt(clock.time)} / {fmt(tl.total)}</span>
-              <button type="button" onClick={onContinue} className="h-9 shrink-0 rounded-full bg-[#D9B26F] px-5 text-sm font-semibold text-[#1a1408] hover:bg-[#E3C58F] max-md:hidden">Continue</button>
+              <span className="text-[10px] tabular-nums text-text-secondary">
+                {formatDuration(clock.time)} / {formatDuration(tl.total)}
+              </span>
             </div>
-            {step === 1 && config.slideshow.order ? (
-              <div className="flex h-14 gap-1.5 overflow-x-auto" aria-label="Slideshow order — drag to reorder">
-                {order.map((id, i) => {
-                  const p = photos.find((x) => x.id === id);
-                  const current = clock.time >= OPENING_SECONDS + i * sec && clock.time < OPENING_SECONDS + (i + 1) * sec;
-                  return (
-                    <div key={id} draggable onDragStart={() => { dragFrom.current = i; }} onDragOver={(e) => e.preventDefault()} onDrop={() => { if (dragFrom.current !== null) reorder(dragFrom.current, i); dragFrom.current = null; }} className={`group relative aspect-[4/3] h-full shrink-0 cursor-grab overflow-hidden rounded-md ${current ? "ring-2 ring-[#D9B26F]" : ""}`}>
-                      <button type="button" aria-label={`Play photo ${i + 1}`} onClick={() => jump(OPENING_SECONDS + i * sec + 0.01)} className="size-full">{p ? <img src={p.url} alt="" className="size-full object-cover" /> : null}</button>
-                      <button type="button" aria-label={`Remove photo ${i + 1}`} onClick={() => history.set((c) => ({ ...c, slideshow: { ...c.slideshow, order: slideOrder(c, photos).filter((x) => x !== id) } }))} className="absolute right-0.5 top-0.5 grid size-4 place-items-center rounded-full bg-black/60 text-white opacity-0 group-hover:opacity-100 focus:opacity-100 max-md:opacity-100"><X className="size-2.5" /></button>
-                    </div>
-                  );
-                })}
-              </div>
+            <div role="group" className="relative mt-1 flex h-7 gap-1" aria-label="Timeline sections">
+              {(
+                [
+                  ["Intro", 0, tl.opening],
+                  ["Slideshow", tl.opening, tl.slideshow],
+                  ["Outro", outroStart, tl.outro],
+                ] as const
+              )
+                .filter(([, , length]) => length > 0)
+                .map(([label, start, length]) => (
+                  <Button
+                    key={label}
+                    variant="outline"
+                    className="relative h-7 min-w-14 basis-0 overflow-hidden rounded px-1 text-[10px]"
+                    style={{ flexGrow: length }}
+                    onClick={() => {
+                      chooseSection(label.toLowerCase() as Section);
+                      jump(start + 0.01);
+                    }}
+                  >
+                    <span
+                      className="absolute inset-y-0 left-0 bg-primary/25"
+                      style={{
+                        width: `${Math.max(0, Math.min(100, ((clock.time - start) / length) * 100))}%`,
+                      }}
+                    />
+                    <span className="relative">{label}</span>
+                    {label === "Slideshow"
+                      ? ticks.map((tick, i) => (
+                          <span
+                            key={`${tick.event}-${i}`}
+                            title={tick.event}
+                            className="absolute bottom-0 h-1.5 w-px bg-foreground/60"
+                            style={{
+                              left: `${((tick.time - tl.opening) / Math.max(1, tl.slideshow)) * 100}%`,
+                            }}
+                          />
+                        ))
+                      : null}
+                  </Button>
+                ))}
+            </div>
+            <input
+              aria-label="Experience playhead"
+              type="range"
+              min={0}
+              max={Math.max(0.01, tl.total)}
+              step={0.1}
+              value={Math.min(clock.time, tl.total)}
+              onChange={(event) => {
+                const time = Number(event.target.value);
+                setSection(
+                  time < tl.opening ? "intro" : time >= outroStart ? "outro" : "slideshow",
+                );
+                clock.setTime(time);
+              }}
+              className="mt-1 h-2 w-full accent-primary"
+            />
+            {music.customUrl || music.trackId ? (
+              <div role="img" aria-label="Music track" className="mt-1 h-1 rounded bg-primary/50" />
             ) : null}
           </div>
-        </main>
-
-        {toast ? <div role="status" className="fixed bottom-6 left-1/2 z-[60] -translate-x-1/2 rounded-full bg-[#2B2622] px-4 py-2 text-sm text-white shadow-lg">{toast}</div> : null}
-        {guest ? (
-          <StudioIdentityProvider value={guest === "live" && live?.studio ? live.studio : studio}>
+        </section>
+      </div>
+      <Dialog open={browse} onOpenChange={setBrowse}>
+        <DialogContent className="z-[90] max-h-[85dvh] max-w-3xl overflow-y-auto bg-panel text-foreground">
+          <DialogTitle>Experience templates</DialogTitle>
+          <DialogDescription>15 designs · 9 available now</DialogDescription>
+          <div className="flex flex-wrap gap-2">
+            {["All", "Light", "Dark", "Gold", "Minimal", "Traditional", "Floral", "Cinematic"].map(
+              (tag) => (
+                <Chip key={tag} active={filter === tag} onClick={() => setFilter(tag)}>
+                  {tag}
+                </Chip>
+              ),
+            )}
+          </div>
+          <div className="grid grid-cols-2 gap-4 sm:grid-cols-3">
+            {experienceTemplates
+              .filter((t) => filter === "All" || t.tags.some((tag) => tag === filter))
+              .map((t) => (
+                <div key={t.id}>
+                  <AnimatedTile
+                    label={t.name}
+                    selected={config.templateId === t.id}
+                    disabled={!t.built}
+                    config={t.built ? applyTemplate(config, t.id) : config}
+                    photos={photos}
+                    ctx={ctx}
+                    onClick={() => {
+                      setPending(t.id);
+                      setBrowse(false);
+                      setCollapsed(false);
+                    }}
+                  />
+                  <p className="mt-2 text-[11px] leading-4 text-text-secondary">
+                    {t.built ? t.description : "Coming soon"}
+                  </p>
+                  {t.built ? (
+                    <div className="mt-1 flex gap-1" aria-label={`${t.palette} palette`}>
+                      <span className={`size-2 rounded-full exp-swatch-${t.palette}`} />
+                      <span className="size-2 rounded-full bg-panel ring-1 ring-border" />
+                      <span className="size-2 rounded-full bg-foreground" />
+                    </div>
+                  ) : null}
+                </div>
+              ))}
+          </div>
+        </DialogContent>
+      </Dialog>
+      <Dialog open={confirm} onOpenChange={setConfirm}>
+        <DialogContent className="z-[95] bg-panel text-foreground">
+          <DialogTitle>
+            Apply {pending ? experienceTemplate(pending).name : "template"}?
+          </DialogTitle>
+          <DialogDescription>
+            You have customised this experience. Photos, events and project details stay unchanged.
+          </DialogDescription>
+          <Button variant="outline" onClick={() => apply(true)}>
+            Keep my wording and contact details
+          </Button>
+          <Button variant="outline" onClick={() => apply(false)}>
+            Replace everything
+          </Button>
+          <Button variant="ghost" onClick={() => setConfirm(false)}>
+            Cancel
+          </Button>
+        </DialogContent>
+      </Dialog>
+      {notice ? (
+        <div
+          role="status"
+          className="fixed bottom-4 left-1/2 z-[100] flex max-w-[calc(100%-24px)] -translate-x-1/2 items-center gap-3 rounded-md bg-foreground px-4 py-2 text-xs text-background"
+        >
+          <span>{notice}</span>
+          {notice === "Template applied." ? (
+            <Button
+              variant="ghost"
+              className="h-7 px-2 text-xs text-background"
+              onClick={() => {
+                history.undo();
+                setNotice("Template change undone.");
+              }}
+            >
+              Undo
+            </Button>
+          ) : null}
+        </div>
+      ) : null}
+      {guest ? (
+        <StudioIdentityProvider value={guest === "live" && live?.studio ? live.studio : studio}>
           <GuestPlayer
-            config={guest === "live" && live ? live.config : config}
+            config={guest === "live" && live ? live.config : configRef.current}
             photos={photos}
             ctx={ctx}
-            label={guest === "live" && live ? `Guest view · v${live.version}` : "Preview · draft"}
+            label={
+              guest === "live" && live ? `Published v${live.version}` : "Full experience · draft"
+            }
             onClose={() => setGuest(null)}
           />
-          </StudioIdentityProvider>
-        ) : null}
-      </div>
-    </StudioProvider>
+        </StudioIdentityProvider>
+      ) : null}
+    </div>
   );
 }

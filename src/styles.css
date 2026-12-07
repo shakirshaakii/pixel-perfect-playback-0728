@@ -349,3 +349,80 @@
 /* Photographer website renders: template fonts arrive as CSS variables on the render root. */
 .site-display { font-family: var(--s-display); }
 .site-label { font-family: var(--s-label); }
+
+/* Experience redesign: semantic, scoped photographic palettes. */
+:root {
+  --exp-ink: oklch(0.19 0.004 75); --exp-white: oklch(0.985 0.004 80);
+  --exp-paper: oklch(0.95 0.012 85); --exp-gold: oklch(0.78 0.075 80);
+  --exp-floral: oklch(0.945 0.017 155); --exp-floral-ink: oklch(0.30 0.026 150);
+  --exp-screen-shade: linear-gradient(0deg, oklch(0 0 0 / 0.78), oklch(0 0 0 / 0.32) 55%, oklch(0 0 0 / 0.45));
+  --exp-shadow: 0 12px 40px oklch(0.19 0.004 75 / 0.13);
+}
+.exp-workspace { background: var(--panel); color: var(--foreground); }
+.exp-frame { position: relative; overflow: hidden; background: var(--exp-bg); color: var(--exp-fg); letter-spacing: 0; }
+.exp-palette-gold { --exp-bg: var(--exp-ink); --exp-fg: var(--exp-white); --exp-accent: var(--exp-gold); --exp-paper-bg: var(--exp-paper); }
+.exp-palette-paper, .exp-palette-ivory { --exp-bg: var(--exp-paper); --exp-fg: var(--exp-ink); --exp-accent: var(--exp-ink); --exp-paper-bg: var(--exp-paper); }
+.exp-palette-film, .exp-palette-black-tie { --exp-bg: var(--exp-ink); --exp-fg: var(--exp-white); --exp-accent: var(--exp-white); --exp-paper-bg: var(--exp-ink); }
+.exp-palette-floral { --exp-bg: var(--exp-floral); --exp-fg: var(--exp-floral-ink); --exp-accent: var(--exp-floral-ink); --exp-paper-bg: var(--exp-floral); }
+.exp-photo, .exp-photo-empty, .exp-intro, .exp-intro-photo, .exp-slideshow, .exp-slide-layer, .exp-outro { position: absolute; inset: 0; overflow: hidden; }
+.exp-photo-empty { background: var(--exp-ink); }
+.exp-backdrop, .exp-original { position: absolute; width: 100%; height: 100%; inset: 0; }
+.exp-backdrop { object-fit: cover; filter: blur(28px) brightness(0.6); transform: scale(1.15); }
+.exp-original { object-fit: contain; }
+.exp-photo-shade { position: absolute; inset: 0; background: var(--exp-screen-shade); }
+.exp-intro { background: var(--exp-bg); }
+.exp-title { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 2cqmin; padding: 9cqh 8cqw; text-align: center; color: var(--exp-white); }
+.exp-names { font-size: min(8.5cqw, 11cqh); line-height: 1.08; max-width: 100%; overflow-wrap: anywhere; text-wrap: balance; margin: 0; font-weight: 400; }
+.exp-long-names { font-size: min(6cqw, 8cqh); }
+.exp-welcome, .exp-closing { max-width: 76cqw; font-size: min(2.6cqw, 3.5cqh); line-height: 1.55; overflow-wrap: anywhere; text-wrap: balance; }
+.exp-date, .exp-studio-name, .exp-eyebrow { font-size: min(2cqw, 3cqh); line-height: 1.5; overflow-wrap: anywhere; }
+.exp-studio-name { margin-top: 2cqmin; }
+.exp-logo { width: min(10cqw, 13cqh); height: min(10cqw, 13cqh); object-fit: contain; }
+.exp-position-top { justify-content: flex-start; }
+.exp-position-bottom { justify-content: flex-end; }
+.exp-intro-editorial .exp-title { align-items: flex-start; text-align: start; padding-inline: 10cqw; }
+.exp-intro-editorial .exp-names { width: 74cqw; font-size: min(10cqw, 14cqh); }
+.exp-intro-minimal .exp-title, .exp-intro-monogram .exp-title, .exp-intro-floral .exp-title { color: var(--exp-fg); }
+.exp-intro-minimal .exp-photo-shade, .exp-intro-monogram .exp-photo-shade, .exp-intro-floral .exp-photo-shade { background: color-mix(in oklab, var(--exp-bg) 82%, transparent); }
+.exp-intro-minimal .exp-names { font-size: min(5.5cqw, 8cqh); font-weight: 300; }
+.exp-intro-monogram .exp-names { font-style: italic; }
+.exp-intro-cinematic .exp-names { font-style: italic; }
+.exp-monogram { position: absolute; inset: 0; display: grid; place-items: center; font-size: min(30cqw, 40cqh); color: var(--exp-accent); }
+.exp-gold-frame { position: absolute; inset: 5cqmin; border: 1px solid var(--exp-gold); outline: 1px solid var(--exp-gold); outline-offset: 1.5cqmin; }
+.exp-sparks { position: absolute; inset: 0; pointer-events: none; }
+.exp-sparks i { position: absolute; width: 0.35cqmin; height: 0.35cqmin; background: var(--exp-gold); border-radius: 50%; }
+.exp-botanical { position: absolute; inset: 0; width: 100%; height: 100%; color: var(--exp-accent); opacity: 0.5; }
+.exp-spotlight { position: absolute; inset: -30%; pointer-events: none; background: linear-gradient(115deg, transparent 37%, oklch(0.985 0.004 80 / 0.12) 48%, transparent 60%); }
+.exp-grain { position: absolute; inset: 0; pointer-events: none; opacity: 0.12; background-image: repeating-linear-gradient(17deg, var(--exp-white) 0px, transparent 1px, transparent 3px), repeating-linear-gradient(97deg, var(--exp-ink) 0px, transparent 1px, transparent 4px); mix-blend-mode: soft-light; }
+.exp-film-bars { position: absolute; inset: 0; pointer-events: none; border-block: 7cqh solid var(--exp-ink); }
+.exp-film-number { position: absolute; top: 2cqh; left: 4cqw; font-size: 2cqh; color: var(--exp-white); }
+.exp-style-framed .exp-slide-layer { inset: 6cqmin; border: 1px solid var(--exp-gold); }
+.exp-style-editorial .exp-slide-layer { inset: 5cqh 5cqw 13cqh; }
+.exp-slideshow { background: var(--exp-paper-bg); }
+.exp-editorial-caption { position: absolute; bottom: 4cqh; inset-inline: 5cqw; display: flex; justify-content: space-between; color: var(--exp-fg); font-size: 2.5cqh; }
+.exp-light-sweep { position: absolute; inset: -20%; background: linear-gradient(100deg, transparent 35%, oklch(0.985 0.004 80 / 0.8) 50%, transparent 65%); pointer-events: none; }
+.exp-paired { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 2cqmin; padding: 4cqmin; }
+.exp-paired .exp-photo { position: relative; min-width: 0; }
+@container (aspect-ratio < 1) { .exp-paired { display: block; padding: 0; } .exp-paired .exp-photo { position: absolute; inset: 0; } .exp-paired .exp-photo + .exp-photo { display: none; } }
+.exp-outro { background: var(--exp-bg); color: var(--exp-fg); }
+.exp-outro-photo { color: var(--exp-white); }
+.exp-outro-content { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 2.2cqmin; padding: 6cqmin 8cqw; }
+.exp-outro-name { font-size: min(6cqw, 8cqh); line-height: 1.1; font-weight: 400; overflow-wrap: anywhere; max-width: 100%; }
+.exp-outro-logo .exp-logo { width: min(16cqw, 22cqh); height: min(16cqw, 22cqh); }
+.exp-outro-signature .exp-outro-name { font-style: italic; border-bottom: 1px solid var(--exp-accent); padding-bottom: 1.4cqmin; }
+.exp-outro-contact .exp-outro-content { align-items: flex-start; text-align: start; }
+.exp-outro-website .exp-outro-content { border: 1px solid var(--exp-accent); margin: 7cqmin; }
+.exp-portfolio { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); width: 76cqw; gap: 1cqmin; }
+.exp-portfolio .exp-photo { position: relative; aspect-ratio: 4/3; }
+.exp-contacts { display: flex; flex-wrap: wrap; gap: 2cqmin; justify-content: inherit; align-items: center; }
+.exp-contact { border: 1px solid currentColor; border-radius: 3px; padding: 1.3cqmin 2cqmin; font-size: min(2.2cqw, 3cqh); background: transparent; color: inherit; height: auto; text-decoration: none; }
+.exp-contact:hover { text-decoration: underline; }
+.exp-preview-window { box-shadow: var(--exp-shadow); }
+.exp-swatch-gold { background: var(--exp-gold); }.exp-swatch-paper, .exp-swatch-ivory { background: var(--exp-paper); }.exp-swatch-film, .exp-swatch-black-tie { background: var(--exp-ink); }.exp-swatch-floral { background: var(--exp-floral); }
+.exp-editor-button { min-width: 0; white-space: normal; }
+.exp-editor-panel { min-height: 0; overflow: hidden; }
+.exp-template-strip { scrollbar-width: none; }.exp-template-strip::-webkit-scrollbar { display: none; }
+@media (max-width: 767px) { .exp-workspace { --panel: oklch(0.2193 0.0050 67.57); --foreground: oklch(0.9483 0.0136 78.26); --background: oklch(0.1784 0.0026 67.66); --text-secondary: oklch(0.75 0.015 78); --text-muted: oklch(0.75 0.015 78); --border: oklch(0.35 0.009 67); --selected: oklch(0.26 0.007 67); } }
+@media (prefers-reduced-motion: reduce) { .exp-workspace *, .exp-frame * { animation: none !important; scroll-behavior: auto !important; transition: none !important; } }
+
+.exp-workspace [aria-label="Slideshow styles"] button > span:first-child { max-height: 50px; }

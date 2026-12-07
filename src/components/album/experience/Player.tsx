@@ -17,6 +17,8 @@ import {
 } from "@/lib/experience-model";
 import { loadGoogleFont } from "@/lib/font-loader";
 import { fontPresets, motions, portfolios, slideStyles, type TransitionId } from "@/lib/studio-presets";
+import { isV2 } from "@/lib/experience/model";
+import { RedesignFrame } from "./RedesignFrame";
 
 export function useReducedMotion(): boolean {
   const [reduced, setReduced] = useState(false);
@@ -93,13 +95,20 @@ type PlayerProps = {
 
 export function ExperienceFrame({ config, photos, ctx, time, className, onExplore, children }: PlayerProps) {
   const reduced = useReducedMotion();
+  return isV2(config)
+    ? <RedesignFrame config={config} photos={photos} ctx={ctx} time={time} className={className} onExplore={onExplore} reduced={reduced}>{children}</RedesignFrame>
+    : <LegacyExperienceFrame config={config} photos={photos} ctx={ctx} time={time} {...(className ? { className } : {})} {...(onExplore ? { onExplore } : {})}>{children}</LegacyExperienceFrame>;
+}
+
+function LegacyExperienceFrame({ config, photos, ctx, time, className, onExplore, children }: PlayerProps) {
+  const reduced = useReducedMotion();
   const byId = new Map(photos.map((p) => [p.id, p]));
   const order = slideOrder(config, photos);
   const t = timeline(config, order.length);
   const sec = paceSeconds(config.slideshow.paceId);
-  const style = slideStyles.find((s) => s.id === config.slideshow.styleId) ?? slideStyles[0]!;
-  const motion = motions.find((m) => m.id === config.slideshow.motionId) ?? motions[0]!;
-  const font = fontPresets.find((f) => f.id === config.opening.fontId) ?? fontPresets[0]!;
+  const style = slideStyles.find((s) => s.id === config.slideshow.styleId) ?? { frame: "none", filter: "none", letterbox: false };
+  const motion = motions.find((m) => m.id === config.slideshow.motionId) ?? { scale: 1.06, pan: 1.5 };
+  const font = fontPresets.find((f) => f.id === config.opening.fontId) ?? { family: "Cormorant Garamond", italic: false, weight: 500 };
   const cover = byId.get(config.opening.coverId) ?? photos[0];
 
   useEffect(() => { loadGoogleFont(font.family); }, [font.family]);

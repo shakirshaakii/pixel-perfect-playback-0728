@@ -179,7 +179,7 @@ export function CreateAlbumFlow({ initialDraft, initialStep = 0, onDraftChange, 
   if (step === 3) {
     return (
       <main>
-        <ExperienceStudio draft={draft} update={update} onContinue={() => goTo(4)} onBack={() => goTo(2)} />
+        <ExperienceStudio draft={draft} update={update} onContinue={() => goTo(4)} onBack={() => goTo(2)} stepBar={stepTabs} />
       </main>
     );
   }

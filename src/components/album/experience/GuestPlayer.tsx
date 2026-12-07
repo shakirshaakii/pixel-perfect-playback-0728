@@ -5,8 +5,16 @@ import { ChevronLeft, ChevronRight, Expand, Images, Pause, Play, RotateCcw, Volu
 import { OPENING_SECONDS, paceSeconds, slideOrder, timeline, type ExperienceConfig, type StudioContext, type StudioPhoto } from "@/lib/experience-model";
 import { ExperienceFrame, useClock } from "./Player";
 import { StudioSound } from "./sound";
+import { isV2 } from "@/lib/experience/model";
+import { RedesignGuest } from "./RedesignGuest";
 
-export function GuestPlayer({ config, photos, ctx, label, onClose }: { config: ExperienceConfig; photos: StudioPhoto[]; ctx: StudioContext; label: string; onClose: () => void }) {
+type GuestProps = { config: ExperienceConfig; photos: StudioPhoto[]; ctx: StudioContext; label: string; onClose: () => void };
+
+export function GuestPlayer(props: GuestProps) {
+  return isV2(props.config) ? <RedesignGuest {...props} /> : <LegacyGuestPlayer {...props} />;
+}
+
+function LegacyGuestPlayer({ config, photos, ctx, label, onClose }: GuestProps) {
   const order = slideOrder(config, photos);
   const t = timeline(config, order.length);
   const clock = useClock(t.total, { autoplay: true });

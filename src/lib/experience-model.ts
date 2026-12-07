@@ -1,5 +1,7 @@
 /** Experience Studio model: config, the 10-second opening, slideshow selection, timeline, checklist and publishing. Pure functions only. */
 import type { StudioIdentity } from "@/lib/album-model";
+import { isV2, redesignedOrder, redesignedTimeline } from "@/lib/experience/model";
+import type { DisplayText, ExperienceOverrides } from "@/lib/experience/model";
 import {
   findTrack,
   paces,
@@ -28,6 +30,10 @@ export type StudioPhoto = {
   moment: string | null;
   group: "couple" | "family" | "friends";
   favourite: boolean;
+  hidden?: boolean;
+  private?: boolean;
+  focalX?: number;
+  focalY?: number;
 };
 
 export type StudioContext = { names: string; date: string; events: string[] };
@@ -37,6 +43,12 @@ export type FinalTransition = "crossfade" | "zoom" | "dip" | "light";
 export type Variation = "soft" | "classic" | "bold";
 
 export type ExperienceConfig = {
+  /** V2 is draft-migrated only; missing version means the immutable legacy player. */
+  version?: 2;
+  contactDefaults?: { whatsapp: string };
+  templateId?: string;
+  overrides?: ExperienceOverrides;
+  displayText?: DisplayText;
   opening: {
     templateId: OpeningTemplateId;
     coverId: string;
@@ -69,6 +81,7 @@ export type ExperienceConfig = {
     trackId: string;
     customUrl: string;
     customName: string;
+    customSeconds?: number;
     volume: number;
     startAt: number;
     fadeIn: boolean;
@@ -232,6 +245,7 @@ export function arrangeStory(photos: StudioPhoto[], ids: string[]): string[] {
 }
 
 export function slideOrder(config: ExperienceConfig, photos: StudioPhoto[]): string[] {
+  if (isV2(config)) return redesignedOrder(config, photos);
   const ids = new Set(photos.map((p) => p.id));
   const order = config.slideshow.order ?? arrangeStory(photos, selectPhotos(photos, config.slideshow));
   return order.filter((id) => ids.has(id));
@@ -251,6 +265,7 @@ export function transitionAt(config: ExperienceConfig, index: number): Transitio
 
 export type Timeline = { opening: number; slideshow: number; outro: number; total: number };
 export function timeline(config: ExperienceConfig, slideCount: number): Timeline {
+  if (isV2(config)) return redesignedTimeline(config, slideCount);
   const slideshow = slideCount * paceSeconds(config.slideshow.paceId);
   const outro = config.outro.enabled ? OUTRO_SECONDS : 0;
   return { opening: OPENING_SECONDS, slideshow, outro, total: OPENING_SECONDS + slideshow + outro };
@@ -260,6 +275,7 @@ export function timeline(config: ExperienceConfig, slideCount: number): Timeline
 
 export type CheckItem = { step: number; label: string; ok: boolean; hint: string };
 export function checklist(config: ExperienceConfig, photos: StudioPhoto[]): CheckItem[] {
+  if (isV2(config)) return [{ step: 0, label: "Experience", ok: slideOrder(config, photos).length > 0, hint: "Album photos in Builder order" }];
   const coverOk = photos.some((p) => p.id === config.opening.coverId);
   const slides = slideOrder(config, photos).length;
   const s = config.sound;
