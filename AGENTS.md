@@ -31,8 +31,8 @@ use the editor.
 
 ## Dreamshooter architecture
 
-- All data access goes through src/lib/repos (interfaces in types.ts, `repos` from index.ts); UI never touches storage, object URLs or network directly, because the user will swap only these implementations for their own backend. Never enable Lovable Cloud (user's decision).
-- Demo repos (src/lib/repos/demo/): JSON in localStorage, file bytes in IndexedDB (blob URLs saved as dsfile:<id>), simulated uploads in demo/uploads.ts; repos.mode "demo" shows the Demo mode badge.
+- All data access goes through src/lib/repos (interfaces in types.ts, `repos` from index.ts); UI never touches storage, object URLs or network directly, so storage providers can change without UI edits. Lovable Cloud repos live in src/lib/repos/cloud/ (one studio_records table keyed by studio_id+kind+id with RLS via is_studio_member; files in the private media bucket under <studioId>/ with signed URLs, only through cloud/files.ts); src/lib/repos/backend-choice.ts switches to Demo mode for testing; AuthGate in __root shows sign-in in Cloud mode.
+- Demo repos (src/lib/repos/demo/): JSON in localStorage, file bytes in IndexedDB (blob URLs saved as dsfile:<id>), simulated uploads in demo/uploads.ts; repos.mode "demo" shows the Demo mode badge; Cloud reports "live".
 - WorkspaceStore loads all repos before rendering and writes back only changed rows; the upload engine calls repos.uploads.send() with pure transitions in upload-queue.ts.
 - The create-album flow lives in src/components/album/CreateAlbumFlow.tsx and owns one AlbumDraft so moving between step tabs never loses work; step rules stay in validateStep in src/lib/album-model.ts.
 - Subdomain availability on grooci.com is checked against a sample taken list until a backend exists.

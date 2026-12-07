@@ -11,7 +11,8 @@
 - [x] Main Workspace Phase 1: design tokens + kit, app shell, Home, Project Library, ⌘K search, Studio Profile, Integrations list, Media Library.
 - [x] Main Workspace Phase 2: Create Event, event workspace, album upload (single + multiple), Upload Manager, hand-off to Gallery Builder.
 - [x] Demo data that feels real: saved in the browser across reloads, simulated uploads, repository layer, Demo mode badge.
-- [ ] Connect the user's own backend and storage by replacing the repository implementations (waiting on the user).
+- [x] Backend slice 1 (Lovable Cloud): sign-in, studios + roles, studio-scoped rows with RLS, private media bucket with signed URLs, Demo mode switch.
+- [ ] Backend later slices (only when asked): billing, AI credits, Face Search, public links, account export, rate limiting, audit logs, analytics events; real upload progress and resumable uploads.
 - [ ] Business editor, Live Event (not in this pass).
 - [x] Invitation Studio Phase 1: hub from the event, 90-template catalogue with search/filters/sort, shared 3-step editor (Details, Events, Wording, Photos, Design), undo/redo, change template, 10 built designs (5 cards, 3 websites, 2 videos).
 - [ ] Invitation Phase 2: card formats (portrait/square/story/landscape, front/back), PNG/PDF export, Web Share, matching cards per event (waiting on the user to continue).

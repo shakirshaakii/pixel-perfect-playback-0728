@@ -11,6 +11,8 @@ import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet";
 import { isEnabled } from "@/lib/features";
 import { initialsOf, relativeTime } from "@/lib/workspace-model";
 import { cn } from "@/lib/utils";
+import { repos } from "@/lib/repos";
+import { switchBackend } from "@/lib/repos/backend-choice";
 
 import { useBusiness } from "@/components/business/BusinessStore";
 import { formatDay } from "@/lib/business/dates";
@@ -53,7 +55,7 @@ function DemoModeBadge() {
           <li>Projects, studio profile and settings are saved in this browser only.</li>
           <li>Uploads are simulated. Files never leave this device.</li>
           <li>The plan and AI credits on Analytics are samples, never saved.</li>
-          <li>This badge disappears once your own backend is connected.</li>
+          <li>This badge disappears when you sign in to Lovable Cloud.</li>
         </ul>
         <div className="mt-4 border-t border-border pt-3">
           {confirming ? (
@@ -72,6 +74,7 @@ function DemoModeBadge() {
               Reset demo data
             </button>
           )}
+          <button type="button" onClick={() => switchBackend("cloud")} className="mt-2 block text-xs text-text-secondary underline underline-offset-4 hover:text-foreground">Leave Demo mode and sign in</button>
         </div>
       </PopoverContent>
     </Popover>
@@ -205,7 +208,7 @@ function AvatarMenu({ inSidebar, expanded }: { inSidebar?: boolean; expanded?: b
         <DropdownMenuItem asChild className={item}><Link to="/media">Media Library</Link></DropdownMenuItem>
         <DropdownMenuItem asChild className={item}><Link to="/studio" search={{ tab: "integrations" }}>Integrations</Link></DropdownMenuItem>
         <DropdownMenuSeparator className="bg-border" />
-        <DropdownMenuItem disabled className={cn(item, "justify-between")}>Sign out <span className="text-[11px] text-text-muted">{mode === "demo" ? "Demo account" : ""}</span></DropdownMenuItem>
+        <DropdownMenuItem disabled={mode === "demo"} onSelect={() => void repos.auth.signOut()} className={cn(item, "justify-between")}>Sign out <span className="text-[11px] text-text-muted">{mode === "demo" ? "Demo account" : ""}</span></DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>
   );

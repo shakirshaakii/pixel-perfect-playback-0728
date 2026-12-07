@@ -1,0 +1,1 @@
+REVOKE ALL ON public.studios, public.studio_members, public.studio_records FROM anon;

@@ -18,6 +18,7 @@ import { WorkspaceProvider } from "@/components/workspace/WorkspaceStore";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { ICON_PATHS, PWA_THEME } from "@/lib/pwa.config";
 import { PwaProvider } from "@/components/workspace/PwaInstall";
+import { AuthGate } from "@/components/auth/AuthGate";
 
 function NotFoundComponent() {
   return (
@@ -140,13 +141,13 @@ function RootComponent() {
   return (
     <QueryClientProvider client={queryClient}>
       {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
-      <PwaProvider><WorkspaceProvider>
+      <PwaProvider><AuthGate><WorkspaceProvider>
         <BusinessProvider>
           <Outlet />
           <UploadTray />
           <Toaster position="bottom-center" />
         </BusinessProvider>
-      </WorkspaceProvider></PwaProvider>
+      </WorkspaceProvider></AuthGate></PwaProvider>
     </QueryClientProvider>
   );
 }
