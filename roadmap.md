@@ -1,5 +1,8 @@
 # Dreamshooter roadmap
 
+- [x] RSVP sandbox: labelled Demo builder, guest form, separate couple dashboard, local private links, guest list/CSV, exports, manual reminders, wishes and data controls; 222 tests and end-to-end Demo checks passed.
+- [ ] Live RSVP: blocked by missing public invitation publishing; needs invitation-scoped Cloud schema and permission checks, public validated submission, durable capacity locking, secure link sessions and rate-limit infrastructure. No Demo data is migrated.
+
 - [x] Experience redesign: 15-template catalogue (9 built), four independent sections, shared versioned player, all-photo playlist, timeline, licensed-only music and voice; 170 tests and Demo browser checks passed.
 - [ ] Experience dependencies: 10 licensed tracks, resized media variants and six catalogue-only recipes; public guest visit-count acceptance requires the existing public-gallery hosting phase.
 

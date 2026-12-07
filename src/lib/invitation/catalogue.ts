@@ -33,7 +33,7 @@ export type BlockId = (typeof blockIds)[number];
 export const sceneIds = ["opening", "names", "date", "events", "venue", "closing"] as const;
 export type SceneId = (typeof sceneIds)[number];
 
-export const toolIds = ["details", "events", "wording", "photos", "design", "extras"] as const;
+export const toolIds = ["details", "events", "wording", "photos", "design", "extras", "rsvp"] as const;
 export type ToolId = (typeof toolIds)[number];
 
 export type PhotoSlot = { id: string; label: string; required: boolean };

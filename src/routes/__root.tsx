@@ -4,6 +4,7 @@ import {
   Link,
   createRootRouteWithContext,
   useRouter,
+  useRouterState,
   HeadContent,
   Scripts,
   type ErrorComponentProps,
@@ -137,17 +138,18 @@ function RootShell({ children }: { children: ReactNode }) {
 
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
+  const standaloneDemo = useRouterState({ select: s => s.location.pathname.startsWith("/rsvp-demo/") });
 
   return (
     <QueryClientProvider client={queryClient}>
       {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
-      <PwaProvider><AuthGate><WorkspaceProvider>
+      <PwaProvider>{standaloneDemo ? <><Outlet /><Toaster position="bottom-center" /></> : <AuthGate><WorkspaceProvider>
         <BusinessProvider>
           <Outlet />
           <UploadTray />
           <Toaster position="bottom-center" />
         </BusinessProvider>
-      </WorkspaceProvider></AuthGate></PwaProvider>
+      </WorkspaceProvider></AuthGate>}</PwaProvider>
     </QueryClientProvider>
   );
 }

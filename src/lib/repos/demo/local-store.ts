@@ -61,3 +61,12 @@ export function clearAllJson(): void {
   if (typeof window === "undefined") return;
   for (const key of Object.keys(window.localStorage)) if (key.startsWith(PREFIX)) window.localStorage.removeItem(key);
 }
+
+/** Demo submissions must fail visibly rather than claiming a save after a quota error. */
+export async function writeStrictJson(key: string, value: unknown): Promise<void> {
+  if (typeof window === "undefined") throw new Error("Demo storage is available only in this browser.");
+  const encoded = JSON.stringify(encodeFileUrls(value));
+  window.localStorage.setItem(PREFIX + key, encoded);
+  if (window.localStorage.getItem(PREFIX + key) !== encoded) throw new Error("Your response could not be saved. Please try again.");
+  window.dispatchEvent(new Event("dreamshooter-demo-change"));
+}

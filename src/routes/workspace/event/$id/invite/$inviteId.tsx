@@ -33,7 +33,7 @@ function InvitationEditorPage() {
     );
   }
 
-  const initialTool: ToolId = toolIds.includes(tool as ToolId) && template.tools.includes(tool as ToolId) ? (tool as ToolId) : (template.tools[0] ?? "details");
+  const initialTool: ToolId = toolIds.includes(tool as ToolId) && (tool === "rsvp" || template.tools.includes(tool as ToolId)) ? (tool as ToolId) : (template.tools[0] ?? "details");
 
   return (
     <EditorProvider key={inviteId} project={project} invitation={invitation} fallbackTemplate={template} initialTool={initialTool}>

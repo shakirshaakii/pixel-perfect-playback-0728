@@ -30,6 +30,8 @@ import { Route as BusinessAnalyticsRouteImport } from './routes/business.analyti
 import { Route as LegalSlugRouteImport } from './routes/legal.$slug'
 import { Route as WorkspaceIndexRouteImport } from './routes/workspace/index'
 import { Route as WorkspaceProjectsRouteImport } from './routes/workspace/projects'
+import { Route as RsvpDemoIdCoupleRouteImport } from './routes/rsvp-demo/$id/couple'
+import { Route as RsvpDemoIdGuestRouteImport } from './routes/rsvp-demo/$id/guest'
 import { Route as WorkspaceEventNewRouteImport } from './routes/workspace/event/new'
 import { Route as WorkspaceEventIdIndexRouteImport } from './routes/workspace/event/$id/index'
 import { Route as WorkspaceEventIdAlbumIndexRouteImport } from './routes/workspace/event/$id/album/index'
@@ -143,6 +145,16 @@ const WorkspaceProjectsRoute = WorkspaceProjectsRouteImport.update({
   path: '/workspace/projects',
   getParentRoute: () => rootRouteImport,
 } as any)
+const RsvpDemoIdCoupleRoute = RsvpDemoIdCoupleRouteImport.update({
+  id: '/rsvp-demo/$id/couple',
+  path: '/rsvp-demo/$id/couple',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const RsvpDemoIdGuestRoute = RsvpDemoIdGuestRouteImport.update({
+  id: '/rsvp-demo/$id/guest',
+  path: '/rsvp-demo/$id/guest',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const WorkspaceEventNewRoute = WorkspaceEventNewRouteImport.update({
   id: '/workspace/event/new',
   path: '/workspace/event/new',
@@ -206,6 +218,8 @@ export interface FileRoutesByFullPath {
   '/workspace/projects': typeof WorkspaceProjectsRoute
   '/business/': typeof BusinessIndexRoute
   '/workspace/': typeof WorkspaceIndexRoute
+  '/rsvp-demo/$id/couple': typeof RsvpDemoIdCoupleRoute
+  '/rsvp-demo/$id/guest': typeof RsvpDemoIdGuestRoute
   '/workspace/event/new': typeof WorkspaceEventNewRoute
   '/workspace/event/$id/': typeof WorkspaceEventIdIndexRoute
   '/workspace/event/$id/album/upload': typeof WorkspaceEventIdAlbumUploadRoute
@@ -235,6 +249,8 @@ export interface FileRoutesByTo {
   '/workspace/projects': typeof WorkspaceProjectsRoute
   '/business': typeof BusinessIndexRoute
   '/workspace': typeof WorkspaceIndexRoute
+  '/rsvp-demo/$id/couple': typeof RsvpDemoIdCoupleRoute
+  '/rsvp-demo/$id/guest': typeof RsvpDemoIdGuestRoute
   '/workspace/event/new': typeof WorkspaceEventNewRoute
   '/workspace/event/$id': typeof WorkspaceEventIdIndexRoute
   '/workspace/event/$id/album/upload': typeof WorkspaceEventIdAlbumUploadRoute
@@ -266,6 +282,8 @@ export interface FileRoutesById {
   '/workspace/projects': typeof WorkspaceProjectsRoute
   '/business/': typeof BusinessIndexRoute
   '/workspace/': typeof WorkspaceIndexRoute
+  '/rsvp-demo/$id/couple': typeof RsvpDemoIdCoupleRoute
+  '/rsvp-demo/$id/guest': typeof RsvpDemoIdGuestRoute
   '/workspace/event/new': typeof WorkspaceEventNewRoute
   '/workspace/event/$id/': typeof WorkspaceEventIdIndexRoute
   '/workspace/event/$id/album/upload': typeof WorkspaceEventIdAlbumUploadRoute
@@ -298,6 +316,8 @@ export interface FileRouteTypes {
     | '/workspace/projects'
     | '/business/'
     | '/workspace/'
+    | '/rsvp-demo/$id/couple'
+    | '/rsvp-demo/$id/guest'
     | '/workspace/event/new'
     | '/workspace/event/$id/'
     | '/workspace/event/$id/album/upload'
@@ -327,6 +347,8 @@ export interface FileRouteTypes {
     | '/workspace/projects'
     | '/business'
     | '/workspace'
+    | '/rsvp-demo/$id/couple'
+    | '/rsvp-demo/$id/guest'
     | '/workspace/event/new'
     | '/workspace/event/$id'
     | '/workspace/event/$id/album/upload'
@@ -357,6 +379,8 @@ export interface FileRouteTypes {
     | '/workspace/projects'
     | '/business/'
     | '/workspace/'
+    | '/rsvp-demo/$id/couple'
+    | '/rsvp-demo/$id/guest'
     | '/workspace/event/new'
     | '/workspace/event/$id/'
     | '/workspace/event/$id/album/upload'
@@ -386,6 +410,8 @@ export interface RootRouteChildren {
   LegalSlugRoute: typeof LegalSlugRoute
   WorkspaceProjectsRoute: typeof WorkspaceProjectsRoute
   WorkspaceIndexRoute: typeof WorkspaceIndexRoute
+  RsvpDemoIdCoupleRoute: typeof RsvpDemoIdCoupleRoute
+  RsvpDemoIdGuestRoute: typeof RsvpDemoIdGuestRoute
   WorkspaceEventNewRoute: typeof WorkspaceEventNewRoute
   WorkspaceEventIdIndexRoute: typeof WorkspaceEventIdIndexRoute
   WorkspaceEventIdAlbumUploadRoute: typeof WorkspaceEventIdAlbumUploadRoute
@@ -544,6 +570,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof WorkspaceProjectsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/rsvp-demo/$id/couple': {
+      id: '/rsvp-demo/$id/couple'
+      path: '/rsvp-demo/$id/couple'
+      fullPath: '/rsvp-demo/$id/couple'
+      preLoaderRoute: typeof RsvpDemoIdCoupleRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/rsvp-demo/$id/guest': {
+      id: '/rsvp-demo/$id/guest'
+      path: '/rsvp-demo/$id/guest'
+      fullPath: '/rsvp-demo/$id/guest'
+      preLoaderRoute: typeof RsvpDemoIdGuestRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/workspace/event/new': {
       id: '/workspace/event/new'
       path: '/workspace/event/new'
@@ -630,6 +670,8 @@ const rootRouteChildren: RootRouteChildren = {
   LegalSlugRoute: LegalSlugRoute,
   WorkspaceProjectsRoute: WorkspaceProjectsRoute,
   WorkspaceIndexRoute: WorkspaceIndexRoute,
+  RsvpDemoIdCoupleRoute: RsvpDemoIdCoupleRoute,
+  RsvpDemoIdGuestRoute: RsvpDemoIdGuestRoute,
   WorkspaceEventNewRoute: WorkspaceEventNewRoute,
   WorkspaceEventIdIndexRoute: WorkspaceEventIdIndexRoute,
   WorkspaceEventIdAlbumUploadRoute: WorkspaceEventIdAlbumUploadRoute,

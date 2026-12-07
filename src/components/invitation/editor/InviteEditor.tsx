@@ -4,7 +4,7 @@
  * On phones: preview on top, a chip row of tools and a bottom sheet with three heights.
  */
 import { useEffect, useState, type ComponentType } from "react";
-import { CalendarDays, Check, CircleAlert, ClipboardList, ImageIcon, LayoutTemplate, Palette, Sparkles, Type } from "lucide-react";
+import { CalendarDays, Check, CircleAlert, ClipboardList, ImageIcon, LayoutTemplate, Palette, Sparkles, Type, Users } from "lucide-react";
 import { toast } from "sonner";
 
 import { SaveStatus } from "@/components/workspace/AppShell";
@@ -19,6 +19,7 @@ import { DeviceToggle, FullscreenPreview, StudioTopBar } from "../StudioChrome";
 import { TemplateLibrary } from "../TemplateLibrary";
 import { useEditor } from "./EditorContext";
 import { DesignTool, DetailsTool, EventsTool, PhotosTool, WordingTool } from "./tools";
+import { RsvpPreview, RsvpProvider, RsvpTool } from "../rsvp/RsvpTool";
 
 const toolMeta: Record<ToolId, { label: string; icon: ComponentType<{ className?: string; strokeWidth?: number; "aria-hidden"?: boolean }> }> = {
   details: { label: "Details", icon: ClipboardList },
@@ -27,6 +28,7 @@ const toolMeta: Record<ToolId, { label: string; icon: ComponentType<{ className?
   photos: { label: "Photos", icon: ImageIcon },
   design: { label: "Design", icon: Palette },
   extras: { label: "Extras", icon: Sparkles },
+  rsvp: { label: "RSVP", icon: Users },
 };
 
 const dataToDetails = new Set(["partner1", "partner2", "date", "venue", "time", "address", "surname1", "surname2", "parents", "monogram"]);
@@ -44,6 +46,7 @@ function useIsPhone(): boolean {
 }
 
 function ToolPanel({ tool, onChangeTemplate }: { tool: ToolId; onChangeTemplate: () => void }) {
+  if (tool === "rsvp") return <RsvpTool />;
   if (tool === "details") return <DetailsTool />;
   if (tool === "events") return <EventsTool />;
   if (tool === "wording") return <WordingTool />;
@@ -119,7 +122,7 @@ export function InviteEditor({ step, onBack, onStep }: { step: 2 | 3; onBack: ()
   const [full, setFull] = useState(false);
   const [changing, setChanging] = useState(false);
   const [sheet, setSheet] = useState<0 | 1 | 2>(0);
-  const tools = template.tools;
+  const tools: ToolId[] = [...template.tools, "rsvp"];
 
   // Keyboard undo/redo.
   useEffect(() => {
@@ -144,7 +147,7 @@ export function InviteEditor({ step, onBack, onStep }: { step: 2 | 3; onBack: ()
   };
 
   const preview = (dev: Device, key: number, interactive: boolean) => (
-    <InvitePreview project={previewProject} inv={inv} template={template} mode="interactive" device={dev} replayKey={key} {...(interactive ? { selected, onSelect } : {})} />
+    tool === "rsvp" && step === 2 ? <RsvpPreview /> : <InvitePreview project={previewProject} inv={inv} template={template} mode="interactive" device={dev} replayKey={key} {...(interactive ? { selected, onSelect } : {})} />
   );
 
   const title = `${coupleName(shared)} · ${invitationTitle(inv)}`;
@@ -175,7 +178,7 @@ export function InviteEditor({ step, onBack, onStep }: { step: 2 | 3; onBack: ()
   );
 
   return (
-    <div className="fixed inset-0 z-50 flex flex-col bg-invite-canvas text-foreground">
+    <RsvpProvider active={tool === "rsvp" && step === 2}><div className="fixed inset-0 z-50 flex flex-col bg-invite-canvas text-foreground">
       {topBar}
       {phone ? (
         <main className="relative flex min-h-0 flex-1 flex-col">
@@ -237,6 +240,6 @@ export function InviteEditor({ step, onBack, onStep }: { step: 2 | 3; onBack: ()
       )}
       <FullscreenPreview open={full} onClose={() => setFull(false)} title={title} showDevice={template.format === "website"} render={(dev, key) => preview(dev, key, false)} />
       {changing ? <ChangeTemplate onClose={() => setChanging(false)} /> : null}
-    </div>
+    </div></RsvpProvider>
   );
 }

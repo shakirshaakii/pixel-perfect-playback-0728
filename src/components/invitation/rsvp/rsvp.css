@@ -1,0 +1,7 @@
+.rsvp-themed .font-display { font-family: var(--font-display-family); }
+.rsvp-themed > div > div { border-block-start-color: var(--rsvp-ornament, var(--primary)); }
+@media print {
+  .rsvp-dashboard tr[data-rsvp-status="declining"] { display: none; }
+  .rsvp-dashboard table { display: table !important; }
+  .rsvp-dashboard button { color: var(--foreground); box-shadow: none; }
+}
