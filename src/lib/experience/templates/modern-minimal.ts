@@ -3,7 +3,7 @@ export default {
   id: "modern-minimal",
   name: "Modern Minimal",
   description: "Beautifully simple, from first frame to last.",
-  tags: ["Light", "Minimal"],
+  tags: ["Minimal"],
   built: true,
   palette: "paper",
   fontPairing: "modern",

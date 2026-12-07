@@ -4,7 +4,8 @@
 - [ ] Live RSVP: blocked by missing public invitation publishing; needs invitation-scoped Cloud schema and permission checks, public validated submission, durable capacity locking, secure link sessions and rate-limit infrastructure. No Demo data is migrated.
 
 - [x] Experience redesign: 15-template catalogue (9 built), four independent sections, shared versioned player, all-photo playlist, timeline, licensed-only music and voice; 170 tests and Demo browser checks passed.
-- [ ] Experience dependencies: 10 licensed tracks, resized media variants and six catalogue-only recipes; public guest visit-count acceptance requires the existing public-gallery hosting phase.
+- [x] Experience Studio redesign (one run): Build-style layout, On/Off switch, 6 built templates, Content panel, CapCut-style timeline with filmstrip and Music/Voice clip editing, focus points, guest controls.
+- [ ] Experience dependencies: 10 licensed tracks with licence notes, resized media variants, designer assets for the 9 "Coming soon" templates, backend storage for voice/music; public guest visit-count acceptance requires the public-gallery hosting phase.
 
 - [x] Phase 1: Foundation, app shell, albums dashboard, and create-album flow (Details, Upload, Build, Experience, Publish, celebration).
 - [x] Build step replaced with a full editor workspace (11 tools, live preview, undo/redo, mobile editor).

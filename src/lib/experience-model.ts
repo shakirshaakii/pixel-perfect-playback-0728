@@ -1,7 +1,8 @@
 /** Experience Studio model: config, the 10-second opening, slideshow selection, timeline, checklist and publishing. Pure functions only. */
 import type { StudioIdentity } from "@/lib/album-model";
 import { isV2, redesignedOrder, redesignedTimeline } from "@/lib/experience/model";
-import type { DisplayText, ExperienceOverrides } from "@/lib/experience/model";
+import type { ContentField, DisplayText, ExperienceOverrides, FocalPoints } from "@/lib/experience/model";
+import type { AudioTimeline } from "@/lib/experience/audio";
 import {
   findTrack,
   paces,
@@ -49,6 +50,12 @@ export type ExperienceConfig = {
   templateId?: string;
   overrides?: ExperienceOverrides;
   displayText?: DisplayText;
+  /** V2 only. false = guests open the gallery straight away; settings are kept. */
+  enabled?: boolean;
+  hidden?: ContentField[];
+  /** V2 timeline audio; when absent the earlier single-track sound settings play. */
+  audio?: AudioTimeline;
+  focal?: FocalPoints;
   opening: {
     templateId: OpeningTemplateId;
     coverId: string;
@@ -108,7 +115,7 @@ export type ExperienceConfig = {
     buttonLabel: string;
     visited: boolean;
   };
-  guest: { autoOpenVisits: number; skipIntro: boolean; replay: boolean; soundControl: boolean; fullscreen: boolean; autoEnter: boolean; allowSkip: boolean };
+  guest: { autoOpenVisits: number; skipIntro: boolean; replay: boolean; soundControl: boolean; fullscreen: boolean; autoEnter: boolean; allowSkip: boolean; navigation?: boolean };
 };
 
 /** studio = the studio identity at publish time, so later profile edits never reach guests. */

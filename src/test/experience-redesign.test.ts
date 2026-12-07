@@ -33,7 +33,7 @@ const photos = (count: number): StudioPhoto[] =>
   }));
 const draft = (count = 20) => createRedesign(createExperience(photos(count), ctx));
 describe("Experience redesign rules", () => {
-  it("offers exactly 15 templates and the nine specified built recipes", () => {
+  it("offers exactly 15 templates and builds only Golden Reveal, Luxury Editorial, Cinematic Romance, Ivory Elegance, Modern Minimal and Black Tie", () => {
     expect(experienceTemplates).toHaveLength(15);
     expect(experienceTemplates.filter((t) => t.built).map((t) => t.name)).toEqual([
       "Golden Reveal",
@@ -41,14 +41,11 @@ describe("Experience redesign rules", () => {
       "Cinematic Romance",
       "Ivory Elegance",
       "Modern Minimal",
-      "Film Memories",
-      "Floral Grace",
       "Black Tie",
-      "Golden Frames",
     ]);
     expect(
       new Set(experienceTemplates.filter((t) => t.built).map((t) => t.intro.designId)).size,
-    ).toBe(9);
+    ).toBe(6);
   });
   it("applying each built template preserves project photos, events, names and dates", () => {
     const p = photos(20);
@@ -71,8 +68,8 @@ describe("Experience redesign rules", () => {
     expect(isCustomised(applyTemplate(c, "luxury-editorial"))).toBe(false);
     expect(isCustomised(setSection(c, "intro", { position: "bottom" }))).toBe(true);
   });
-  it("Golden Frames defaults to the portfolio showcase and Black Tie to a website card", () => {
-    expect(effectiveExperience(applyTemplate(draft(), "golden-frames")).outro.fields).toContain("portfolio");
+  it("Golden Frames is coming soon and Black Tie ends on a studio website card", () => {
+    expect(applyTemplate(draft(), "golden-frames").templateId).toBe("golden-reveal");
     expect(effectiveExperience(applyTemplate(draft(), "black-tie")).outro.fields).toContain("website");
   });
   it("keeps personalised wording and contact by default, and clears on replace everything", () => {

@@ -23,14 +23,31 @@ import {
   type AlbumDraft,
   type StepError,
 } from "@/lib/album-model";
-import { liveVersion, slideOrder, type ExperienceConfig } from "@/lib/experience-model";
+import { liveVersion, slideOrder, timeline, type ExperienceConfig } from "@/lib/experience-model";
+import { effectiveExperience, isV2 } from "@/lib/experience/model";
 import { findTrack, openingTemplates, slideStyles } from "@/lib/studio-presets";
 import { studioPhotos } from "@/components/album/experience/ExperienceStudio";
+
+const clock = (seconds: number) => {
+  const v = Math.max(0, Math.round(seconds));
+  return `${Math.floor(v / 60)}:${String(v % 60).padStart(2, "0")}`;
+};
 
 function experienceRows(draft: AlbumDraft): [string, string][] {
   const x: ExperienceConfig | null = draft.experience;
   if (!x) return [["Experience", "Not set up yet"]];
   const live = liveVersion(draft.experienceVersions);
+  if (isV2(x)) {
+    const e = effectiveExperience(x);
+    const slides = slideOrder(x, studioPhotos(draft)).length;
+    const clips = x.audio?.clips ?? [];
+    return [
+      ["Experience", e.enabled ? `${e.template.name} · about ${clock(timeline(x, slides).total)}` : "Off · guests open the gallery"],
+      ["Slideshow", `${slides} photos`],
+      ["Sound", clips.length ? `${clips.filter((c) => c.lane === "music").length} music · ${clips.filter((c) => c.lane === "voice").length} voice clips` : "No audio"],
+      ["Published", live ? `v${live.version}${JSON.stringify(live.config) === JSON.stringify(x) ? "" : " · newer draft not published"}` : "Not published"],
+    ];
+  }
   const music = x.sound.mode === "none" ? "No audio" : x.sound.customUrl ? x.sound.customName : findTrack(x.sound.trackId)?.title ?? "—";
   return [
     ["Opening", openingTemplates.find((t) => t.id === x.opening.templateId)?.name ?? "—"],
@@ -204,6 +221,32 @@ export function PublishStep({ draft, update, error, onNotice, onPublish }: Publi
           </h3>
           <ShareActions url={url} title={draft.title.trim()} onNotice={onNotice} />
         </section>
+
+        {draft.experience && draft.experience.enabled !== false ? (
+          <section className="space-y-3">
+            <h3 className="text-sm font-semibold text-foreground">Experience for guests</h3>
+            <label className="flex flex-wrap items-center gap-3 text-sm text-foreground">
+              Open the experience automatically for the first
+              <select
+                aria-label="Auto-open visits"
+                value={draft.experience.guest.autoOpenVisits}
+                onChange={(event) => {
+                  const x = draft.experience;
+                  if (x) update({ experience: { ...x, guest: { ...x.guest, autoOpenVisits: Number(event.target.value) } } });
+                }}
+                className="h-9 rounded-md border border-border bg-panel px-2 text-sm"
+              >
+                {[1, 2, 3, 5, 10].map((n) => (
+                  <option key={n} value={n}>
+                    {n}
+                  </option>
+                ))}
+              </select>
+              visit{draft.experience.guest.autoOpenVisits === 1 ? "" : "s"}
+            </label>
+            <p className="text-xs text-text-secondary">After that, guests open the gallery directly. Changes reach guests the next time you publish the experience.</p>
+          </section>
+        ) : null}
       </div>
 
       <aside className="h-fit overflow-hidden rounded-xl border border-border bg-panel lg:sticky lg:top-6">

@@ -24,7 +24,7 @@ import {
 } from "@/lib/experience-model";
 import { formatDuration } from "@/lib/build-model";
 import { ExperienceFrame, useClock } from "./Player";
-import { ExperienceMixer } from "./audio-mixer";
+import { ClipMixer, ExperienceMixer } from "./audio-mixer";
 import { ToolButton } from "./redesign-ui";
 export function RedesignGuest({
   config,
@@ -44,8 +44,14 @@ export function RedesignGuest({
   const clock = useClock(tl.total, { autoplay: true });
   const [muted, setMuted] = useState(true);
   const [device, setDevice] = useState<"desktop" | "mobile">("desktop");
+  const [audioNotice, setAudioNotice] = useState("");
   const mixer = useMemo(() => new ExperienceMixer(), []);
+  const clips = useMemo(
+    () => new ClipMixer(() => setAudioNotice("Some sound could not play. The experience continues silently.")),
+    [],
+  );
   const e = useMemo(() => effectiveExperience(config), [config]);
+  const timelineAudio = config.audio;
   const root = useRef<HTMLDivElement>(null);
   const sec = secondsPerPhoto(config, order.length);
   const seek = (time: number) => {
@@ -59,14 +65,27 @@ export function RedesignGuest({
     }
   };
   useEffect(() => {
+    if (timelineAudio) {
+      if (clock.playing && !muted) clips.start(timelineAudio, clock.time, tl.total);
+      else clips.stop();
+      return () => clips.stop();
+    }
     if (clock.playing && !muted) void mixer.start(e.music, clock.time, tl.total);
     else mixer.stop();
     return () => mixer.stop();
-  }, [clock.playing, muted, e.music, mixer, tl.total]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [clock.playing, muted, e.music, mixer, tl.total, timelineAudio, clips]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
-    if (!muted && clock.playing) mixer.sync(clock.time, tl.total);
-  }, [clock.time, clock.playing, muted, mixer, tl.total]);
-  useEffect(() => () => mixer.dispose(), [mixer]);
+    if (muted || !clock.playing) return;
+    if (timelineAudio) clips.sync(clock.time);
+    else mixer.sync(clock.time, tl.total);
+  }, [clock.time, clock.playing, muted, mixer, tl.total, timelineAudio, clips]);
+  useEffect(
+    () => () => {
+      mixer.dispose();
+      clips.dispose();
+    },
+    [mixer, clips],
+  );
   useEffect(() => {
     const hide = () => {
       if (document.hidden) clock.setPlaying(false);
@@ -83,7 +102,7 @@ export function RedesignGuest({
   }, [clock.time >= tl.total, config.guest.autoEnter, onClose]); // eslint-disable-line react-hooks/exhaustive-deps
   const sound = () => {
     if (muted)
-      void mixer
+      void (timelineAudio ? clips : mixer)
         .unlock()
         .then(() => setMuted(false))
         .catch(() => setMuted(true));
@@ -153,7 +172,23 @@ export function RedesignGuest({
             device={device}
             onExplore={onClose}
           />
-          {muted ? (
+          {!e.enabled ? (
+            <div className="absolute inset-0 grid place-items-center bg-background p-6 text-center">
+              <div className="grid max-w-sm gap-3">
+                <p className="text-sm">The experience is off. Guests open the album straight to the gallery.</p>
+                <Button variant="outline" className="mx-auto h-9 px-4 text-xs" onClick={onClose}>
+                  <Images />
+                  Open gallery
+                </Button>
+              </div>
+            </div>
+          ) : null}
+          {audioNotice ? (
+            <p role="status" className="absolute bottom-3 left-3 rounded bg-background/80 px-2 py-1 text-[11px] text-text-secondary">
+              {audioNotice}
+            </p>
+          ) : null}
+          {muted && e.enabled ? (
             <Button
               variant="outline"
               className="absolute left-1/2 top-3 h-9 -translate-x-1/2 px-4 text-xs"
@@ -163,28 +198,34 @@ export function RedesignGuest({
               Play with sound
             </Button>
           ) : null}
-          <Button
-            variant="outline"
-            className="absolute bottom-3 right-3 h-8 px-3 text-xs"
-            onClick={() => seek(tl.opening)}
-          >
-            Skip intro
-          </Button>
+          {config.guest.skipIntro && e.enabled && tl.opening > 0 && clock.time < tl.opening ? (
+            <Button
+              variant="outline"
+              className="absolute bottom-3 right-3 h-8 px-3 text-xs"
+              onClick={() => seek(tl.opening)}
+            >
+              Skip intro
+            </Button>
+          ) : null}
         </div>
         <div className="shrink-0 border-t border-border px-3 py-3">
           <div className="flex flex-wrap items-center justify-center gap-1">
-            <ToolButton label="Previous photo" onClick={() => step(-1)}>
-              <ChevronLeft />
-            </ToolButton>
+            {config.guest.navigation !== false ? (
+              <ToolButton label="Previous photo" onClick={() => step(-1)}>
+                <ChevronLeft />
+              </ToolButton>
+            ) : null}
             <ToolButton
               label={clock.playing ? "Pause full experience" : "Play full experience"}
               onClick={() => clock.setPlaying(!clock.playing)}
             >
               {clock.playing ? <Pause /> : <Play />}
             </ToolButton>
-            <ToolButton label="Next photo" onClick={() => step(1)}>
-              <ChevronRight />
-            </ToolButton>
+            {config.guest.navigation !== false ? (
+              <ToolButton label="Next photo" onClick={() => step(1)}>
+                <ChevronRight />
+              </ToolButton>
+            ) : null}
             {config.guest.replay ? (
               <ToolButton
                 label="Replay full experience"

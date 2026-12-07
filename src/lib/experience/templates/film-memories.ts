@@ -3,8 +3,8 @@ export default {
   id: "film-memories",
   name: "Film Memories",
   description: "Title frames, subtle grain and cinematic memories.",
-  tags: ["Dark", "Cinematic"],
-  built: true,
+  tags: ["Dark"],
+  built: false,
   palette: "film",
   fontPairing: "editorial",
   intro: {

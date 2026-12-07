@@ -3,7 +3,7 @@ export default {
   id: "champagne-story",
   name: "Champagne Story",
   description: "A celebration revealed from a gift box.",
-  tags: ["Light", "Gold"],
+  tags: ["Colourful"],
   built: false,
   palette: "ivory",
   fontPairing: "romantic",

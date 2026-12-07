@@ -3,8 +3,8 @@ export default {
   id: "floral-grace",
   name: "Floral Grace",
   description: "Delicate botanical lines and soft dissolves.",
-  tags: ["Light", "Floral"],
-  built: true,
+  tags: ["Colourful"],
+  built: false,
   palette: "floral",
   fontPairing: "romantic",
   intro: {

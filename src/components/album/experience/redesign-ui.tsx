@@ -1,6 +1,5 @@
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { Button, type ButtonProps } from "@/components/ui/button";
-import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { ExperienceFrame } from "./Player";
 import type { ExperienceConfig, StudioContext, StudioPhoto } from "@/lib/experience-model";
 export function ToolButton({ label, children, ...props }: ButtonProps & { label: string }) {
@@ -89,6 +88,7 @@ export function Range({
     </label>
   );
 }
+/** Inline disclosure, like the Build screen's Fine-tune link. */
 export function FineTune({
   label = "Fine-tune",
   children,
@@ -96,21 +96,19 @@ export function FineTune({
   label?: string;
   children: ReactNode;
 }) {
+  const [open, setOpen] = useState(false);
   return (
-    <Popover>
-      <PopoverTrigger asChild>
-        <Button variant="outline" className="h-8 px-3 text-xs">
-          {label}
-        </Button>
-      </PopoverTrigger>
-      <PopoverContent
-        side="right"
-        align="start"
-        className="z-[80] max-h-[70dvh] w-[min(360px,calc(100vw-24px))] overflow-y-auto bg-panel text-foreground"
+    <div className="border-t border-border pt-4">
+      <button
+        type="button"
+        aria-expanded={open}
+        onClick={() => setOpen((v) => !v)}
+        className="min-h-9 text-sm text-foreground underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-ring"
       >
-        <div className="grid gap-4">{children}</div>
-      </PopoverContent>
-    </Popover>
+        {open ? `Hide ${label.toLowerCase()}` : label}
+      </button>
+      {open ? <div className="mt-4 grid gap-4">{children}</div> : null}
+    </div>
   );
 }
 export function AnimatedTile({
@@ -164,9 +162,9 @@ export function AnimatedTile({
       onFocus={() => setHover(true)}
       onBlur={() => setHover(false)}
       title={description ?? label}
-      className={`exp-editor-button group h-auto flex-col items-stretch gap-0 overflow-hidden rounded-md p-0 text-left ${selected ? "ring-2 ring-primary ring-offset-2 ring-offset-panel" : ""}`}
+      className={`exp-editor-button group h-auto w-full flex-col items-stretch gap-0 overflow-hidden rounded-md p-0 text-left ${selected ? "ring-2 ring-primary ring-offset-2 ring-offset-panel" : ""}`}
     >
-      <span aria-hidden="true" className="block aspect-[16/9] w-full overflow-hidden">
+      <span aria-hidden="true" inert className="block aspect-[16/9] w-full overflow-hidden">
         <ExperienceFrame
           config={config}
           photos={tilePhotos}

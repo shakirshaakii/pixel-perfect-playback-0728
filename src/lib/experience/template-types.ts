@@ -14,8 +14,8 @@ export type SlideshowId =
 export type TransitionFamily = "crossfade" | "zoom" | "blur" | "slide" | "light" | "parallax";
 export type OutroId =
   "signature" | "names" | "photo" | "logo" | "portfolio" | "contact" | "website" | "none";
-export type TemplateTag =
-  "Light" | "Dark" | "Gold" | "Minimal" | "Traditional" | "Floral" | "Cinematic";
+/** Filter chips in the Templates panel: All, Minimal, Dark, Traditional, Colourful. */
+export type TemplateTag = "Minimal" | "Dark" | "Traditional" | "Colourful";
 export type PaletteId = "gold" | "paper" | "ivory" | "film" | "floral" | "black-tie";
 export type FontPair = "classic" | "editorial" | "modern" | "romantic";
 export type ExperienceTemplate = {

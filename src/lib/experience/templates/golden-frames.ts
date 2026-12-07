@@ -3,8 +3,8 @@ export default {
   id: "golden-frames",
   name: "Golden Frames",
   description: "Framed photographs and paired portraits.",
-  tags: ["Gold", "Light"],
-  built: true,
+  tags: ["Traditional"],
+  built: false,
   palette: "gold",
   fontPairing: "classic",
   intro: {

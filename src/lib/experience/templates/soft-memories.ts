@@ -3,7 +3,7 @@ export default {
   id: "soft-memories",
   name: "Soft Memories",
   description: "Gentle camera movement through the day.",
-  tags: ["Light", "Minimal"],
+  tags: ["Minimal"],
   built: false,
   palette: "ivory",
   fontPairing: "romantic",

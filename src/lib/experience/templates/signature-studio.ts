@@ -3,7 +3,7 @@ export default {
   id: "signature-studio",
   name: "Signature Studio",
   description: "A bespoke presentation-box reveal.",
-  tags: ["Dark", "Gold"],
+  tags: ["Dark"],
   built: false,
   palette: "black-tie",
   fontPairing: "classic",

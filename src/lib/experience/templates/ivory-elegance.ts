@@ -3,7 +3,7 @@ export default {
   id: "ivory-elegance",
   name: "Ivory Elegance",
   description: "An ivory monogram and timeless gallery.",
-  tags: ["Light", "Minimal"],
+  tags: ["Minimal", "Traditional"],
   built: true,
   palette: "ivory",
   fontPairing: "classic",

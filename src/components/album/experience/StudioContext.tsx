@@ -34,6 +34,9 @@ export function useStudioHistory(config: ExperienceConfig, onChange: (next: Expe
   const ref = useRef(config);
   ref.current = config;
   const last = useRef({ key: "", at: 0 });
+  // History lives in a ref too, so Undo/Redo never call onChange inside a state updater.
+  const stack = useRef(history);
+  stack.current = history;
   const set = useCallback((recipe: (c: ExperienceConfig) => ExperienceConfig, key?: string) => {
     const prev = ref.current;
     const next = recipe(prev);
@@ -42,25 +45,35 @@ export function useStudioHistory(config: ExperienceConfig, onChange: (next: Expe
     const merge = Boolean(key) && last.current.key === key && now - last.current.at < 800;
     last.current = { key: key ?? "", at: now };
     ref.current = next;
-    if (!merge) setHistory((h) => ({ past: [...h.past, prev].slice(-50), future: [] }));
+    if (!merge) {
+      const h = { past: [...stack.current.past, prev].slice(-50), future: [] };
+      stack.current = h;
+      setHistory(h);
+    }
     onChange(next);
   }, [onChange]);
-  const undo = useCallback(() => setHistory((h) => {
+  const undo = useCallback(() => {
+    const h = stack.current;
     const prev = h.past[h.past.length - 1];
-    if (!prev) return h;
+    if (!prev) return;
     const cur = ref.current;
     ref.current = prev;
+    const next = { past: h.past.slice(0, -1), future: [cur, ...h.future] };
+    stack.current = next;
+    setHistory(next);
     onChange(prev);
-    return { past: h.past.slice(0, -1), future: [cur, ...h.future] };
-  }), [onChange]);
-  const redo = useCallback(() => setHistory((h) => {
-    const next = h.future[0];
-    if (!next) return h;
+  }, [onChange]);
+  const redo = useCallback(() => {
+    const h = stack.current;
+    const nextConfig = h.future[0];
+    if (!nextConfig) return;
     const cur = ref.current;
-    ref.current = next;
-    onChange(next);
-    return { past: [...h.past, cur], future: h.future.slice(1) };
-  }), [onChange]);
+    ref.current = nextConfig;
+    const next = { past: [...h.past, cur], future: h.future.slice(1) };
+    stack.current = next;
+    setHistory(next);
+    onChange(nextConfig);
+  }, [onChange]);
   return { set, undo, redo, canUndo: history.past.length > 0, canRedo: history.future.length > 0 };
 }
 

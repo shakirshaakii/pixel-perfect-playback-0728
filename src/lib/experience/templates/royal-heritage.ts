@@ -3,7 +3,7 @@ export default {
   id: "royal-heritage",
   name: "Royal Heritage",
   description: "A ceremonial golden curtain.",
-  tags: ["Traditional", "Gold"],
+  tags: ["Traditional", "Colourful"],
   built: false,
   palette: "gold",
   fontPairing: "classic",

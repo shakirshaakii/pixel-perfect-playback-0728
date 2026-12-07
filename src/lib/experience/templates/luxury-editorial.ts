@@ -3,7 +3,7 @@ export default {
   id: "luxury-editorial",
   name: "Luxury Editorial",
   description: "Bold typography. Quiet, considered movement.",
-  tags: ["Light", "Minimal"],
+  tags: ["Minimal"],
   built: true,
   palette: "paper",
   fontPairing: "editorial",

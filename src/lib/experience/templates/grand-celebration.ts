@@ -3,7 +3,7 @@ export default {
   id: "grand-celebration",
   name: "Grand Celebration",
   description: "A ring-exchange reveal for the occasion.",
-  tags: ["Gold", "Traditional"],
+  tags: ["Colourful", "Traditional"],
   built: false,
   palette: "gold",
   fontPairing: "classic",

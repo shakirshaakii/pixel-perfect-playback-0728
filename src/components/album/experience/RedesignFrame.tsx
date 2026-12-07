@@ -13,6 +13,7 @@ import {
   effectiveExperience,
   safeContact,
   secondsPerPhoto,
+  withFocalPoints,
   type IntroSettings,
 } from "@/lib/experience/model";
 import { loadGoogleFont } from "@/lib/font-loader";
@@ -39,7 +40,15 @@ function Photo({
   if (!photo) return <div className="exp-photo-empty" />;
   return (
     <div className={`exp-photo ${className}`}>
-      <img src={photo.url} alt="" className="exp-backdrop" aria-hidden="true" />
+      <img
+        src={photo.url}
+        alt=""
+        className="exp-backdrop"
+        aria-hidden="true"
+        onError={(e) => {
+          e.currentTarget.style.visibility = "hidden";
+        }}
+      />
       <img
         src={photo.url}
         alt=""
@@ -87,6 +96,7 @@ function Intro({
     text.welcomeMessage ??
     (ctx.names ? `Welcome to the wedding of ${ctx.names}` : "Welcome to our wedding story");
   const date = text.dateText ?? (ctx.date ? formatAlbumDate(ctx.date) : "");
+  const studioName = text.studioName ?? studio.name;
   const reveal = reduced ? 1 : clamp((time - (i.designId === "monogram" ? 3.5 : 0.6)) / 2.5);
   const end = clamp(time / 9.5);
   const initials = names
@@ -162,12 +172,21 @@ function Intro({
         style={{ opacity: reveal, transform: `translateY(${reduced ? 0 : (1 - reveal) * 18}px)` }}
       >
         {i.show.logo && studio.logoUrl ? (
-          <img className="exp-logo" src={studio.logoUrl} alt={studio.name} />
+          <img
+            className="exp-logo"
+            src={studio.logoUrl}
+            alt={studioName}
+            data-content-field="logo"
+            onError={(e) => {
+              e.currentTarget.style.display = "none";
+            }}
+          />
         ) : null}
         {i.designId === "editorial" ? <span className="exp-eyebrow">THE WEDDING STORY</span> : null}
         {i.show.names && names ? (
           <h2
             dir="auto"
+            data-content-field="names"
             className={`exp-names ${names.length > 45 ? "exp-long-names" : ""}`}
             style={{ fontFamily: font }}
           >
@@ -175,18 +194,18 @@ function Intro({
           </h2>
         ) : null}
         {i.show.date && date ? (
-          <p dir="auto" className="exp-date">
+          <p dir="auto" className="exp-date" data-content-field="date">
             {date}
           </p>
         ) : null}
         {i.show.message && welcome ? (
-          <p dir="auto" className="exp-welcome">
+          <p dir="auto" className="exp-welcome" data-content-field="welcome">
             {welcome}
           </p>
         ) : null}
-        {i.show.studio && studio.name ? (
-          <span dir="auto" className="exp-studio-name">
-            {studio.name}
+        {i.show.studio && studioName ? (
+          <span dir="auto" className="exp-studio-name" data-content-field="studio">
+            {studioName}
           </span>
         ) : null}
       </div>
@@ -228,7 +247,8 @@ export function RedesignFrame({
   const e = effectiveExperience(config);
   const [failed, setFailed] = useState<Set<string>>(() => new Set());
   const [shapes, setShapes] = useState<Record<string, boolean>>({});
-  const byId = useMemo(() => new Map(photos.map((p) => [p.id, p])), [photos]);
+  const focused = useMemo(() => withFocalPoints(photos, config.focal), [photos, config.focal]);
+  const byId = useMemo(() => new Map(focused.map((p) => [p.id, p])), [focused]);
   const order = useMemo(() => slideOrder(config, photos), [config, photos]);
   const t = timeline(config, order.length);
   const sec = secondsPerPhoto(config, order.length);
@@ -298,6 +318,7 @@ export function RedesignFrame({
   const fields = e.outro.fields;
   const outro = e.outro;
   const name = e.displayText.namesText ?? ctx.names;
+  const studioName = e.displayText.studioName ?? studio.name;
   const portfolio = (
     outro.picks.length
       ? outro.picks.map((id) => byId.get(id)).filter((p): p is StudioPhoto => Boolean(p))
@@ -391,6 +412,7 @@ export function RedesignFrame({
                   .map((link) => (
                     <a
                       key={link.kind}
+                      data-content-field={link.kind}
                       href={link.href}
                       target={link.kind === "phone" ? undefined : "_blank"}
                       rel="noopener noreferrer"
@@ -406,13 +428,28 @@ export function RedesignFrame({
                     </a>
                   ))
               ) : field === "logo" && studio.logoUrl ? (
-                <img key={field} src={studio.logoUrl} alt={studio.name} className="exp-logo" />
-              ) : field === "studio" && studio.name ? (
-                <h3 key={field} dir="auto" className="exp-outro-name" style={{ fontFamily: font }}>
-                  {outro.designId === "names" ? name : studio.name}
+                <img
+                  key={field}
+                  src={studio.logoUrl}
+                  alt={studioName}
+                  className="exp-logo"
+                  data-content-field="logo"
+                  onError={(e) => {
+                    e.currentTarget.style.display = "none";
+                  }}
+                />
+              ) : field === "studio" && studioName ? (
+                <h3
+                  key={field}
+                  dir="auto"
+                  className="exp-outro-name"
+                  style={{ fontFamily: font }}
+                  data-content-field={outro.designId === "names" ? "names" : "studio"}
+                >
+                  {outro.designId === "names" ? name : studioName}
                 </h3>
               ) : field === "message" && outro.message ? (
-                <p key={field} dir="auto" className="exp-closing">
+                <p key={field} dir="auto" className="exp-closing" data-content-field="message">
                   {outro.message}
                 </p>
               ) : field === "portfolio" &&

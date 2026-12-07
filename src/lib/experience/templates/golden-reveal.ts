@@ -3,7 +3,7 @@ export default {
   id: "golden-reveal",
   name: "Golden Reveal",
   description: "Light, gold and a story slowly revealed.",
-  tags: ["Light", "Gold", "Cinematic"],
+  tags: ["Traditional", "Colourful"],
   built: true,
   palette: "gold",
   fontPairing: "classic",

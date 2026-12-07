@@ -3,7 +3,7 @@ export default {
   id: "eternal-moments",
   name: "Eternal Moments",
   description: "A storybook of memories opening.",
-  tags: ["Traditional", "Light"],
+  tags: ["Traditional"],
   built: false,
   palette: "ivory",
   fontPairing: "classic",

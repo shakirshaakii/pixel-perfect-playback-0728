@@ -85,7 +85,7 @@ export function StepOutro() {
   );
 }
 
-type GuestKey = Exclude<keyof ExperienceConfig["guest"], "autoOpenVisits">;
+type GuestKey = Exclude<keyof ExperienceConfig["guest"], "autoOpenVisits" | "navigation">;
 const guestToggles: { id: GuestKey; name: string }[] = [
   { id: "skipIntro", name: "Skip Intro" }, { id: "replay", name: "Replay" }, { id: "soundControl", name: "Sound control" },
   { id: "fullscreen", name: "Fullscreen" }, { id: "autoEnter", name: "Auto-enter gallery" }, { id: "allowSkip", name: "Skip to gallery" },

@@ -3,7 +3,7 @@ export default {
   id: "cinematic-romance",
   name: "Cinematic Romance",
   description: "A light-filled opening and an intimate final frame.",
-  tags: ["Dark", "Cinematic"],
+  tags: ["Dark"],
   built: true,
   palette: "black-tie",
   fontPairing: "romantic",
