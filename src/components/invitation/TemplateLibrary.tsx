@@ -111,7 +111,7 @@ export function TemplateLibrary({ format, project, filters, onFilters, selectedI
   ) : null;
 
   return (
-    <div className="grid min-h-0 flex-1 grid-rows-[auto_minmax(0,1fr)] bg-invite-canvas lg:grid-cols-[248px_minmax(0,1fr)_minmax(0,44%)] lg:grid-rows-1">
+    <main className="grid min-h-0 flex-1 grid-rows-[auto_minmax(0,1fr)] bg-invite-canvas lg:grid-cols-[248px_minmax(0,1fr)_minmax(0,44%)] lg:grid-rows-1">
       {/* Filters */}
       <aside aria-label="Filters" className="hidden min-h-0 overflow-y-auto border-r border-border bg-panel p-5 lg:block">
         <div className="mb-4 flex items-center justify-between">
@@ -163,7 +163,7 @@ export function TemplateLibrary({ format, project, filters, onFilters, selectedI
                     >
                       <span className={cn("relative block overflow-hidden rounded-xl border bg-panel transition-shadow", t.format === "card" ? "aspect-[5/7]" : "aspect-[4/5]", selected ? "border-primary ring-2 ring-primary" : "border-border group-hover:border-border-strong")}>
                         {built ? (
-                          <span className="pointer-events-none block size-full">
+                          <span inert className="pointer-events-none block size-full">
                             <InvitePreview project={project} inv={previewInvitation(project, t, current)} template={t} mode="static" device="mobile" stillAt={1.6} />
                           </span>
                         ) : (
@@ -209,6 +209,6 @@ export function TemplateLibrary({ format, project, filters, onFilters, selectedI
           <Btn className="mt-6 w-full" onClick={() => setSheet(false)}>Show {list.length} templates</Btn>
         </SheetContent>
       </Sheet>
-    </div>
+    </main>
   );
 }

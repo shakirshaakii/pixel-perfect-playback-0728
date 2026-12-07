@@ -178,7 +178,7 @@ export function InviteEditor({ step, onBack, onStep }: { step: 2 | 3; onBack: ()
     <div className="fixed inset-0 z-50 flex flex-col bg-invite-canvas text-foreground">
       {topBar}
       {phone ? (
-        <div className="relative flex min-h-0 flex-1 flex-col">
+        <main className="relative flex min-h-0 flex-1 flex-col">
           <div className="min-h-0 flex-1 p-3" onClick={() => select(null)}>{preview("mobile", replay, step === 2)}</div>
           {step === 2 ? (
             <nav aria-label="Tools" className="flex shrink-0 gap-2 overflow-x-auto border-t border-border bg-panel px-3 py-2.5">
@@ -206,9 +206,9 @@ export function InviteEditor({ step, onBack, onStep }: { step: 2 | 3; onBack: ()
               <div className="min-h-0 flex-1 overflow-y-auto pb-6">{panel}</div>
             </div>
           ) : null}
-        </div>
+        </main>
       ) : (
-        <div className={cn("grid min-h-0 flex-1", step === 2 ? "grid-cols-[76px_400px_minmax(0,1fr)]" : "grid-cols-[400px_minmax(0,1fr)]")}>
+        <main className={cn("grid min-h-0 flex-1", step === 2 ? "grid-cols-[76px_400px_minmax(0,1fr)]" : "grid-cols-[400px_minmax(0,1fr)]")}>
           {step === 2 ? (
             <nav aria-label="Tools" className="flex flex-col gap-1 border-r border-border bg-panel py-3">
               {tools.map((id) => {
@@ -233,7 +233,7 @@ export function InviteEditor({ step, onBack, onStep }: { step: 2 | 3; onBack: ()
             <div onClick={(e) => e.stopPropagation()}>{previewBar}</div>
             <div className="min-h-0 flex-1 px-6 pb-6">{preview(device, replay, step === 2)}</div>
           </section>
-        </div>
+        </main>
       )}
       <FullscreenPreview open={full} onClose={() => setFull(false)} title={title} showDevice={template.format === "website"} render={(dev, key) => preview(dev, key, false)} />
       {changing ? <ChangeTemplate onClose={() => setChanging(false)} /> : null}
