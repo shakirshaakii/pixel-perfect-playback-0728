@@ -54,7 +54,7 @@
 - [x] Phase 1: four website-type panels with counts, no auto-selected template, calm empty preview, secondary search/filters/sort, only built templates, category-specific sections (featured, journey, philosophy, awards, packages).
 - [x] Phase 2: name step, exactly one website per choice (double-click lock + one-minute untouched-draft reuse), owner-only websites table, My websites list (open, private preview, rename, duplicate, delete).
 - [~] Phase 3 simple editor: done — Content fields, Pages & Sections show/hide with jump, autosave 1.5 s with retry, undo/redo + Ctrl/Cmd+Z, leave warning, other-tab notice, sample chips, mobile bottom sheet. Left: Photos group and image replace/upload (needs website-assets bucket), click-to-edit in the preview, section layout variants, services add/remove/reorder.
-- [ ] Phase 4: five colour themes + Original, brand colour with contrast checks, custom_accent per website.
+- [x] Phase 4: five colour themes + Original, brand colour with contrast checks (done in the Minimal Luxury brief, stored in the website theme).
 - [ ] Phase 5: Professional Customisation (pages, sections, typography, navigation, design, features).
 - [ ] Phase 6: collections, multi-upload, gallery layouts, lightbox (website_collections, website_collection_photos).
 - [ ] Phase 7: reviews workflow (reviews, website_reviews) and the contact form saving to enquiries with honeypot and rate limit; shown in Business.
@@ -68,3 +68,12 @@
 - [ ] Phase 2 left: optional Board view; website contact form → enquiries (needs website publishing, Website Phase 7); Package and Pending amount columns arrive with Phases 3 and 6.
 - [ ] Phase 3 Packages and Proposals (public /p/:token) — next, waiting on the user's go-ahead.
 - [ ] Phases 4–10: Booking & Projects, Calendar upgrade, Money, Team, Equipment & Rentals, Marketing, Communication & Reviews.
+
+## Website Builder: Minimal Luxury redesign (colour-first editor and settings brief)
+- [x] Phase 1: calm templates page — sticky category index with scroll-spy, categories stacked, thumbnail + name cards, My websites grid with ⋯ menu.
+- [x] Phase 2: right-hand preview panel (devices, ‹ ›, Esc/backdrop), "Use template" with automatic name and no dialog.
+- [x] Phase 3: one-time "Choose your colours" sheet (five sets, Your colour with 4.5:1 safety, Original), same tiles in the editor's Colours tab.
+- [ ] Phase 4: editor shell — top bar with page switcher and Publish, icon rail (Design, Pages, Add, Media), inspector (Content, Layout, Style, Motion), click-to-edit text/buttons/images, per-device drag positions with snapping.
+- [ ] Phase 5: Design panel — fonts, buttons, spacing, corners, logo, motion, reset to template.
+- [ ] Phase 6: pages and sections — add/rename/reorder/hide/delete pages, section picker, menu editing, collections, approved reviews, contact form into enquiries.
+- [ ] Phase 7: Settings page (General, SEO, Domain, Social, Analytics, Privacy & Security with server-side password) and Publish / Update / Unpublish with a real URL.

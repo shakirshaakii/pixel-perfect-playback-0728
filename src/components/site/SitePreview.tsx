@@ -72,14 +72,27 @@ export function ConfigThumb({ config, sections = 2, className }: { config: Websi
 }
 
 /** Full template, first section to footer, scrolling inside its own frame. */
-export function SiteDevicePreview({ template, content, device, label }: { template: SiteTemplate; content: SiteContent; device: SiteDevice; label: string }) {
-  return <DeviceFrame frameKey={template.id} name={template.name} device={device} label={label}><SiteRender template={template} content={content} /></DeviceFrame>;
+export function SiteDevicePreview({ template, content, device, label, bare }: { template: SiteTemplate; content: SiteContent; device: SiteDevice; label: string; bare?: boolean }) {
+  return <DeviceFrame frameKey={template.id} name={template.name} device={device} label={label} bare={bare ?? false}><SiteRender template={template} content={content} /></DeviceFrame>;
 }
 
 /** Any rendered site in a desktop window, tablet or phone frame at its real design width. */
-export function DeviceFrame({ frameKey, name, device, label, children, scrollerId }: { frameKey: string; name: string; device: SiteDevice; label: string; children: ReactNode; scrollerId?: string }) {
+export function DeviceFrame({ frameKey, name, device, label, children, scrollerId, bare }: { frameKey: string; name: string; device: SiteDevice; label: string; children: ReactNode; scrollerId?: string; bare?: boolean }) {
   const scroller = "min-h-0 flex-1 overflow-y-auto overscroll-contain";
   const id = scrollerId ? { id: scrollerId } : {};
+  if (bare) {
+    // Soft rounded frame with no browser chrome or caption; the frame narrows to the device width.
+    const w = deviceWidth[device];
+    return (
+      <div className="flex size-full justify-center">
+        <div className="flex h-full w-full flex-col overflow-hidden rounded-[14px] border border-home-line bg-home-surface shadow-[var(--home-shadow)] transition-[max-width] duration-300 ease-out motion-reduce:transition-none" style={{ maxWidth: device === "desktop" ? "100%" : w }}>
+          <div key={`${frameKey}-${device}`} {...id} className={scroller} tabIndex={0} role="region" aria-label={`${name} ${device} preview, scrolls`}>
+            <ScaledSite width={w}>{children}</ScaledSite>
+          </div>
+        </div>
+      </div>
+    );
+  }
   if (device === "desktop") {
     return (
       <div className="flex size-full flex-col overflow-hidden rounded-xl border border-border bg-panel shadow-card">

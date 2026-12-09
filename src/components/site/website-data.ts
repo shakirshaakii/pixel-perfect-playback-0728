@@ -6,21 +6,23 @@ import { useNavigate } from "@tanstack/react-router";
 import { repos, type WebsitePatch } from "@/lib/repos";
 import type { SiteTemplate } from "@/lib/site/catalogue";
 import type { SiteContent } from "@/lib/site/sample-content";
-import { copyName, reusableDraft, tidyWebsiteName, websiteConfig, type Website } from "@/lib/site/websites";
+import { autoWebsiteName, copyName, reusableDraft, websiteConfig, type Website } from "@/lib/site/websites";
 
 export const websitesQuery = queryOptions({ queryKey: ["websites"], queryFn: () => repos.websites.list() });
 export const websiteQuery = (id: string) => queryOptions({ queryKey: ["websites", id], queryFn: () => repos.websites.get(id) });
 
-/** Creates exactly one website per choice: double clicks are ignored and a fresh untouched draft is reused. */
+/**
+ * Creates exactly one website per choice, named automatically (no naming step): double clicks
+ * are ignored and a fresh untouched draft from the same template is reused.
+ */
 export function useCreateWebsite() {
   const qc = useQueryClient();
   const navigate = useNavigate();
   const busy = useRef(false);
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const create = async (template: SiteTemplate, rawName: string, content: SiteContent) => {
-    const name = tidyWebsiteName(rawName);
-    if (busy.current || !name) return;
+  const create = async (template: SiteTemplate, studioName: string, content: SiteContent) => {
+    if (busy.current) return;
     busy.current = true;
     setPending(true);
     setError(null);
@@ -28,8 +30,7 @@ export function useCreateWebsite() {
       const list = await qc.fetchQuery({ ...websitesQuery, staleTime: 0 });
       const reuse = reusableDraft(list, template.id, Date.now());
       const site = reuse
-        ? reuse.name === name ? reuse : await repos.websites.update(reuse.id, { name })
-        : await repos.websites.create({ name, templateId: template.id, category: template.category, config: websiteConfig(template, content) });
+        ?? await repos.websites.create({ name: autoWebsiteName(studioName, template, list.map((w) => w.name)), templateId: template.id, category: template.category, config: websiteConfig(template, content) });
       qc.setQueryData(websiteQuery(site.id).queryKey, site);
       await qc.invalidateQueries({ queryKey: websitesQuery.queryKey });
       await navigate({ to: "/website/$id/edit", params: { id: site.id } });

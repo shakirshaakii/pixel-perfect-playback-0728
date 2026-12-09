@@ -27,6 +27,10 @@ export type WebsiteConfig = {
     buttonStyle: "square" | "soft" | "pill";
     radius: number;
     spacing: TemplateDNA["rhythm"];
+    /** Chosen colour set: a websiteThemes id, "custom" (own accent) or absent for the template's own colours. */
+    palette?: string;
+    /** false only on new websites until the colour step is continued or skipped; absent on older sites. */
+    colourStepDone?: boolean;
   };
   navigation: { id: string; label: string; pageId: string; sectionId: string | null }[];
   pages: WebsitePage[];

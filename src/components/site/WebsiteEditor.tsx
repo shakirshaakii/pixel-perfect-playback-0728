@@ -1,7 +1,8 @@
 /**
  * Website editor (simple mode): the saved website in the shared SiteRenderer, with a Content
  * panel and a Sections panel. Edits autosave after 1.5 s, with undo/redo.
- * Photos, Colours, Professional Customisation and Publish are later phases and are not shown.
+ * A new website first shows the one-time "Choose your colours" sheet; the same tiles stay in Colours.
+ * Photos, Professional Customisation and Publish are later phases and are not shown.
  */
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import { Link, useNavigate } from "@tanstack/react-router";
@@ -22,6 +23,9 @@ import {
 } from "@/lib/site/websites";
 import { cn } from "@/lib/utils";
 
+import { originalColours, needsColourStep, finishColourStep, type SiteColours } from "@/lib/site/themes";
+
+import { ColourStep, ColourTiles } from "./ColourChoices";
 import { SiteRenderer } from "./render/SiteRender";
 import { DeviceFrame, SiteDeviceToggle, type SiteDevice } from "./SitePreview";
 import { websiteQuery, websitesQuery } from "./website-data";
@@ -89,6 +93,8 @@ function LoadedEditor({ site }: { site: Website }) {
   const [renaming, setRenaming] = useState(false);
   const [device, setDevice] = useState<SiteDevice>("desktop");
   const [sheet, setSheet] = useState(false);
+  const [colourStep, setColourStep] = useState(() => needsColourStep(site.config));
+  const original = useMemo<SiteColours>(() => originalColours(site.templateId, site.config.theme.colours), [site.templateId, site.config.theme.colours]);
   const saved = useRef(site.config);
   const stamp = useRef(site.updatedAt);
   const latest = useRef(history.present);
@@ -169,6 +175,17 @@ function LoadedEditor({ site }: { site: Website }) {
     lastField.current = key;
     setHistory((h) => (same ? amend(h, next) : commit(h, next)));
   };
+  /** Continue keeps the chosen colours, Skip returns to the template's own; neither shows the step again. */
+  const endColourStep = (keep: boolean) => {
+    lastField.current = null;
+    setHistory((h) => {
+      const done = finishColourStep(keep ? h.present : { ...h.present, theme: { ...h.present.theme, colours: { ...original } } });
+      const { palette: _p, ...theme } = done.theme;
+      const present = keep ? done : { ...done, theme };
+      return { past: h.past.map(finishColourStep), present, future: [] };
+    });
+    setColourStep(false);
+  };
   const doUndo = () => { lastField.current = null; setHistory(undo); };
   const doRedo = () => { lastField.current = null; setHistory(redo); };
 
@@ -216,7 +233,7 @@ function LoadedEditor({ site }: { site: Website }) {
     : <span className="inline-flex items-center gap-1 text-xs text-text-secondary">{state === "saved" ? <><Check aria-hidden="true" className="size-3.5" />Saved</> : <><Loader2 aria-hidden="true" className="size-3.5 animate-spin" />Saving…</>}</span>;
 
   const wide = useWide();
-  const panel = <EditorPanel config={config} onChange={change} onJump={(id) => { setSheet(false); jumpTo(id); }} />;
+  const panel = <EditorPanel config={config} original={original} onChange={change} onJump={(id) => { setSheet(false); jumpTo(id); }} />;
 
   return (
     <EditorFrame>
@@ -262,6 +279,7 @@ function LoadedEditor({ site }: { site: Website }) {
         <div className="md:hidden"><SiteDeviceToggle device={device} onChange={setDevice} /></div>
         <Btn className="min-h-12" onClick={() => setSheet(true)}>Edit content</Btn>
       </div>
+      {colourStep ? <ColourStep config={config} original={original} onChange={(next, key) => change(key, next)} onContinue={() => endColourStep(true)} onSkip={() => endColourStep(false)} /> : null}
       <Sheet open={sheet && !wide} onOpenChange={setSheet}>
         <DrawerContent className="z-[80] max-h-[85vh]">
           <DrawerTitle className="px-4 pt-2 text-base font-medium">Edit website</DrawerTitle>
@@ -281,15 +299,15 @@ function jumpTo(sectionId: string) {
   el.animate([{ outline: "3px solid var(--home-bronze)", outlineOffset: "-3px" }, { outline: "3px solid transparent", outlineOffset: "-3px" }], { duration: 1400 });
 }
 
-function EditorPanel({ config, onChange, onJump }: { config: WebsiteConfig; onChange: (key: string, next: WebsiteConfig) => void; onJump: (sectionId: string) => void }) {
+function EditorPanel({ config, original, onChange, onJump }: { config: WebsiteConfig; original: SiteColours; onChange: (key: string, next: WebsiteConfig) => void; onJump: (sectionId: string) => void }) {
   const sample = useMemo(() => sampleSiteContent(), []);
-  const [tab, setTab] = useState<"content" | "sections">("content");
+  const [tab, setTab] = useState<"content" | "colours" | "sections">("content");
   const home = config.pages[0];
   const sections = config.sections.filter((s) => home?.sections.includes(s.id) ?? true);
   return (
     <div>
       <div role="tablist" aria-label="Editor panels" className="sticky top-0 z-[1] flex gap-1 border-b border-border bg-panel px-3 py-2">
-        {([["content", "Content"], ["sections", "Pages & Sections"]] as const).map(([id, label]) => (
+        {([["content", "Content"], ["colours", "Colours"], ["sections", "Sections"]] as const).map(([id, label]) => (
           <button key={id} type="button" role="tab" aria-selected={tab === id} onClick={() => setTab(id)} className={cn("min-h-10 flex-1 rounded-full px-3 text-sm focus-visible:outline-2 focus-visible:outline-ring", tab === id ? "bg-home-bronze-soft font-medium text-home-ink" : "text-text-secondary hover:bg-selected")}>{label}</button>
         ))}
       </div>
@@ -321,6 +339,10 @@ function EditorPanel({ config, onChange, onJump }: { config: WebsiteConfig; onCh
               </div>
             </fieldset>
           ))}
+        </div>
+      ) : tab === "colours" ? (
+        <div className="p-4">
+          <ColourTiles config={config} original={original} onChange={(next, key) => onChange(key, next)} className="flex-wrap overflow-visible" />
         </div>
       ) : (
         <div className="p-4">

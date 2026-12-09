@@ -37,9 +37,27 @@ export function suggestedWebsiteName(studioName: string, template: SiteTemplate)
   return tidyWebsiteName(studioName) || `${template.name} website`;
 }
 
+/**
+ * The automatic name for a new website (no naming step): "{studio} website" when the Studio
+ * Profile has a name, else "{template} website"; " 2", " 3"… when that name is already used.
+ */
+export function autoWebsiteName(studioName: string, template: SiteTemplate, taken: string[]): string {
+  const studio = tidyWebsiteName(studioName);
+  const base = tidyWebsiteName(`${studio || template.name} website`);
+  const used = new Set(taken.map((n) => n.trim().toLowerCase()));
+  if (!used.has(base.toLowerCase())) return base;
+  for (let n = 2; ; n++) {
+    const next = `${base.slice(0, WEBSITE_NAME_MAX - String(n).length - 1)} ${n}`;
+    if (!used.has(next.toLowerCase())) return next;
+  }
+}
+
 /** A new website's starting copy: the template config with the given content, never shared with the catalogue. */
 export function websiteConfig(template: SiteTemplate, content: SiteContent): WebsiteConfig {
-  return templateConfig(template, content);
+  const config = templateConfig(template, content);
+  // New websites open with the one-time "Choose your colours" step.
+  config.theme.colourStepDone = false;
+  return config;
 }
 
 export function isUntouched(w: Website): boolean {

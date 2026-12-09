@@ -1,413 +1,251 @@
 /**
- * Website entry: four website-type panels, a compact template grid on the left and a large
- * scrolling live preview on the right. Previewing never creates a site; "Use this template"
- * asks for a name and creates exactly one website.
+ * Website entry (minimal luxury): one calm page of templates stacked by category with a sticky
+ * category index, or the photographer's own websites. Clicking a template slides the full
+ * preview in from the right; "Use template" creates exactly one website and opens the editor.
  */
-import { useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent as ReactKeyboardEvent, type ReactNode } from "react";
-import { Briefcase, Check, Images, LayoutTemplate, Loader2, SlidersHorizontal, UserRound, X, type LucideIcon } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import * as Dialog from "@radix-ui/react-dialog";
 import { useQuery } from "@tanstack/react-query";
+import { ArrowLeft, ChevronLeft, ChevronRight, Loader2, Monitor, Smartphone, Tablet, X } from "lucide-react";
 
-import { IconBtn, StudioTopBar } from "@/components/invitation/StudioChrome";
-import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
-import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
-import { Btn, Chip, inputStyles, SearchField } from "@/components/workspace/kit";
+import { IconBtn } from "@/components/invitation/StudioChrome";
 import { useWorkspace } from "@/components/workspace/WorkspaceStore";
-import {
-  activeSiteFilterCount,
-  emptySiteFilters,
-  filterSiteTemplates,
-  siteCategories,
-  siteCategoryCopy,
-  siteFilterGroups,
-  siteSortOptions,
-  sortSiteTemplates,
-  templatesInCategory,
-  type SiteCategory,
-  type SiteFilterKey,
-  type SiteFilters,
-  type SiteSort,
-  type SiteTemplate,
-} from "@/lib/site/catalogue";
-import { galleryById, heroById, navById, sitePaletteById, siteTypeById } from "@/lib/site/dna";
+import { siteCategories, templatesInCategory, type SiteCategory, type SiteTemplate } from "@/lib/site/catalogue";
 import type { SiteContent } from "@/lib/site/sample-content";
-import { suggestedWebsiteName, WEBSITE_NAME_MAX } from "@/lib/site/websites";
 import { cn } from "@/lib/utils";
 
 import { MyWebsites } from "./MyWebsites";
-import { SiteDevicePreview, SiteDeviceToggle, SiteThumb, useSampleContent, type SiteDevice } from "./SitePreview";
+import { SiteDevicePreview, SiteThumb, useSampleContent, type SiteDevice } from "./SitePreview";
 import { useCreateWebsite, websitesQuery } from "./website-data";
 
-export const categoryIcon: Record<SiteCategory, LucideIcon> = { business: Briefcase, portfolio: Images, "one-page": LayoutTemplate, brand: UserRound };
+const reduceMotion = () => typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+const sectionId = (c: SiteCategory) => `templates-${c}`;
 
-function FilterGroups({ filters, onChange }: { filters: SiteFilters; onChange: (f: SiteFilters) => void }) {
-  const toggle = (key: SiteFilterKey, value: string) => {
-    const list = filters[key];
-    onChange({ ...filters, [key]: list.includes(value) ? list.filter((v) => v !== value) : [...list, value] });
-  };
-  return (
-    <div className="space-y-4">
-      {siteFilterGroups.map((g) => (
-        <fieldset key={g.key}>
-          <legend className="mb-2 text-xs font-medium text-text-secondary">{g.label}{filters[g.key].length ? <span className="ml-1.5 text-accent-text">· {filters[g.key].length}</span> : null}</legend>
-          <div className="flex flex-wrap gap-1.5">
-            {g.values.map((v) => <Chip key={v} active={filters[g.key].includes(v)} onClick={() => toggle(g.key, v)}>{v}</Chip>)}
-          </div>
-        </fieldset>
-      ))}
-    </div>
-  );
-}
-
-function Dna({ t }: { t: SiteTemplate }) {
-  const parts = [
-    ["Hero", heroById(t.dna.hero).name],
-    ["Navigation", navById(t.dna.nav).name],
-    ["Gallery", galleryById(t.dna.gallery).name],
-    ["Colours", sitePaletteById(t.dna.palette).name],
-    ["Type", siteTypeById(t.dna.type).name],
-  ];
-  return (
-    <dl className="flex flex-wrap gap-x-5 gap-y-1 text-xs">
-      {parts.map(([k, v]) => (
-        <div key={k} className="flex gap-1.5"><dt className="text-text-muted">{k}</dt><dd className="text-text-secondary">{v}</dd></div>
-      ))}
-    </dl>
-  );
-}
-
-/** Larger hover preview, drawn beside the tile so the grid never moves. */
-function HoverPeek({ peek, content }: { peek: { t: SiteTemplate; x: number; y: number } | null; content: SiteContent }) {
-  if (!peek) return null;
-  return (
-    <div className="pointer-events-none fixed z-[80] w-[440px] overflow-hidden rounded-xl border border-border bg-panel shadow-[0_24px_60px_-20px_rgba(41,39,34,.4)]" style={{ left: peek.x, top: peek.y }} aria-hidden="true">
-      <SiteThumb template={peek.t} content={content} sections={3} className="h-[300px]" />
-      <p className="border-t border-border px-3 py-2 text-[13px] text-foreground">{peek.t.name}</p>
-    </div>
-  );
-}
-
-function FullscreenSite({ t, content, onClose, action }: { t: SiteTemplate; content: SiteContent; onClose: () => void; action: ReactNode }) {
-  const [device, setDevice] = useState<SiteDevice>("desktop");
+/** Renders the real thumbnail only once it nears the screen; a quiet skeleton until then. */
+function LazyThumb({ template, content }: { template: SiteTemplate; content: SiteContent }) {
+  const ref = useRef<HTMLSpanElement>(null);
+  const [near, setNear] = useState(false);
   useEffect(() => {
-    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") onClose(); };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [onClose]);
+    const el = ref.current;
+    if (!el || near) return;
+    const io = new IntersectionObserver((entries) => { if (entries.some((e) => e.isIntersecting)) setNear(true); }, { rootMargin: "600px 0px" });
+    io.observe(el);
+    return () => io.disconnect();
+  }, [near]);
   return (
-    <div role="dialog" aria-modal="true" aria-label={`${t.name} preview`} className="fixed inset-0 z-[70] flex flex-col bg-invite-canvas">
-      <div className="flex h-14 shrink-0 items-center justify-between gap-3 border-b border-border bg-panel px-3">
-        <p className="min-w-0 truncate text-sm text-text-secondary">Preview · <span className="text-foreground">{t.name}</span></p>
-        <div className="flex items-center gap-2">
-          <SiteDeviceToggle device={device} onChange={setDevice} />
-          {action}
-          <IconBtn label="Close preview" onClick={onClose}><X className="size-5" strokeWidth={1.5} aria-hidden="true" /></IconBtn>
-        </div>
-      </div>
-      <div className="min-h-0 flex-1 p-3 sm:p-6">
-        <SiteDevicePreview template={t} content={content} device={device} label={`${t.name} · sample preview`} />
-      </div>
+    <span ref={ref} className="absolute inset-0 block">
+      {near ? (
+        <span className="block size-full origin-center transition-transform duration-[400ms] ease-out group-hover:scale-[1.02] group-has-[:focus-visible]:scale-[1.02] motion-reduce:transition-none">
+          <SiteThumb template={template} content={content} sections={2} className="size-full" />
+        </span>
+      ) : <span className="block size-full animate-pulse bg-home-line/50 motion-reduce:animate-none" aria-hidden="true" />}
+    </span>
+  );
+}
+
+function TemplateCard({ template, content, onOpen }: { template: SiteTemplate; content: SiteContent; onOpen: () => void }) {
+  return (
+    <li className="group relative">
+      <span className="pointer-events-none relative block aspect-[4/3] overflow-hidden rounded-[14px] bg-home-surface">
+        <LazyThumb template={template} content={content} />
+        <span aria-hidden="true" className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 rounded-full bg-home-scrim-strong px-4 py-1.5 text-[13px] uppercase tracking-[0.14em] text-home-on-bronze opacity-0 transition-opacity duration-300 group-hover:opacity-100 group-has-[:focus-visible]:opacity-100 motion-reduce:transition-none">
+          Preview
+        </span>
+      </span>
+      {/* The button's ::before covers the card; the thumbnail stays outside it because renders hold their own links. */}
+      <button type="button" onClick={onOpen} aria-haspopup="dialog" aria-label={`Preview ${template.name}`} className="mt-4 block w-full truncate text-left font-display text-[18px] leading-tight text-home-ink outline-hidden before:absolute before:inset-0 before:rounded-[14px] focus-visible:before:outline-2 focus-visible:before:outline-offset-4 focus-visible:before:outline-home-bronze">
+        {template.name}
+      </button>
+    </li>
+  );
+}
+
+/** Text-only category index: smooth-scrolls to a category and follows the scroll. */
+function CategoryIndex({ active, scrolled }: { active: SiteCategory; scrolled: boolean }) {
+  const go = (c: SiteCategory) => document.getElementById(sectionId(c))?.scrollIntoView({ behavior: reduceMotion() ? "auto" : "smooth", block: "start" });
+  return (
+    <div className={cn("sticky top-0 z-20 -mx-6 bg-home-sidebar px-6 transition-[border-color] duration-200 md:-mx-14 md:px-14", scrolled ? "border-b border-home-line" : "border-b border-transparent")}>
+      <nav aria-label="Template categories" className="mx-auto max-w-[1240px]">
+        <ul className="-mx-1 flex gap-8 overflow-x-auto px-1 py-4 [scrollbar-width:none]">
+          {siteCategories.map((c) => {
+            const on = c.id === active;
+            return (
+              <li key={c.id} className="shrink-0">
+                <a
+                  href={`#${sectionId(c.id)}`}
+                  onClick={(e) => { e.preventDefault(); go(c.id); }}
+                  aria-current={on ? "true" : undefined}
+                  className={cn("inline-block whitespace-nowrap border-b pb-1 text-[13px] uppercase tracking-[0.14em] transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-home-bronze", on ? "border-home-ink text-home-ink" : "border-transparent text-home-ink-muted hover:text-home-ink")}
+                >
+                  {c.name}
+                </a>
+              </li>
+            );
+          })}
+        </ul>
+      </nav>
     </div>
   );
 }
 
-/** Four equal website-type panels with radio-group keyboard behaviour (arrow keys move and select). */
-function CategoryPanels({ category, onCategory, content }: { category: SiteCategory; onCategory: (c: SiteCategory) => void; content: SiteContent }) {
-  const refs = useRef<(HTMLButtonElement | null)[]>([]);
-  const onKey = (e: ReactKeyboardEvent, index: number) => {
-    const step = e.key === "ArrowRight" || e.key === "ArrowDown" ? 1 : e.key === "ArrowLeft" || e.key === "ArrowUp" ? -1 : 0;
-    if (!step) return;
-    e.preventDefault();
-    const next = (index + step + siteCategories.length) % siteCategories.length;
-    const cat = siteCategories[next];
-    if (!cat) return;
-    onCategory(cat.id);
-    refs.current[next]?.focus();
-  };
+const devices: { id: SiteDevice; label: string; Icon: typeof Monitor }[] = [
+  { id: "desktop", label: "Desktop", Icon: Monitor },
+  { id: "tablet", label: "Tablet", Icon: Tablet },
+  { id: "mobile", label: "Mobile", Icon: Smartphone },
+];
+
+export function DeviceIcons({ device, onChange }: { device: SiteDevice; onChange: (d: SiteDevice) => void }) {
   return (
-    <div role="radiogroup" aria-label="Website type" className="-mx-3 flex snap-x snap-mandatory gap-3 overflow-x-auto px-3 pb-1 sm:mx-0 sm:grid sm:grid-cols-2 sm:overflow-visible sm:px-0 sm:pb-0 xl:grid-cols-4">
-      {siteCategories.map((c, i) => {
-        const on = c.id === category;
-        const copy = siteCategoryCopy[c.id];
-        const Icon = categoryIcon[c.id];
-        const list = templatesInCategory(c.id);
-        const sample = list[0];
-        return (
-          <div
-            key={c.id}
-            className={cn(
-              "relative grid w-[260px] shrink-0 snap-start grid-cols-[minmax(0,1fr)_88px] gap-3 rounded-xl border p-3 transition-[transform,border-color,background-color] duration-150 has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-ring sm:w-auto",
-              on ? "border-home-bronze bg-home-bronze-soft" : "border-home-line bg-home-surface hover:-translate-y-px hover:border-home-line-hover",
-            )}
-          >
-            {/* The radio covers the whole panel; the thumbnail sits beside it so no button holds another. */}
-            <button
-              ref={(el) => { refs.current[i] = el; }}
-              type="button"
-              role="radio"
-              aria-checked={on}
-              aria-label={`${copy.title}. ${copy.promise} ${list.length} templates`}
-              tabIndex={on ? 0 : -1}
-              onClick={() => onCategory(c.id)}
-              onKeyDown={(e) => onKey(e, i)}
-              className="min-w-0 text-left outline-hidden before:absolute before:inset-0 before:rounded-xl"
-            >
-              <span className="flex items-center gap-2">
-                <Icon aria-hidden="true" className="size-4 shrink-0 text-home-bronze" strokeWidth={1.5} />
-                <span className="truncate text-sm font-medium text-home-ink">{copy.title}</span>
-              </span>
-              <span className="mt-1 block text-[13px] leading-snug text-home-ink">{copy.promise}</span>
-              <span className="mt-1 hidden text-xs leading-snug text-home-ink-muted 2xl:block">{copy.forWho}</span>
-              <span className="mt-1.5 block text-xs text-home-ink-muted">{list.length} templates</span>
-            </button>
-            <span className="pointer-events-none relative block h-[66px] self-center overflow-hidden rounded-md border border-home-line bg-home-surface">
-              {sample ? <SiteThumb template={sample} content={content} sections={1} /> : null}
-            </span>
-            {on ? <span className="pointer-events-none absolute right-2 top-2 grid size-5 place-items-center rounded-full bg-home-bronze text-home-on-bronze"><Check aria-hidden="true" className="size-3" /></span> : null}
-          </div>
-        );
-      })}
+    <div role="group" aria-label="Preview size" className="flex items-center gap-0.5">
+      {devices.map(({ id, label, Icon }) => (
+        <IconBtn key={id} label={`${label} preview`} pressed={device === id} onClick={() => onChange(id)} className="size-10 rounded-full">
+          <Icon className={cn("size-[18px]", device === id ? "text-home-ink" : "text-home-ink-muted")} strokeWidth={1.4} aria-hidden="true" />
+        </IconBtn>
+      ))}
     </div>
   );
 }
 
-/** "Use this template" with its small inline name step. Disabled (with a reason) until a template is chosen. */
-function UseTemplate({ template, content, compact }: { template: SiteTemplate | null; content: SiteContent; compact?: boolean }) {
+/** Full template preview sliding in from the right, with device sizes, ‹ › browsing and "Use template". */
+function PreviewPanel({ list, index, onIndex, onClose, content }: { list: SiteTemplate[]; index: number | null; onIndex: (i: number) => void; onClose: () => void; content: SiteContent }) {
   const { profile } = useWorkspace();
   const { create, pending, error } = useCreateWebsite();
-  const [open, setOpen] = useState(false);
-  const [name, setName] = useState("");
-  const [touched, setTouched] = useState(false);
-  const button = "ml-1 inline-flex min-h-10 shrink-0 items-center gap-2 whitespace-nowrap rounded-full bg-primary px-5 text-sm font-medium text-primary-foreground hover:bg-accent-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring";
-  if (!template) {
-    return (
-      <TooltipProvider delayDuration={150}>
-      <Tooltip>
-        <TooltipTrigger asChild>
-          <span tabIndex={0} className="rounded-full focus-visible:outline-2 focus-visible:outline-ring">
-            <button type="button" disabled aria-describedby="use-template-hint" className={cn(button, "pointer-events-none opacity-45")}>Use this template</button>
-          </span>
-        </TooltipTrigger>
-        <TooltipContent id="use-template-hint" className="z-[90]">Choose a template first</TooltipContent>
-      </Tooltip>
-      </TooltipProvider>
-    );
-  }
-  const empty = touched && !name.trim();
-  return (
-    <Popover open={open} onOpenChange={(o) => { setOpen(o); if (o) { setName(suggestedWebsiteName(profile.name, template)); setTouched(false); } }}>
-      <PopoverTrigger asChild>
-        <button type="button" className={button}>{compact ? "Use" : "Use this template"}</button>
-      </PopoverTrigger>
-      <PopoverContent align="end" className="z-[90] w-[320px] rounded-2xl border-border p-4 text-foreground">
-        <form
-          noValidate
-          onSubmit={(e) => { e.preventDefault(); setTouched(true); if (name.trim()) void create(template, name, content); }}
-        >
-          <label htmlFor="website-name" className="text-sm font-medium">Name your website</label>
-          <p className="mt-0.5 text-xs text-text-secondary">Only you see this name. You can change it later.</p>
-          <input
-            id="website-name"
-            autoFocus
-            value={name}
-            maxLength={WEBSITE_NAME_MAX}
-            onChange={(e) => setName(e.target.value)}
-            onBlur={() => setTouched(true)}
-            aria-invalid={empty}
-            aria-describedby={empty ? "website-name-error" : undefined}
-            className={cn(inputStyles, "mt-2")}
-          />
-          {empty ? <p id="website-name-error" className="mt-1.5 text-xs text-destructive">Enter a name for your website.</p> : null}
-          {error ? <p role="alert" className="mt-1.5 text-xs text-destructive">{error}</p> : null}
-          <div className="mt-4 flex justify-end gap-2">
-            <Btn type="button" variant="ghost" onClick={() => setOpen(false)}>Cancel</Btn>
-            <Btn type="submit" disabled={pending}>{pending ? <><Loader2 aria-hidden="true" className="size-4 animate-spin" />Creating…</> : `Create with ${template.name}`}</Btn>
-          </div>
-        </form>
-      </PopoverContent>
-    </Popover>
-  );
-}
-
-function PreviewEmpty() {
-  return (
-    <div className="grid size-full place-items-center rounded-xl border border-dashed border-home-line bg-home-surface/60 p-8 text-center">
-      <div>
-        <div className="flex justify-center gap-3" aria-hidden="true">
-          {siteCategories.map((c) => { const Icon = categoryIcon[c.id]; return <span key={c.id} className="grid size-10 place-items-center rounded-full bg-home-bronze-soft text-home-bronze"><Icon className="size-4" strokeWidth={1.5} /></span>; })}
-        </div>
-        <p className="mt-5 font-display text-[28px] leading-tight text-home-ink">Choose a template to preview the full website</p>
-        <p className="mx-auto mt-2 max-w-[420px] text-sm text-home-ink-muted">Pick any design on the left. Its complete website appears here, ready to scroll and click through.</p>
-      </div>
-    </div>
-  );
-}
-
-export function WebsiteLibrary({ view, category, filters, selectedId, onView, onCategory, onFilters, onSelect, onBack }: {
-  view: "templates" | "mine";
-  category: SiteCategory;
-  filters: SiteFilters;
-  selectedId: string | null;
-  onView: (v: "templates" | "mine") => void;
-  onCategory: (c: SiteCategory) => void;
-  onFilters: (f: SiteFilters) => void;
-  onSelect: (id: string | null) => void;
-  onBack: () => void;
-}) {
-  const content = useSampleContent();
-  const sites = useQuery(websitesQuery);
   const [device, setDevice] = useState<SiteDevice>("desktop");
-  const [fullscreen, setFullscreen] = useState(false);
-  const [peek, setPeek] = useState<{ t: SiteTemplate; x: number; y: number } | null>(null);
-  const peekTimer = useRef<number | undefined>(undefined);
-  const grid = useRef<HTMLDivElement>(null);
-  const scrollByCat = useRef<Partial<Record<SiteCategory, number>>>({});
-
-  const all = templatesInCategory(category);
-  const list = sortSiteTemplates(filterSiteTemplates(all, filters), filters.sort);
-  // Nothing is selected until the photographer chooses a template.
-  const focus = all.find((t) => t.id === selectedId) ?? null;
-  const active = activeSiteFilterCount(filters);
-  const cat = siteCategories.find((c) => c.id === category)!;
-  const copy = siteCategoryCopy[category];
-
-  useLayoutEffect(() => {
-    if (grid.current) grid.current.scrollTop = scrollByCat.current[category] ?? 0;
-  }, [category]);
-  useEffect(() => () => window.clearTimeout(peekTimer.current), []);
-
-  const hidePeek = () => { window.clearTimeout(peekTimer.current); setPeek(null); };
-  const showPeek = (t: SiteTemplate, el: HTMLElement) => {
-    if (!window.matchMedia("(hover: hover) and (pointer: fine)").matches) return;
-    window.clearTimeout(peekTimer.current);
-    peekTimer.current = window.setTimeout(() => {
-      const r = el.getBoundingClientRect();
-      const w = 440, h = 336, gap = 12;
-      const x = r.right + gap + w < window.innerWidth ? r.right + gap : Math.max(8, r.left - gap - w);
-      const y = Math.min(Math.max(72, r.top - 40), window.innerHeight - h - 8);
-      setPeek({ t, x, y });
-    }, 450);
-  };
-
-  const choose = (t: SiteTemplate) => {
-    hidePeek();
-    onSelect(t.id);
-    if (!window.matchMedia("(min-width: 1024px)").matches) setFullscreen(true);
-  };
-
-  const reset = () => onFilters({ ...emptySiteFilters, sort: filters.sort });
-  const mineCount = sites.data?.length ?? 0;
-
-  const tabs = (
-    <div role="tablist" aria-label="Website" className="inline-flex rounded-full border border-border bg-panel p-1">
-      {([["templates", "Templates"], ["mine", mineCount ? `My websites (${mineCount})` : "My websites"]] as const).map(([id, label]) => (
-        <button key={id} type="button" role="tab" aria-selected={view === id} onClick={() => onView(id)} className={cn("min-h-8 rounded-full px-3.5 text-sm focus-visible:outline-2 focus-visible:outline-ring", view === id ? "bg-home-bronze-soft font-medium text-home-ink" : "text-text-secondary hover:text-foreground")}>{label}</button>
-      ))}
-    </div>
-  );
-
+  const template = index === null ? null : list[index] ?? null;
+  const category = template ? siteCategories.find((c) => c.id === template.category)?.name : "";
+  const arrow = "grid size-10 place-items-center rounded-full border border-home-line text-home-ink transition-colors hover:border-home-line-hover disabled:opacity-35 focus-visible:outline-2 focus-visible:outline-home-bronze";
   return (
-    <div className="fixed inset-0 z-50 flex flex-col bg-invite-canvas text-foreground">
-      <StudioTopBar
-        title="Studio website"
-        subtitle={view === "mine" ? "Your saved websites" : "Template previews · Sample wedding photography"}
-        status={view === "mine" ? "websites" : "preview"}
-        stepLabel={tabs}
-        onBack={onBack}
-        backLabel="Back to workspace"
-        {...(focus && view === "templates" ? { onPreview: () => setFullscreen(true) } : {})}
-        action={view === "templates" ? <UseTemplate template={focus} content={content} /> : null}
-      />
-      <div className="flex justify-center border-b border-border bg-panel py-2 md:hidden">{tabs}</div>
-
-      {view === "mine" ? (
-        <MyWebsites query={sites} onChooseTemplate={() => onView("templates")} />
-      ) : (
-        <>
-          <div className="shrink-0 space-y-2.5 border-b border-border bg-panel px-3 pb-2.5 pt-3 sm:px-4">
-            <CategoryPanels category={category} onCategory={(c) => { hidePeek(); onCategory(c); }} content={content} />
-            <div className="grid gap-2 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-center">
-              <p key={category} className="animate-in fade-in text-[13px] leading-snug text-home-ink-muted duration-150" aria-live="polite">
-                <span className="font-medium text-home-ink">{copy.title}.</span> {copy.explain}
-              </p>
-              <div className="flex items-center gap-1.5 lg:justify-end">
-                <SearchField value={filters.q} onChange={(q) => onFilters({ ...filters, q })} label="Search templates" placeholder="Search templates" className="min-w-0 flex-1 lg:w-[220px] lg:flex-none [&_input]:h-9 [&_input]:text-[13px]" />
-                <Popover>
-                  <PopoverTrigger asChild>
-                    <button type="button" aria-label={active ? `Filters, ${active} active` : "Filters"} className={cn("inline-flex min-h-9 shrink-0 items-center gap-1.5 rounded-full border px-3 text-[13px] hover:bg-selected focus-visible:outline-2 focus-visible:outline-ring", active ? "border-primary bg-selected text-foreground" : "border-border bg-panel text-text-secondary")}>
-                      <SlidersHorizontal aria-hidden="true" className="size-3.5" /><span className="hidden sm:inline">Filters</span>{active ? <span className="text-accent-text">· {active}</span> : null}
-                    </button>
-                  </PopoverTrigger>
-                  <PopoverContent align="end" className="ds-glass w-[340px] rounded-2xl border-border p-4 text-foreground">
-                    <div className="mb-3 flex items-center justify-between">
-                      <p className="text-sm font-medium">Filters</p>
-                      {active ? <button type="button" onClick={reset} className="min-h-9 text-[13px] text-accent-text hover:underline">Reset filters</button> : null}
-                    </div>
-                    <FilterGroups filters={filters} onChange={onFilters} />
-                  </PopoverContent>
-                </Popover>
-                <label className="sr-only" htmlFor="site-sort">Sort templates</label>
-                <select id="site-sort" value={filters.sort} onChange={(e) => onFilters({ ...filters, sort: e.target.value as SiteSort })} className="h-9 shrink-0 rounded-full border border-border bg-panel px-3 text-[13px] text-text-secondary focus-visible:outline-2 focus-visible:outline-ring">
-                  {siteSortOptions.map((o) => <option key={o.id} value={o.id}>{o.label}</option>)}
-                </select>
+    <Dialog.Root open={!!template} onOpenChange={(o) => { if (!o && !pending) onClose(); }}>
+      <Dialog.Portal>
+        <Dialog.Overlay className="fixed inset-0 z-[70] bg-home-scrim duration-[280ms] data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:animate-in data-[state=open]:fade-in-0 motion-reduce:animate-none" />
+        {template ? (
+          <Dialog.Content
+            aria-describedby={undefined}
+            className="fixed inset-y-0 right-0 z-[71] flex w-full flex-col bg-home-sidebar shadow-[var(--home-shadow-lift)] outline-hidden duration-[280ms] ease-out data-[state=closed]:animate-out data-[state=closed]:slide-out-to-right data-[state=open]:animate-in data-[state=open]:slide-in-from-right motion-reduce:animate-none md:w-[min(920px,64vw)] md:min-w-[640px]"
+          >
+            <header className="grid shrink-0 grid-cols-[minmax(0,1fr)_auto] items-center gap-3 border-b border-home-line px-5 py-3 md:px-8">
+              <div className="min-w-0">
+                <Dialog.Title className="truncate font-display text-[24px] leading-tight text-home-ink">{template.name}</Dialog.Title>
+                <p className="text-[11px] uppercase tracking-[0.14em] text-home-ink-muted">{category}</p>
               </div>
+              <div className="flex items-center gap-1">
+                <span className="hidden sm:block"><DeviceIcons device={device} onChange={setDevice} /></span>
+                <Dialog.Close asChild>
+                  <button type="button" aria-label="Close preview" className="ml-1 grid size-10 place-items-center rounded-full text-home-ink hover:bg-home-nav-hover focus-visible:outline-2 focus-visible:outline-home-bronze"><X className="size-5" strokeWidth={1.4} aria-hidden="true" /></button>
+                </Dialog.Close>
+              </div>
+            </header>
+            <div className="min-h-0 flex-1 p-4 md:p-6">
+              <SiteDevicePreview template={template} content={content} device={device} label={template.name} bare />
             </div>
-          </div>
+            <footer className="flex shrink-0 items-center justify-between gap-3 border-t border-home-line px-5 py-3 md:px-8">
+              <div className="flex items-center gap-2">
+                <button type="button" aria-label="Previous template" disabled={index === 0 || pending} onClick={() => index !== null && onIndex(index - 1)} className={arrow}><ChevronLeft className="size-4" strokeWidth={1.5} aria-hidden="true" /></button>
+                <button type="button" aria-label="Next template" disabled={index === list.length - 1 || pending} onClick={() => index !== null && onIndex(index + 1)} className={arrow}><ChevronRight className="size-4" strokeWidth={1.5} aria-hidden="true" /></button>
+              </div>
+              <div className="flex min-w-0 items-center gap-3">
+                {error ? <p role="alert" className="hidden min-w-0 truncate text-[13px] text-destructive sm:block">{error}</p> : null}
+                <button
+                  type="button"
+                  onClick={() => void create(template, profile.name, content)}
+                  disabled={pending}
+                  aria-busy={pending}
+                  className="inline-flex h-12 shrink-0 items-center gap-2 rounded-[14px] bg-home-bronze px-7 text-[15px] font-medium text-home-on-bronze transition-opacity hover:opacity-90 disabled:cursor-wait focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-home-bronze"
+                >
+                  {pending ? <Loader2 className="size-4 animate-spin" aria-hidden="true" /> : null}
+                  Use template
+                </button>
+              </div>
+            </footer>
+            {error ? <p role="alert" className="px-5 pb-3 text-[13px] text-destructive sm:hidden">{error}</p> : null}
+          </Dialog.Content>
+        ) : null}
+      </Dialog.Portal>
+    </Dialog.Root>
+  );
+}
 
-          <main className="grid min-h-0 flex-1 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
-            <section id="site-template-grid" aria-label={`${cat.long} templates`} className="flex min-h-0 flex-col">
-              <div className="flex min-h-9 shrink-0 items-center justify-between gap-3 px-4 pt-2 text-xs text-text-secondary">
-                <span aria-live="polite">{list.length === all.length ? `${all.length} templates` : `${list.length} of ${all.length} matching`} · {cat.structure}</span>
-                {active || filters.q ? <button type="button" onClick={reset} className="min-h-9 shrink-0 text-accent-text hover:underline">Clear all</button> : null}
-              </div>
-              <div ref={grid} onScroll={(e) => { scrollByCat.current[category] = e.currentTarget.scrollTop; hidePeek(); }} onMouseLeave={hidePeek} className="min-h-0 flex-1 overflow-y-auto px-4 pb-6 pt-2">
-                {list.length ? (
-                  <ul className="grid grid-cols-2 gap-x-3 gap-y-4 sm:grid-cols-3 lg:grid-cols-[repeat(auto-fill,minmax(150px,1fr))]">
-                    {list.map((t) => {
-                      const selected = focus?.id === t.id;
-                      return (
-                        <li key={t.id} className="group relative has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-ring">
-                          <span className={cn("pointer-events-none relative block aspect-[4/3] overflow-hidden rounded-lg border bg-panel transition-[border-color,box-shadow] duration-150", selected ? "border-home-bronze ring-2 ring-home-bronze" : "border-border group-hover:border-border-strong")}>
-                            <SiteThumb template={t} content={content} />
-                            {selected ? <span className="absolute right-1.5 top-1.5 grid size-5 place-items-center rounded-full bg-home-bronze text-home-on-bronze"><Check aria-hidden="true" className="size-3" /></span> : null}
-                          </span>
-                          {/* The button's hit area covers the thumbnail too; the thumbnail stays outside it. */}
-                          <button type="button" onClick={() => choose(t)} onMouseEnter={(e) => showPeek(t, e.currentTarget)} onMouseLeave={hidePeek} aria-pressed={selected} aria-label={t.name} className="mt-1.5 block w-full truncate text-left text-[13px] text-foreground outline-hidden before:absolute before:inset-0">
-                            {t.name}
-                          </button>
-                        </li>
-                      );
-                    })}
-                  </ul>
-                ) : (
-                  <div className="grid place-items-center py-16 text-center">
-                    <p className="font-display text-[28px] text-foreground">No templates match</p>
-                    <p className="mt-1 text-sm text-text-secondary">Try fewer filters or a different word.</p>
-                    <Btn variant="secondary" className="mt-5" onClick={reset}>Reset filters</Btn>
-                  </div>
-                )}
-              </div>
+function TemplatesView({ content }: { content: SiteContent }) {
+  const [active, setActive] = useState<SiteCategory>("business");
+  const [scrolled, setScrolled] = useState(false);
+  const [open, setOpen] = useState<{ category: SiteCategory; index: number } | null>(null);
+  const sentinel = useRef<HTMLDivElement>(null);
+
+  // Scroll-spy: the category whose section crosses the upper third of the screen is active.
+  useEffect(() => {
+    const els = siteCategories.map((c) => document.getElementById(sectionId(c.id))).filter((e): e is HTMLElement => !!e);
+    const io = new IntersectionObserver((entries) => {
+      const hit = entries.filter((e) => e.isIntersecting).sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top)[0];
+      const id = hit?.target.getAttribute("data-category") as SiteCategory | null | undefined;
+      if (id) setActive(id);
+    }, { rootMargin: "-25% 0px -65% 0px" });
+    els.forEach((e) => io.observe(e));
+    return () => io.disconnect();
+  }, []);
+  useEffect(() => {
+    const el = sentinel.current;
+    if (!el) return;
+    const io = new IntersectionObserver(([e]) => setScrolled(!e?.isIntersecting));
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
+
+  const list = open ? templatesInCategory(open.category) : [];
+  return (
+    <>
+      <div ref={sentinel} aria-hidden="true" />
+      <CategoryIndex active={active} scrolled={scrolled} />
+      <div className="mx-auto max-w-[1240px] pb-24">
+        {siteCategories.map((c) => {
+          const templates = templatesInCategory(c.id);
+          if (!templates.length) return null;
+          const few = templates.length <= 4;
+          return (
+            <section key={c.id} id={sectionId(c.id)} data-category={c.id} aria-labelledby={`${sectionId(c.id)}-title`} className="scroll-mt-16 pt-16 md:pt-24">
+              <h2 id={`${sectionId(c.id)}-title`} className="flex items-baseline gap-3 font-display text-[32px] leading-none text-home-ink">
+                {c.name}<span className="font-sans text-[12px] tabular-nums text-home-ink-muted" aria-label={`${templates.length} templates`}>{templates.length}</span>
+              </h2>
+              <ul className={cn("mt-8 grid grid-cols-1 gap-x-10 gap-y-14 sm:grid-cols-2", !few && "lg:grid-cols-3")}>
+                {templates.map((t, i) => <TemplateCard key={t.id} template={t} content={content} onOpen={() => setOpen({ category: c.id, index: i })} />)}
+              </ul>
             </section>
+          );
+        })}
+      </div>
+      <PreviewPanel list={list} index={open?.index ?? null} onIndex={(index) => setOpen((o) => (o ? { ...o, index } : o))} onClose={() => setOpen(null)} content={content} />
+    </>
+  );
+}
 
-            <section aria-label="Template preview" className="hidden min-h-0 flex-col border-l border-border lg:flex">
-              {focus ? (
-                <div className="flex shrink-0 items-start justify-between gap-3 border-b border-border bg-panel px-4 py-2.5">
-                  <div className="min-w-0">
-                    <p className="truncate text-sm text-foreground">{focus.name}<span className="ml-2 text-text-muted">{cat.long}</span></p>
-                    <div className="mt-1"><Dna t={focus} /></div>
-                  </div>
-                  <SiteDeviceToggle device={device} onChange={setDevice} />
-                </div>
-              ) : null}
-              <div className="min-h-0 flex-1 p-4 xl:p-5">
-                {focus ? <SiteDevicePreview template={focus} content={content} device={device} label={`${focus.name} · sample preview, scroll to see every section`} /> : <PreviewEmpty />}
-              </div>
-            </section>
-          </main>
-        </>
-      )}
-
-      <HoverPeek peek={peek} content={content} />
-      {fullscreen && focus ? <FullscreenSite t={focus} content={content} onClose={() => setFullscreen(false)} action={<UseTemplate template={focus} content={content} compact />} /> : null}
+export function WebsiteLibrary({ view, onView, onBack }: { view: "templates" | "mine"; onView: (v: "templates" | "mine") => void; onBack: () => void }) {
+  const content = useSampleContent();
+  const websites = useQuery(websitesQuery);
+  const tab = (id: "templates" | "mine", label: string) => (
+    <button
+      type="button"
+      role="tab"
+      aria-selected={view === id}
+      onClick={() => onView(id)}
+      className={cn("border-b pb-1 text-[14px] transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-home-bronze", view === id ? "border-home-bronze text-home-ink" : "border-transparent text-home-ink-muted hover:text-home-ink")}
+    >
+      {label}
+    </button>
+  );
+  return (
+    <div className="min-h-dvh bg-home-sidebar px-6 pt-10 text-home-ink md:px-14 md:pt-16">
+      <header className="mx-auto flex max-w-[1240px] flex-wrap items-center justify-between gap-x-6 gap-y-4 pb-6">
+        <div className="flex min-w-0 items-center gap-2">
+          <IconBtn label="Back to Home" onClick={onBack} className="-ml-2 size-10 rounded-full"><ArrowLeft className="size-[18px]" strokeWidth={1.4} aria-hidden="true" /></IconBtn>
+          <h1 className="font-display text-[40px] leading-none">Website</h1>
+        </div>
+        <div role="tablist" aria-label="Website views" className="flex items-center gap-6">
+          {tab("templates", "Templates")}
+          {tab("mine", "My websites")}
+        </div>
+      </header>
+      {view === "templates"
+        ? <TemplatesView content={content} />
+        : <div className="mx-auto max-w-[1240px] pb-24 pt-10"><MyWebsites query={websites} onChooseTemplate={() => onView("templates")} /></div>}
     </div>
   );
 }
