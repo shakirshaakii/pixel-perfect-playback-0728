@@ -153,15 +153,12 @@ export function WebsiteLibrary({ category, filters, selectedId, onCategory, onFi
     <div className="fixed inset-0 z-50 flex flex-col bg-invite-canvas text-foreground">
       <StudioTopBar
         title="Studio website"
-        subtitle="Nothing is created until you choose a template"
-        status="not started"
+        subtitle="Template previews · Sample wedding photography"
+        status="preview"
         stepLabel={<>Website · <span className="font-medium text-foreground">Choose a template</span></>}
         onBack={onBack}
         backLabel="Back to workspace"
         {...(focus ? { onPreview: () => setFullscreen(true) } : {})}
-        onContinue={() => undefined}
-        continueLabel="Use this template"
-        continueDisabled={!focus?.built}
       />
 
       {/* Category tabs + search, sort and filters */}
@@ -220,12 +217,11 @@ export function WebsiteLibrary({ category, filters, selectedId, onCategory, onFi
                         onMouseEnter={(e) => showPeek(t, e.currentTarget)}
                         onMouseLeave={hidePeek}
                         aria-pressed={selected}
-                        aria-label={`${t.name}${t.built ? "" : ", coming soon"}`}
+                        aria-label={t.name}
                         className="group block w-full text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
                       >
                         <span className={cn("relative block aspect-[4/3] overflow-hidden rounded-lg border bg-panel transition-[border-color,box-shadow] duration-150", selected ? "border-primary ring-2 ring-primary" : "border-border group-hover:border-border-strong")}>
                           <SiteThumb template={t} content={content} />
-                          {!t.built ? <span className="absolute left-1.5 top-1.5 rounded-full bg-panel/95 px-1.5 py-0.5 text-[10px] leading-none text-text-secondary">Soon</span> : null}
                           {selected ? <span className="absolute right-1.5 top-1.5 grid size-5 place-items-center rounded-full bg-primary text-primary-foreground"><Check aria-hidden="true" className="size-3" /></span> : null}
                         </span>
                         <span className="mt-1.5 block truncate text-[13px] text-foreground">{t.name}</span>
@@ -256,11 +252,6 @@ export function WebsiteLibrary({ category, filters, selectedId, onCategory, onFi
           <div className="min-h-0 flex-1 p-4 xl:p-5">
             {focus ? <SiteDevicePreview template={focus} content={content} device={device} label={`${focus.name} · sample preview, scroll to see every section`} /> : null}
           </div>
-          {focus && !focus.built ? (
-            <p className="shrink-0 border-t border-border bg-panel px-4 py-2.5 text-[13px] text-text-secondary">
-              <Chip tone="soon" className="mr-2">Coming soon</Chip>This design is still being built, so it can’t be used yet. Photos are labelled samples.
-            </p>
-          ) : null}
         </section>
       </main>
 

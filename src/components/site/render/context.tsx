@@ -1,14 +1,15 @@
 /** Shared pieces for every website render: context, sample photos, headings and section frames. */
-import { createContext, useContext, type CSSProperties, type ReactNode } from "react";
-import { Camera, Film } from "lucide-react";
+import { createContext, useContext, useState, type CSSProperties, type ReactNode } from "react";
+import { ImageIcon } from "lucide-react";
 
+import type { WebsiteConfig } from "@/lib/site/config";
 import type { SiteTemplate } from "@/lib/site/catalogue";
 import { scaleById, type TypeScaleId } from "@/lib/site/dna";
 import { photoKindLabel, samplePhotoUrl, type PhotoKind, type SiteContent } from "@/lib/site/sample-content";
 import type { Palette } from "@/lib/invitation/parts";
 import { cn } from "@/lib/utils";
 
-export type SiteCtx = { template: SiteTemplate; content: SiteContent; palette: Palette; dark: boolean };
+export type SiteCtx = { template: SiteTemplate; content: SiteContent; palette: Palette; dark: boolean; navigate: (label: string) => void; navigation: WebsiteConfig["navigation"]; pageId: string };
 
 const Ctx = createContext<SiteCtx | null>(null);
 export const SiteProvider = Ctx.Provider;
@@ -19,7 +20,7 @@ export function useSite(): SiteCtx {
   return value;
 }
 
-/** A photo slot. Shows the self-hosted sample pack when present, otherwise a labelled placeholder. */
+/** An existing project photo, with an accessible icon fallback on failed loads. */
 export function SamplePhoto({ kind, index = 0, dark, className, style, label = true, video, alt }: {
   kind: PhotoKind;
   index?: number;
@@ -30,23 +31,13 @@ export function SamplePhoto({ kind, index = 0, dark, className, style, label = t
   video?: boolean;
   alt?: string;
 }) {
-  const url = video ? null : samplePhotoUrl(kind, index);
+  const [failedUrl, setFailedUrl] = useState<string | null>(null);
+  const url = samplePhotoUrl(kind, index);
   const name = photoKindLabel[kind];
-  if (url) return <img src={url} alt={alt ?? `${name} sample photo`} loading="lazy" decoding="async" className={cn("block size-full object-cover", className)} style={style} />;
-  const pct = 14 + ((index * 7) % 18);
-  const background = dark
-    ? `color-mix(in oklab, var(--s-accent) ${pct}%, #26221e)`
-    : `color-mix(in oklab, var(--s-soft) ${pct + 8}%, var(--s-surface))`;
-  const Icon = video ? Film : Camera;
+  if (url && failedUrl !== url) return <img src={url} onError={() => setFailedUrl(url)} alt={alt ?? `${name} wedding photography`} loading="lazy" decoding="async" className={cn("block size-full object-cover", className)} style={{ borderRadius: "var(--s-radius)", ...style }} />;
   return (
-    <div role="img" aria-label={`${video ? "Sample video" : "Sample photo"} placeholder: ${name}`} className={cn("relative size-full overflow-hidden", className)} style={{ background, ...style }}>
-      <span aria-hidden="true" className="absolute inset-[6%] border" style={{ borderColor: dark ? "rgba(255,255,255,.12)" : "color-mix(in oklab, var(--s-ink) 10%, transparent)" }} />
-      {label ? (
-        <span className="absolute bottom-3 left-3 inline-flex max-w-[calc(100%-24px)] items-center gap-1.5 truncate rounded-full px-2.5 py-1 font-sans text-[11px] leading-none tracking-wide" style={{ background: dark ? "rgba(0,0,0,.4)" : "rgba(255,255,255,.75)", color: dark ? "#F4EDE4" : "#3A332C" }}>
-          <Icon aria-hidden="true" className="size-3 shrink-0" strokeWidth={1.6} />
-          {video ? "Sample video" : "Sample photo"} · {name}
-        </span>
-      ) : null}
+    <div role="img" aria-label={`${name} image unavailable`} className={cn("grid size-full items-end justify-items-end overflow-hidden p-5", className)} style={{ background: "var(--s-surface)", color: "var(--s-soft)", ...style }}>
+      <ImageIcon aria-hidden="true" className="size-5" strokeWidth={1.3} />
     </div>
   );
 }
@@ -75,10 +66,12 @@ export function Display({ as: Tag = "h2", level = 2, children, className, style 
 }
 
 export function SiteButton({ children, light, className }: { children: ReactNode; light?: boolean; className?: string }) {
+  const { navigate, navigation } = useSite();
+  const target = navigation.find((n) => n.id === "contact");
   return (
-    <span className={cn("site-label inline-flex min-h-11 items-center justify-center border px-6 text-[12px] uppercase tracking-[0.22em]", className)} style={light ? { borderColor: "rgba(255,255,255,.8)", color: "#fff" } : { borderColor: "var(--s-ink)", color: "var(--s-ink)" }}>
+    <a href="#contact" onClick={(event) => { event.preventDefault(); if (target) navigate(target.label); }} className={cn("site-label inline-flex min-h-11 items-center justify-center border px-6 text-[12px] uppercase tracking-[0.22em]", className)} style={light ? { borderColor: "rgba(255,255,255,.8)", color: "#fff" } : { borderColor: "var(--s-ink)", color: "var(--s-ink)", borderRadius: "var(--s-button-radius)" }}>
       {children}
-    </span>
+    </a>
   );
 }
 

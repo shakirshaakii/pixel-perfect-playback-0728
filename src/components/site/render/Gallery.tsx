@@ -1,4 +1,6 @@
 /** The ten portfolio gallery variants. */
+import { useState } from "react";
+import { IconBtn } from "@/components/invitation/StudioChrome";
 import { ArrowRight, ChevronLeft, ChevronRight } from "lucide-react";
 
 import { cn } from "@/lib/utils";
@@ -15,6 +17,7 @@ function Caption({ title, place, light }: { title: string; place: string; light?
 }
 
 export function SiteGallery({ index, title = "Selected weddings", eyebrow = "Portfolio" }: { index: number; title?: string; eyebrow?: string }) {
+  const [selected, setSelected] = useState(0);
   const { template, content } = useSite();
   const items = content.projects;
   const head = { id: "portfolio", index, eyebrow, title };
@@ -56,7 +59,7 @@ export function SiteGallery({ index, title = "Selected weddings", eyebrow = "Por
     case "horizontal":
       return (
         <Section {...head} bleed>
-          <div className="flex gap-4 overflow-hidden pl-6 @3xl:gap-6 @3xl:pl-12 @5xl:pl-20">
+          <div className="flex gap-4 overflow-x-auto overscroll-x-contain pl-6 @3xl:gap-6 @3xl:pl-12 @5xl:pl-20">
             {items.map((p, i) => (
               <div key={p.title} className="w-[260px] shrink-0 @3xl:w-[320px]">
                 <SamplePhoto kind={p.kind} index={i} className="h-[340px] @3xl:h-[440px]" />
@@ -71,10 +74,10 @@ export function SiteGallery({ index, title = "Selected weddings", eyebrow = "Por
       return (
         <Section {...head} bleed>
           <div style={{ background: "#0E0D0C" }} className="py-3">
-            <div aria-hidden="true" className="mb-3 flex gap-3 overflow-hidden px-3">
+            <div aria-hidden="true" className="mb-3 flex gap-3 overflow-x-auto px-3">
               {Array.from({ length: 40 }, (_, i) => <span key={i} className="h-2.5 w-4 shrink-0 rounded-[2px] bg-white/20" />)}
             </div>
-            <div className="flex gap-3 overflow-hidden px-3">
+            <div className="flex gap-3 overflow-x-auto px-3">
               {items.map((p, i) => (
                 <div key={p.title} className="w-[240px] shrink-0 @3xl:w-[340px]">
                   <SamplePhoto kind={p.kind} index={i} dark className="aspect-[3/2]" />
@@ -82,7 +85,7 @@ export function SiteGallery({ index, title = "Selected weddings", eyebrow = "Por
                 </div>
               ))}
             </div>
-            <div aria-hidden="true" className="mt-3 flex gap-3 overflow-hidden px-3">
+            <div aria-hidden="true" className="mt-3 flex gap-3 overflow-x-auto px-3">
               {Array.from({ length: 40 }, (_, i) => <span key={i} className="h-2.5 w-4 shrink-0 rounded-[2px] bg-white/20" />)}
             </div>
           </div>
@@ -111,14 +114,14 @@ export function SiteGallery({ index, title = "Selected weddings", eyebrow = "Por
       return (
         <Section {...head}>
           <div className="relative">
-            <SamplePhoto kind={items[0]?.kind ?? "couple"} className="aspect-[4/5] @3xl:aspect-[16/9]" />
-            <span className="absolute left-3 top-1/2 hidden size-11 -translate-y-1/2 place-items-center rounded-full bg-white/85 text-[#2A2622] @3xl:grid"><ChevronLeft aria-hidden="true" className="size-5" /></span>
-            <span className="absolute right-3 top-1/2 hidden size-11 -translate-y-1/2 place-items-center rounded-full bg-white/85 text-[#2A2622] @3xl:grid"><ChevronRight aria-hidden="true" className="size-5" /></span>
+            <SamplePhoto kind={items[selected]?.kind ?? "couple"} index={selected} className="aspect-[4/5] @3xl:aspect-[16/9]" />
+            <IconBtn label="Previous gallery photograph" onClick={() => setSelected((i) => (i + items.length - 1) % items.length)} className="absolute left-3 top-1/2 -translate-y-1/2"><ChevronLeft aria-hidden="true" className="size-5" /></IconBtn>
+            <IconBtn label="Next gallery photograph" onClick={() => setSelected((i) => (i + 1) % items.length)} className="absolute right-3 top-1/2 -translate-y-1/2"><ChevronRight aria-hidden="true" className="size-5" /></IconBtn>
           </div>
           <div className="mt-4 hidden grid-cols-6 gap-3 @3xl:grid">
-            {items.map((p, i) => <div key={p.title} className={cn("aspect-[3/2] overflow-hidden", i === 0 && "outline outline-2 outline-offset-2")} style={i === 0 ? { outlineColor: "var(--s-accent)" } : undefined}><SamplePhoto kind={p.kind} index={i} label={false} /></div>)}
+            {items.map((p, i) => <IconBtn key={p.title} label={`Show ${p.title}`} onClick={() => setSelected(i)} pressed={i === selected} className={cn("aspect-[3/2] size-auto overflow-hidden rounded-none", i === selected && "outline outline-2 outline-offset-2")}><SamplePhoto kind={p.kind} index={i} label={false} /></IconBtn>)}
           </div>
-          <Caption title={items[0]?.title ?? ""} place={`1 / ${items.length} · ${items[0]?.place ?? ""}`} />
+          <Caption title={items[selected]?.title ?? ""} place={`${selected + 1} / ${items.length} · ${items[selected]?.place ?? ""}`} />
         </Section>
       );
     case "grid":

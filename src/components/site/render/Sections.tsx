@@ -14,7 +14,7 @@ export function AboutSection({ index }: P) {
     return (
       <Section id="about" index={index} center>
         <div className="mx-auto max-w-[680px] text-center">
-          <div className="mx-auto size-28 overflow-hidden rounded-full @3xl:size-36"><SamplePhoto kind="portrait" label={false} /></div>
+          <div className="mx-auto size-28 overflow-hidden rounded-full @3xl:size-36"><SamplePhoto kind="couple" label={false} /></div>
           <Eyebrow className="mt-8">About</Eyebrow>
           <Display className="mt-3">Hello, we’re {content.studio}</Display>
           <Body className="mt-6">{content.intro}</Body>
@@ -27,7 +27,7 @@ export function AboutSection({ index }: P) {
     return (
       <Section id="about" index={index}>
         <div className="grid items-center gap-10 @3xl:grid-cols-[minmax(0,0.85fr)_minmax(0,1fr)] @5xl:gap-20">
-          <div className="aspect-[3/4] overflow-hidden rounded-t-full"><SamplePhoto kind="portrait" /></div>
+          <div className="aspect-[3/4] overflow-hidden rounded-t-full"><SamplePhoto kind="couple" /></div>
           <div>
             <Eyebrow>Meet the photographer</Eyebrow>
             <Display className="mt-3">{content.photographer}</Display>
@@ -42,7 +42,7 @@ export function AboutSection({ index }: P) {
   return (
     <Section id="about" index={index}>
       <div className="grid items-center gap-10 @3xl:grid-cols-2 @5xl:gap-20">
-        <SamplePhoto kind="portrait" className="aspect-[4/5]" />
+        <SamplePhoto kind="couple" className="aspect-[4/5]" />
         <div>
           <Eyebrow>About</Eyebrow>
           <Display className="mt-3">Hello, we’re {content.studio}</Display>
@@ -198,26 +198,6 @@ export function ReviewsSection({ index }: P) {
   );
 }
 
-function Field({ label, tall }: { label: string; tall?: boolean }) {
-  return (
-    <div>
-      <p className="site-label mb-2 text-[11px] uppercase tracking-[0.2em]" style={{ color: "var(--s-soft)" }}>{label}</p>
-      <div className={cn("border-b", tall ? "h-20" : "h-9")} style={{ borderColor: "color-mix(in oklab, var(--s-ink) 30%, transparent)" }} />
-    </div>
-  );
-}
-
-function EnquiryForm() {
-  return (
-    <div className="space-y-6">
-      <div className="grid gap-6 @3xl:grid-cols-2"><Field label="Your names" /><Field label="Email" /></div>
-      <div className="grid gap-6 @3xl:grid-cols-2"><Field label="Wedding date" /><Field label="Location" /></div>
-      <Field label="Tell us about your day" tall />
-      <SiteButton>Send enquiry</SiteButton>
-    </div>
-  );
-}
-
 function Details() {
   const { content } = useSite();
   const rows = [["Email", content.email], ["Phone", content.phone], ["WhatsApp", content.whatsapp], ["Studio", content.address], ["Instagram", content.instagram]];
@@ -244,14 +224,14 @@ export function ContactSection({ index }: P) {
         <div className="mt-8 flex flex-wrap gap-x-10 gap-y-3 text-[14px]" style={{ color: "var(--s-soft)" }}>
           <span>{content.phone}</span><span>WhatsApp {content.whatsapp}</span><span>{content.instagram}</span>
         </div>
-        <SiteButton className="mt-10">Open the enquiry form</SiteButton>
+        <a href={`mailto:${content.email}`} className="mt-10 inline-block underline underline-offset-4">Email the studio</a>
       </Section>
     );
   }
   if (style === "centered") {
     return (
       <Section id="contact" index={index} eyebrow="Contact" title="Tell us about your wedding" center>
-        <div className="mx-auto max-w-[640px]"><EnquiryForm /></div>
+        <div className="mx-auto max-w-[640px]"><Details /></div>
         <div className="mx-auto mt-12 flex max-w-[640px] flex-wrap justify-center gap-x-8 gap-y-2 text-[13px]" style={{ color: "var(--s-soft)" }}>
           <span>{content.email}</span><span>{content.phone}</span><span>{content.instagram}</span>
         </div>
@@ -262,7 +242,7 @@ export function ContactSection({ index }: P) {
     <Section id="contact" index={index} eyebrow="Contact" title="Let’s talk about your day">
       <div className="grid gap-12 @3xl:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] @5xl:gap-20">
         <Details />
-        <EnquiryForm />
+        <div><Body>Share your wedding date, location and what you have in mind. We would love to hear your story.</Body><a href={`mailto:${content.email}`} className="mt-6 inline-block underline underline-offset-4">Email the studio</a></div>
       </div>
     </Section>
   );
@@ -368,7 +348,7 @@ export function TeamSection({ index }: P) {
       <div className="grid gap-10 @3xl:grid-cols-3">
         {content.team.map((m, i) => (
           <div key={m.role} className="text-center">
-            <div className="mx-auto size-36 overflow-hidden rounded-full"><SamplePhoto kind="portrait" index={i} label={i === 0} /></div>
+            <div className="mx-auto size-36 overflow-hidden rounded-full"><SamplePhoto kind="couple" index={i} label={i === 0} /></div>
             <p className="site-display mt-5 text-[22px]">{m.name}</p>
             <p className="text-[13px]" style={{ color: "var(--s-soft)" }}>{m.role}</p>
           </div>
@@ -396,4 +376,19 @@ export function LocationSection({ index }: P) {
       </div>
     </Section>
   );
+}
+
+/** Three genuinely different arrangements for the wedding photography process. */
+export function ProcessSection({ index }: P) {
+  const { content, template } = useSite();
+  const numbered = template.dna.services === "numbered";
+  const columns = template.dna.services === "columns";
+  return <Section id="process" index={index} eyebrow="Our approach" title="From the first hello to your album">
+    <ol className={cn(columns ? "grid gap-10 @3xl:grid-cols-3" : "space-y-8")}>
+      {content.process.map((step, i) => <li key={step.name} className={cn("border-t pt-6", numbered && "grid grid-cols-[64px_minmax(0,1fr)] gap-6")} style={rule}>
+        {numbered ? <span className="site-display text-[40px]" style={{ color: "var(--s-accent)" }}>{String(i + 1).padStart(2, "0")}</span> : null}
+        <div><h3 className="site-display text-[26px]">{step.name}</h3><Body className="mt-3 max-w-[640px]">{step.description}</Body></div>
+      </li>)}
+    </ol>
+  </Section>;
 }

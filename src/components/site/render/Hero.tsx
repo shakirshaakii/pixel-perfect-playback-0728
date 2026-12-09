@@ -1,4 +1,6 @@
 /** The twelve hero variants. Every one is a different composition, not a recolour. */
+import { useState } from "react";
+import { IconBtn } from "@/components/invitation/StudioChrome";
 import { ChevronLeft, ChevronRight, Play } from "lucide-react";
 
 import { cn } from "@/lib/utils";
@@ -9,6 +11,7 @@ const tall = "h-[560px] @3xl:h-[640px] @5xl:h-[740px]";
 const shade = { background: "rgba(12,10,8,.32)" };
 
 export function SiteHero() {
+  const [slide, setSlide] = useState(0);
   const { template, content } = useSite();
   const s = useScale();
   const h = content.hero;
@@ -97,23 +100,23 @@ export function SiteHero() {
             <SiteButton className="mt-6">{h.button}</SiteButton>
           </div>
           <div className="order-1 mx-auto w-full max-w-[420px] @3xl:order-2">
-            <div className="aspect-[3/4] overflow-hidden rounded-t-full"><SamplePhoto kind="portrait" /></div>
+            <div className="aspect-[3/4] overflow-hidden rounded-t-full"><SamplePhoto kind="couple" /></div>
           </div>
         </div>
       );
     case "slideshow":
       return (
         <div className={cn("relative", tall)}>
-          <SamplePhoto kind="reception" dark className="absolute inset-0" />
+          <SamplePhoto kind="couple" index={slide} dark className="absolute inset-0" />
           <div className="absolute inset-0" style={shade} />
-          <span className="absolute left-5 top-1/2 hidden -translate-y-1/2 text-white @3xl:block"><ChevronLeft aria-hidden="true" className="size-8" strokeWidth={1} /></span>
-          <span className="absolute right-5 top-1/2 hidden -translate-y-1/2 text-white @3xl:block"><ChevronRight aria-hidden="true" className="size-8" strokeWidth={1} /></span>
+          <IconBtn label="Previous photograph" onClick={() => setSlide((s) => (s + 2) % 3)} className="absolute left-5 top-1/2 z-10 -translate-y-1/2"><ChevronLeft aria-hidden="true" className="size-8" strokeWidth={1} /></IconBtn>
+          <IconBtn label="Next photograph" onClick={() => setSlide((s) => (s + 1) % 3)} className="absolute right-5 top-1/2 z-10 -translate-y-1/2"><ChevronRight aria-hidden="true" className="size-8" strokeWidth={1} /></IconBtn>
           <div className="absolute inset-x-6 bottom-12 text-center text-white">
             <Display as="h1" level={1}>{h.heading}</Display>
             <div className="mt-8 flex items-center justify-center gap-3" aria-hidden="true">
-              {[0, 1, 2, 3].map((i) => <span key={i} className={cn("h-px", i === 0 ? "w-12 bg-white" : "w-6 bg-white/50")} />)}
+              {[0, 1, 2].map((i) => <span key={i} className={cn("h-px", i === slide ? "w-12 bg-white" : "w-6 bg-white/50")} />)}
             </div>
-            <p className="site-label mt-3 text-[11px] tracking-[0.3em]">01 / 04</p>
+            <p className="site-label mt-3 text-[11px] tracking-[0.3em]">{String(slide + 1).padStart(2, "0")} / 03</p>
           </div>
         </div>
       );
@@ -139,9 +142,8 @@ export function SiteHero() {
           <div className="absolute inset-0" style={shade} />
           <div className="relative grid size-full place-items-center px-6 text-center text-white">
             <div>
-              <span className="mx-auto grid size-20 place-items-center rounded-full border border-white/70"><Play aria-hidden="true" className="ml-1 size-7" strokeWidth={1.2} /></span>
               <Display as="h1" level={1} className="mt-8">{h.heading}</Display>
-              <p className="site-label mt-5 text-[12px] uppercase tracking-[0.28em]">Watch our film · plays after a tap</p>
+              <p className="site-label mt-5 text-[12px] uppercase tracking-[0.28em]">{h.subtitle}</p>
             </div>
           </div>
         </div>

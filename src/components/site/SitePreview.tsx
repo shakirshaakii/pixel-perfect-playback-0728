@@ -21,7 +21,7 @@ export function useSampleContent(): SiteContent {
 }
 
 /** Draws children at a fixed design width, scaled down to the box width. Height follows the content. */
-export function ScaledSite({ width, children, maxScale = 1 }: { width: number; children: ReactNode; maxScale?: number }) {
+export function ScaledSite({ width, children, maxScale = 1, interactive = true }: { width: number; children: ReactNode; maxScale?: number; interactive?: boolean }) {
   const box = useRef<HTMLDivElement>(null);
   const inner = useRef<HTMLDivElement>(null);
   const [size, setSize] = useState({ scale: 0, h: 0 });
@@ -42,7 +42,7 @@ export function ScaledSite({ width, children, maxScale = 1 }: { width: number; c
   return (
     <div ref={box} className="w-full">
       <div className="relative mx-auto overflow-hidden" style={{ width: width * size.scale, height: size.h * size.scale }}>
-        <div ref={inner} inert style={{ width, transform: `scale(${size.scale})`, transformOrigin: "0 0", visibility: size.scale ? "visible" : "hidden" }} className="absolute left-0 top-0">
+        <div ref={inner} inert={!interactive} style={{ width, transform: `scale(${size.scale})`, transformOrigin: "0 0", visibility: size.scale ? "visible" : "hidden" }} className="absolute left-0 top-0">
           {children}
         </div>
       </div>
@@ -55,7 +55,7 @@ export function SiteThumb({ template, content, sections = 2, className }: { temp
   const list: SectionId[] = template.sections.slice(0, sections);
   return (
     <div className={cn("pointer-events-none overflow-hidden", className)} aria-hidden="true">
-      <ScaledSite width={1280}><SiteRender template={template} content={content} sections={list} footer={false} /></ScaledSite>
+      <ScaledSite width={1280} interactive={false}><SiteRender template={template} content={content} sections={list} footer={false} /></ScaledSite>
     </div>
   );
 }

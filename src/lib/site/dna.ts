@@ -91,13 +91,13 @@ export type ContactStyle = (typeof contactStyles)[number];
 
 /** Every section the builder knows. Essential first, then optional, as in the brief. */
 export const sectionIds = [
-  "hero", "about", "services", "packages", "portfolio", "featured", "reviews", "contact", "enquiry", "social", "footer",
+  "hero", "about", "services", "process", "packages", "portfolio", "featured", "reviews", "contact", "enquiry", "social", "footer",
   "team", "awards", "location", "faq", "journal", "blog", "couples", "cta", "journey", "philosophy",
 ] as const;
 export type SectionId = (typeof sectionIds)[number];
 
 export const sectionNames: Record<SectionId, string> = {
-  hero: "Hero", about: "About", services: "Services", packages: "Service packages", portfolio: "Portfolio",
+  hero: "Hero", about: "About", services: "Services", process: "Process", packages: "Service packages", portfolio: "Portfolio",
   featured: "Featured projects", reviews: "Approved reviews", contact: "Contact info", enquiry: "Enquiry form",
   social: "Social", footer: "Footer", team: "Team", awards: "Awards", location: "Studio location", faq: "FAQ",
   journal: "Journal / wedding stories", blog: "Blog", couples: "Featured couples", cta: "Call to action",

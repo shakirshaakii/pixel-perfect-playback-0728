@@ -2,7 +2,7 @@
 import { Logo, useSite } from "./context";
 
 export function SiteFooter() {
-  const { template, content } = useSite();
+  const { template, content, navigate } = useSite();
   const year = new Date().getFullYear();
   const soft = { color: "var(--s-soft)" };
   const line = { borderColor: "color-mix(in oklab, var(--s-ink) 12%, transparent)" };
@@ -14,7 +14,7 @@ export function SiteFooter() {
         <footer className="border-t px-6 py-14 @3xl:px-12 @5xl:px-20" style={line}>
           <div className="mx-auto grid max-w-[1120px] gap-10 @3xl:grid-cols-4">
             <div><Logo /><p className="mt-4 text-[13px] leading-6" style={soft}>Wedding photography · {content.location}</p></div>
-            <ul className="space-y-2 text-[14px]">{template.pages.map((p) => <li key={p}>{p}</li>)}</ul>
+            <ul className="space-y-2 text-[14px]">{template.pages.map((p) => <li key={p}><a href="#" onClick={(event) => { event.preventDefault(); navigate(p); }}>{p}</a></li>)}</ul>
             <ul className="space-y-2 text-[14px]"><li>{content.email}</li><li>{content.phone}</li><li>{content.address}</li></ul>
             <ul className="space-y-2 text-[14px]">{content.socials.map((s) => <li key={s}>{s}</li>)}</ul>
           </div>

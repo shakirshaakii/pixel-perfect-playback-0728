@@ -49,6 +49,7 @@ use the editor.
 - URL filters use a hand-written validateSearch returning optional fields plus compact() from src/lib/search-params.ts, because @tanstack/zod-adapter types break with zod v4.
 - Unbuilt products are gated by src/lib/features.ts flags and show a "Coming soon" state, never a broken page.
 - Folder rules: src/components/album/, invitation/, site/ and business/ each have their own AGENTS.md.
+- Website previews use independent JSON configs from src/lib/site/config.ts and the single SiteRenderer; keep future editor and published rendering on that engine to prevent design drift.
 - Images: before finishing work that touches images, run `file` on public/ and src/assets/ images; decode text/base64 files into real binaries, fix broken paths, keep the favicon a real file in public/; a "refers to a UMD global" error quoting prompt text means a pasted placeholder — restore the original line (user's standing request).
 - Project downloads: file list and ZIP paths/parts are pure in src/lib/project-files.ts (ZIP_PART_BYTES is the split size); src/lib/zip-download.ts streams with client-zip and reads bytes only via repos.files.read, so a backend can serve originals.
 - One search rule (matchesQuery + projectSearchFields in workspace-model.ts) serves both ⌘K/"/" and the Project Library; event-date periods use periodRange with today in the studio timezone.

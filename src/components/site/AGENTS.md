@@ -1,4 +1,6 @@
 # Photographer Website rules
 
-- Photographer Website: DNA parts in src/lib/site/dna.ts, 48-template catalogue + search in src/lib/site/catalogue.ts, one SiteRender (src/components/site/render/) composes hero/nav/gallery/section/footer variants for thumbnails, previews and later the published site; layout uses container queries (@3xl tablet, @5xl desktop) so scaled previews and real pages share one markup.
-- Website photos come only from samplePack in src/lib/site/sample-content.ts (/public/sample-wedding/<kind>/); empty slots render labelled "Sample photo" placeholders, never stock. Catalogue rules (counts, unique hero+nav+gallery per category, no recolours) are enforced in src/test/website-rules.test.ts.
+- Website templates remain in catalogue.ts and dna.ts; config.ts creates independent JSON copies containing theme, navigation, pages, ordered visible sections and content. SiteRenderer in render/SiteRender.tsx is the only composition engine; SiteRender is its compatibility adapter, so thumbnails and full previews cannot drift. Layout uses container queries at fixed preview widths.
+- Sample photos are resolved only through sample-content.ts using existing project asset pointers; SamplePhoto handles load errors with accessible icon fallbacks. Previews never imply that a website has been saved or published. The project creation and publication phases must precede making templates usable.
+- Navigation is scoped to each renderer instance: multi-page destinations select page sections, One-Page destinations scroll to sections; only thumbnails are inert, so full previews can be used without affecting the workspace URL.
+- Catalogue invariants and immutable template-copy rules are tested in src/test/website-rules.test.ts and website-config.test.ts.

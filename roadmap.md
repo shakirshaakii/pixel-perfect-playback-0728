@@ -49,3 +49,10 @@
 - [x] Phase 8 implementation: real placeholder PNGs, manifest, guarded generated app-shell worker, install controls, 14-day dismissal, standalone hiding, iOS guide and replacement documentation; local rule/browser checks passed.
 - [ ] Phase 8 published acceptance: Lighthouse, real device install and two-deployment update/cache checks (requires publishing these changes).
 - [x] Phase 9 final review: three screen sizes, keyboard, accessibility checks, contrast, dark mode, 1,000-project library, all links, earlier flows; fixes applied.
+
+## Website Builder completion (current brief)
+- [x] Phase 1 foundation: serialisable template configs, shared renderer, existing wedding assets, functional internal navigation and section variants; all 48 previews checked. Templates remain preview-only until project creation exists; available-only gallery gating is still pending.
+- [ ] Phase 2: available-only gallery and interactive full previews.
+- [ ] Phase 3: owner-isolated Cloud website projects, draft reuse and website list.
+- [ ] Phase 4: editor, media, sections, design, navigation/pages, undo and durable autosave.
+- [ ] Phase 5: private previews, immutable public snapshots, unique slugs and unpublish.

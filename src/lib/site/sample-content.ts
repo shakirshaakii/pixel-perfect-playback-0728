@@ -2,10 +2,12 @@
  * Sample content every template preview shows: wedding and photographer copy only.
  * Studio facts come from the Studio Profile when they are filled in.
  *
- * Photos: read from the self-hosted pack in /public/sample-wedding/<kind>/. Until that pack
- * is supplied, `samplePack` stays empty and renders show clearly labelled "Sample photo"
- * placeholders. Never hotlink stock and never invent photos.
+ * Photos use existing project asset pointers. A supplied sample bucket can replace this
+ * mapping later; never hotlink stock or invent photographer portraits.
  */
+import ceremony from "@/assets/dreamshooter-cover-ceremony.jpg.asset.json";
+import garden from "@/assets/dreamshooter-cover-garden.jpg.asset.json";
+import reception from "@/assets/dreamshooter-cover-reception.jpg.asset.json";
 import type { StudioProfile } from "@/lib/workspace-model";
 
 export const photoKinds = ["couple", "ceremony", "reception", "details", "venue", "portrait"] as const;
@@ -15,14 +17,17 @@ export const photoKindLabel: Record<PhotoKind, string> = {
   couple: "Couple", ceremony: "Ceremony", reception: "Reception", details: "Details", venue: "Venue", portrait: "Photographer",
 };
 
-/** File names inside /public/sample-wedding/<kind>/. Add them here when the pack arrives. */
-export const samplePack: Record<PhotoKind, string[]> = { couple: [], ceremony: [], reception: [], details: [], venue: [], portrait: [] };
+/** Existing project wedding assets; no photographer portrait asset has been supplied. */
+export const samplePack: Record<PhotoKind, string[]> = {
+  couple: [garden.url, ceremony.url, reception.url], ceremony: [ceremony.url],
+  reception: [reception.url], details: [ceremony.url, reception.url], venue: [garden.url], portrait: [],
+};
 
 export function samplePhotoUrl(kind: PhotoKind, index: number): string | null {
   const files = samplePack[kind];
   if (!files.length) return null;
   const file = files[index % files.length];
-  return file ? `/sample-wedding/${kind}/${file}` : null;
+  return file ?? null;
 }
 
 export type SiteContent = {
@@ -42,6 +47,7 @@ export type SiteContent = {
   packages: { name: string; price: string; items: string[]; highlight: boolean }[];
   projects: { title: string; place: string; kind: PhotoKind }[];
   reviews: { couple: string; text: string; place: string }[];
+  process: { name: string; description: string }[];
   journey: { year: string; text: string }[];
   philosophy: string;
   awards: string[];
@@ -54,8 +60,8 @@ export type SiteContent = {
 type ProfileFacts = Pick<StudioProfile, "name" | "photographer" | "email" | "phone" | "address" | "instagram" | "description">;
 
 export function sampleSiteContent(profile?: Partial<ProfileFacts>): SiteContent {
-  const studio = profile?.name?.trim() || "Your Studio";
-  const photographer = profile?.photographer?.trim() || "Your Name";
+  const studio = profile?.name?.trim() || "Lumen Wedding Studio";
+  const photographer = profile?.photographer?.trim() || "The Lumen team";
   const city = (profile?.address ?? "").split(",").map((s) => s.trim()).filter(Boolean).slice(-2, -1)[0] ?? "Kochi";
   return {
     studio,
@@ -97,6 +103,11 @@ export function sampleSiteContent(profile?: Partial<ProfileFacts>): SiteContent 
       { couple: "Aisha & Rahul", text: "We barely noticed them on the day, and then the photos made us cry. Every moment we cared about is there.", place: "Kochi" },
       { couple: "Meera & Arjun", text: "Calm, kind and so organised. Our families still talk about how easy they made everything.", place: "Guruvayur" },
       { couple: "Sara & Daniel", text: "The album is the most precious thing we own. Worth every rupee.", place: "Kumarakom" },
+    ],
+    process: [
+      { name: "Meet & plan", description: "We listen to your plans, learn what matters to you and shape a calm photography timeline." },
+      { name: "Celebrate", description: "Enjoy your day while we quietly capture the people, details and moments around you." },
+      { name: "Relive", description: "Choose your favourites from your private gallery and create an album to share for generations." },
     ],
     journey: [
       { year: "2014", text: "First wedding, with a borrowed camera" },
