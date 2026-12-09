@@ -59,7 +59,7 @@ export function greetingLine(hello: string, fullName: string): string {
   return name ? `${hello}, ${name}.` : `${hello}.`;
 }
 
-const formatLabel = { website: "Website", card: "Card", video: "Video" } as const;
+export const formatLabel = { website: "Website", card: "Card", video: "Video" } as const;
 
 /** What the item is, in a word: "Album", or the invitation's format ("Website", "Card", "Video"). */
 export function recentDetail(item: RecentItem): string {

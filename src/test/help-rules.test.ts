@@ -14,7 +14,7 @@ describe("help & support", () => {
   it("never invents tutorial videos", () => {
     const all = TUTORIAL_GROUPS.flatMap((g) => g.tutorials);
     expect(all.every((t) => t.videoUrl === null && t.durationLabel === null)).toBe(true);
-    expect(TUTORIAL_GROUPS.map((g) => g.title)).toEqual(["Getting Started", "Albums", "Invitations", "Live Event", "Websites", "Business Management"]);
+    expect(TUTORIAL_GROUPS.map((g) => g.title)).toEqual(["Getting Started", "Albums", "Invitations", "Live Share", "Websites", "Business Management"]);
   });
   it("each page gets one help entry", () => {
     expect(helpFor("/settings")?.title).toBe("Settings");

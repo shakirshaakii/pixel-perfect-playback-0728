@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
-import { filterSummaries, groupByMonth, pageCount, pageRows, sortSummaries, toSummaries, type ProjectSummary } from "@/lib/library-model";
+import { filterSummaries, groupByMonth, nameSuffixes, pageCount, pageRows, sortSummaries, toSummaries, type ProjectSummary } from "@/lib/library-model";
+import type { Invitation } from "@/lib/invitation/model";
 import { newEventProject, sampleProjects } from "@/lib/workspace-model";
 
 const NOW = 1_800_000_000_000;
@@ -38,5 +39,20 @@ describe("Project Library", () => {
     expect(filterSummaries(rows, { ...none, status: "Archived" }).every((r) => r.status === "Archived")).toBe(true);
     const g = groupByMonth([{ ...rows[0]!, eventDate: "2026-12-14" }, { ...rows[0]!, eventDate: null }]);
     expect(g.map((x) => x.label)).toEqual(["December 2026", "No event date"]);
+  });
+});
+
+describe("Project Library · look-alike names", () => {
+  it("adds the format, then a counter, only to rows whose names match", () => {
+    const projects = sampleProjects(NOW);
+    const p = projects[0]!;
+    const invs = [
+      { id: "a", projectId: p.id, format: "website" },
+      { id: "b", projectId: p.id, format: "card" },
+      { id: "c", projectId: p.id, format: "card" },
+    ] as unknown as Invitation[];
+    const rows = toSummaries([p], invs, () => "The Envelope");
+    const suffixes = nameSuffixes(rows);
+    expect(rows.map((r) => suffixes.get(`${r.type}-${r.id}`))).toEqual(["", " · Website", " · Card", " · Card 2"]);
   });
 });

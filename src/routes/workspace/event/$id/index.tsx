@@ -182,7 +182,7 @@ function EventWorkspace() {
           soon={!isEnabled("invitation")}
           action={<Btn asChild><Link to="/workspace/event/$id/invite" params={{ id }}>{invites ? "Open invitations" : "Create invitation"}</Link></Btn>}
         />
-        <ProductCard title="Live Event" icon={Radio} body="Share photos with guests while the celebration is still happening." soon={!isEnabled("liveEvent")} />
+        <ProductCard title="Live Share" icon={Radio} body="Share photos with guests while the celebration is still happening." soon={!isEnabled("liveEvent")} />
       </section>
       <DetailsDrawer project={project} open={drawer} onOpenChange={setDrawer} />
       <DownloadDialog project={project} open={download} onOpenChange={setDownload} />

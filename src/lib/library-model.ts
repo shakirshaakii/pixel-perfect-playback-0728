@@ -1,13 +1,13 @@
 /** Project Library: one summary row per piece of work, plus pure filter/sort/group/page rules. */
 import { liveVersion } from "@/lib/experience-model";
-import { albumStatus, invitationStatus, type RecentStatus } from "@/lib/home-model";
+import { albumStatus, distinctNames, formatLabel, invitationStatus, type RecentStatus } from "@/lib/home-model";
 import type { Invitation } from "@/lib/invitation/model";
 import { addDays, addMonths, startOfWeek, type Day } from "@/lib/business/dates";
 import { coupleName, matchesQuery, projectSearchFields, type Project } from "@/lib/workspace-model";
 
 export const libraryTypes = ["album", "invitation", "website", "live"] as const;
 export type LibraryType = (typeof libraryTypes)[number];
-export const typeLabel: Record<LibraryType, string> = { album: "Album", invitation: "Invitation", website: "Website", live: "Live Event" };
+export const typeLabel: Record<LibraryType, string> = { album: "Album", invitation: "Invitation", website: "Website", live: "Live Share" };
 
 /** eventDate, createdAt and updatedAt are separate on purpose; never fall back from one to another. */
 export type ProjectSummary = {
@@ -28,6 +28,8 @@ export type ProjectSummary = {
   galleryType: "single" | "multiple" | null;
   /** Same fields the ⌘K search uses. */
   searchFields: string[];
+  /** What tells look-alike rows apart: "Album", or the invitation format. */
+  detail: string;
 };
 
 export function albumSummary(p: Project): ProjectSummary {
@@ -39,7 +41,7 @@ export function albumSummary(p: Project): ProjectSummary {
     publishedAt: Number.isFinite(at) ? at : null, status: albumStatus(p), thumbnail: p.cover,
     venue: p.details.venue.trim() || null, expiry: null,
     galleryType: p.album ? (p.album.eventMode === "Multiple events" ? "multiple" : "single") : null,
-    searchFields: projectSearchFields(p),
+    searchFields: projectSearchFields(p), detail: "Album",
   };
 }
 
@@ -48,8 +50,23 @@ export function invitationSummary(inv: Invitation, p: Project, title: string): P
     id: inv.id, type: "invitation", projectId: p.id, title, coupleName: coupleName(p),
     eventDate: p.date || null, createdAt: inv.createdAt, updatedAt: inv.updatedAt, publishedAt: null,
     status: invitationStatus(inv, p), thumbnail: p.cover, venue: p.details.venue.trim() || null, expiry: null,
-    galleryType: null, searchFields: [title, ...projectSearchFields(p)],
+    galleryType: null, searchFields: [title, ...projectSearchFields(p)], detail: formatLabel[inv.format],
   };
+}
+
+/** The full name a row shows: invitations carry the couple after their title. */
+export function summaryName(r: ProjectSummary): string {
+  return r.type === "invitation" ? `${r.title} · ${r.coupleName}` : r.title;
+}
+
+/**
+ * What to add after each row's name so look-alike rows in one list can be told apart
+ * (same rule as Home: the detail, then a counter). Keyed by type-id; "" for unique names.
+ */
+export function nameSuffixes(rows: ProjectSummary[]): Map<string, string> {
+  const full = rows.map(summaryName);
+  const names = distinctNames(rows.map((r, i) => ({ base: full[i] ?? "", detail: r.detail })));
+  return new Map(rows.map((r, i) => [`${r.type}-${r.id}`, (names[i] ?? "").slice((full[i] ?? "").length)]));
 }
 
 /** Websites and live events join here once they are stored. */

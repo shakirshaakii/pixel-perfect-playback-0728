@@ -11,7 +11,7 @@ export const TUTORIAL_GROUPS: readonly TutorialGroup[] = [
   { id: "getting-started", title: "Getting Started", tutorials: [planned("gs-tour", "A tour of your workspace"), planned("gs-profile", "Set up your studio profile")] },
   { id: "albums", title: "Albums", tutorials: [planned("al-upload", "Upload a wedding"), planned("al-build", "Design and publish an album")] },
   { id: "invitations", title: "Invitations", tutorials: [planned("inv-template", "Pick and edit an invitation template")] },
-  { id: "live-event", title: "Live Event", tutorials: [] },
+  { id: "live-event", title: "Live Share", tutorials: [] },
   { id: "websites", title: "Websites", tutorials: [planned("web-template", "Choose a website template")] },
   { id: "business", title: "Business Management", tutorials: [planned("biz-booking", "Add a booking to the calendar")] },
 ];

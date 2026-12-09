@@ -7,7 +7,7 @@ import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { formatEventDate } from "@/lib/home-model";
 import { invitationTitle } from "@/lib/invitation/model";
-import { filterSummaries, groupByMonth, pageCount, pageRows, PAGE_SIZE, sortSummaries, toSummaries, typeLabel, type LibraryType, type ProjectSummary } from "@/lib/library-model";
+import { filterSummaries, groupByMonth, nameSuffixes, summaryName, pageCount, pageRows, PAGE_SIZE, sortSummaries, toSummaries, typeLabel, type LibraryType, type ProjectSummary } from "@/lib/library-model";
 import { toSort, toType, type LibrarySearch } from "@/lib/library-search";
 import { todayIn } from "@/lib/business/dates";
 import { relativeTime } from "@/lib/workspace-model";
@@ -104,14 +104,14 @@ function OpenLink({ r, children }: { r: ProjectSummary; children: ReactNode }) {
   return <Link to="/workspace/event/$id" params={{ id: r.projectId }} className={cls}>{children}</Link>;
 }
 
-function GridItem({ r, now }: { r: ProjectSummary; now: number }) {
+function GridItem({ r, now, suffix }: { r: ProjectSummary; now: number; suffix: string }) {
   return (
     <Card interactive className="relative flex min-w-0 flex-col overflow-hidden has-[a:focus-visible]:outline-2 has-[a:focus-visible]:outline-ring">
       <Thumb r={r} className="aspect-[4/3] w-full" />
       <StatusBadge status={r.status} className="absolute left-3 top-3" />
       <div className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-1 p-4">
         <div className="min-w-0">
-          <h3 className="truncate text-[15px] font-medium text-foreground"><OpenLink r={r}>{r.title}</OpenLink></h3>
+          <h3 className="truncate text-[15px] font-medium text-foreground"><OpenLink r={r}>{r.title}{suffix}</OpenLink></h3>
           {r.type === "invitation" ? <p className="truncate text-xs text-text-secondary">{r.coupleName}</p> : null}
           <div className="mt-1.5 flex min-w-0 items-center gap-2"><Chip className="h-5 shrink-0 px-2 text-[10px]">{typeLabel[r.type]}</Chip><Meta r={r} now={now} /></div>
         </div>
@@ -121,13 +121,13 @@ function GridItem({ r, now }: { r: ProjectSummary; now: number }) {
   );
 }
 
-function ListItem({ r, now }: { r: ProjectSummary; now: number }) {
+function ListItem({ r, now, suffix }: { r: ProjectSummary; now: number; suffix: string }) {
   return (
     <li className="relative grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 rounded-xl px-2 py-1.5 hover:bg-selected/60 has-[a:focus-visible]:outline-2 has-[a:focus-visible]:outline-ring sm:grid-cols-[auto_minmax(0,1fr)_auto_auto]">
       <Thumb r={r} className="size-11 shrink-0 rounded-lg" />
       <div className="min-w-0">
         <div className="flex min-w-0 items-center gap-2">
-          <p className="truncate text-sm font-medium text-foreground"><OpenLink r={r}>{r.type === "invitation" ? `${r.title} · ${r.coupleName}` : r.title}</OpenLink></p>
+          <p className="truncate text-sm font-medium text-foreground"><OpenLink r={r}>{summaryName(r)}{suffix}</OpenLink></p>
           <Chip className="h-5 shrink-0 px-2 text-[10px]">{typeLabel[r.type]}</Chip>
         </div>
         <Meta r={r} now={now} />
@@ -182,7 +182,7 @@ export function ProjectLibrary({ title, description, lockedType, create, search,
 
   const filters = (
     <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
-      {!lockedType ? <Select label="Type" value={f.type} onChange={(v) => onSearch({ type: v, page: 0 })} options={[{ id: "", name: "All types" }, { id: "album", name: "Albums" }, { id: "invitation", name: "Invitations" }, { id: "website", name: "Websites" }, { id: "live", name: "Live Events" }]} /> : null}
+      {!lockedType ? <Select label="Type" value={f.type} onChange={(v) => onSearch({ type: v, page: 0 })} options={[{ id: "", name: "All types" }, { id: "album", name: "Albums" }, { id: "invitation", name: "Invitations" }, { id: "website", name: "Websites" }, { id: "live", name: "Live Share" }]} /> : null}
       <Select label="Status" value={f.status} onChange={(v) => onSearch({ status: v, page: 0 })} options={[{ id: "", name: "Draft and published" }, ...statuses.map((s) => ({ id: s, name: s }))]} />
       <Select label="Event date" value={f.period} onChange={(v) => onSearch({ period: v, year: "", page: 0, ...(v === "custom" ? {} : { from: "", to: "" }) })} options={periodOptions} />
       {f.period === "custom" ? (
@@ -206,6 +206,7 @@ export function ProjectLibrary({ title, description, lockedType, create, search,
   const pages = pageCount(rows.length);
   const page = Math.min(Math.max(1, search.page ?? 1), pages);
   const shown = pageRows(rows, page);
+  const suffixes = useMemo(() => nameSuffixes(rows), [rows]);
   const groups = search.group === "month" ? groupByMonth(shown) : [{ label: "", rows: shown }];
 
   return (
@@ -259,9 +260,9 @@ export function ProjectLibrary({ title, description, lockedType, create, search,
             <section key={g.label || "all"} aria-label={g.label || undefined} className="mb-6">
               {g.label ? <h2 className="mb-2 text-[11px] font-semibold uppercase tracking-[0.14em] text-text-muted">{g.label}</h2> : null}
               {view === "grid" ? (
-                <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">{g.rows.map((r) => <GridItem key={`${r.type}-${r.id}`} r={r} now={now} />)}</div>
+                <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">{g.rows.map((r) => <GridItem key={`${r.type}-${r.id}`} r={r} now={now} suffix={suffixes.get(`${r.type}-${r.id}`) ?? ""} />)}</div>
               ) : (
-                <ul className="grid gap-0.5">{g.rows.map((r) => <ListItem key={`${r.type}-${r.id}`} r={r} now={now} />)}</ul>
+                <ul className="grid gap-0.5">{g.rows.map((r) => <ListItem key={`${r.type}-${r.id}`} r={r} now={now} suffix={suffixes.get(`${r.type}-${r.id}`) ?? ""} />)}</ul>
               )}
             </section>
           ))}
