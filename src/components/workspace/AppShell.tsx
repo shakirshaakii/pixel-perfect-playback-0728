@@ -30,7 +30,7 @@ const glassPopover = "ds-glass w-72 rounded-2xl border-border p-2 text-foregroun
 export function SaveStatus() {
   const { saving, savedAt, now, mode } = useWorkspace();
   return (
-    <span className="hidden items-center gap-2 text-xs text-text-secondary lg:flex" role="status" aria-live="polite" title={mode === "demo" ? "Demo data — saved in this browser" : undefined}>
+    <span className="hidden items-center gap-2 text-[13px] text-text-secondary lg:flex" role="status" aria-live="polite" title={mode === "demo" ? "Demo data — saved in this browser" : undefined}>
       {saving ? <Loader2 aria-hidden="true" className="size-3.5 animate-spin motion-reduce:animate-none" /> : <span aria-hidden="true" className="size-2 rounded-full bg-status-ready" />}
       {saving ? "Saving…" : `Saved ${relativeTime(savedAt, Math.max(now, savedAt))}`}
     </span>
@@ -387,15 +387,15 @@ function ShellHeader({ title, onMenu, onSearch }: { title: string; onMenu: () =>
  * Shared page frame: left sidebar (232px, 64px icon rail under 1280px, a drawer on phones),
  * 56px header, breadcrumb and content column. fit: no footer, for screens that must fit one view.
  */
-export function AppShell({ crumbs, children, wide, fit, title }: { crumbs?: ReactNode[]; children: ReactNode; wide?: boolean; fit?: boolean; title?: string }) {
+export function AppShell({ crumbs, children, wide, fit, title, contentClassName }: { crumbs?: ReactNode[]; children: ReactNode; wide?: boolean; fit?: boolean; title?: string; contentClassName?: string }) {
   const [searchOpen, setSearchOpen] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   useSearchShortcut(setSearchOpen);
   const path = useRouterState({ select: (s) => s.location.pathname });
   const { lang, dir } = useShellAppearance();
   return (
-    <div lang={lang} dir={dir} className="ds-page min-h-screen text-foreground md:grid md:grid-cols-[64px_minmax(0,1fr)] xl:grid-cols-[232px_minmax(0,1fr)]">
-      <aside aria-label="App navigation" className="sticky top-0 hidden h-screen overflow-y-auto border-r border-border bg-panel/70 md:block">
+    <div lang={lang} dir={dir} className="ds-page min-h-screen text-foreground md:grid md:grid-cols-[64px_minmax(0,1fr)] xl:grid-cols-[260px_minmax(0,1fr)]">
+      <aside aria-label="App navigation" className="sticky top-0 hidden h-screen overflow-y-auto border-r border-home-line bg-home-sidebar md:block">
         <SidebarNav account={<AvatarMenu inSidebar />} />
       </aside>
       <Sheet open={menuOpen} onOpenChange={setMenuOpen}>
@@ -406,7 +406,7 @@ export function AppShell({ crumbs, children, wide, fit, title }: { crumbs?: Reac
       </Sheet>
       <div className="flex min-w-0 flex-col">
         <ShellHeader title={title ?? navTitle(path)} onMenu={() => setMenuOpen(true)} onSearch={() => setSearchOpen(true)} />
-        <main className={cn("ds-enter mx-auto w-full px-4 pt-6 sm:px-8", fit ? "pb-6 sm:pt-5" : "pb-28 sm:pt-8", wide ? "max-w-[1400px]" : "max-w-[1200px]")}>
+        <main className={cn("ds-enter mx-auto w-full px-4 pt-6 sm:px-8", fit ? "pb-6 sm:pt-5" : "pb-28 sm:pt-8", wide ? "max-w-[1400px]" : "max-w-[1200px]", contentClassName)}>
           {crumbs?.length ? <Breadcrumbs items={crumbs} /> : null}
           {children}
         </main>

@@ -55,7 +55,7 @@ const HELP_CONTENT: { match: (path: string) => boolean; entry: HelpEntry }[] = [
   { match: (p) => p.startsWith("/legal"), entry: { title: "Policies", body: "Dreamshooter’s policies. Text appears here once it has been supplied." } },
   { match: (p) => p.startsWith("/help"), entry: { title: "Help", body: "Contact support, report a problem privately, or share an idea." } },
   { match: (p) => p.startsWith("/tutorials"), entry: { title: "Tutorials", body: "Short videos by topic. Videos not recorded yet show Coming soon." } },
-  { match: (p) => p.startsWith("/live-event"), entry: { title: "Live Event", body: "Sharing photos with guests during the wedding. Not built yet." } },
+  { match: (p) => p.startsWith("/live-event"), entry: { title: "Live Share", body: "Guests sharing photos by QR during the wedding. Not built yet." } },
 ];
 
 export function helpFor(path: string): HelpEntry | null {

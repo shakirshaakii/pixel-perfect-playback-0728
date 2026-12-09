@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { eventDateLabel, recentItems } from "@/lib/home-model";
+import { distinctNames, eventDateLabel, greetingLine, recentItems } from "@/lib/home-model";
 import type { Invitation } from "@/lib/invitation/model";
 import { sampleProjects, type Project } from "@/lib/workspace-model";
 
@@ -34,5 +34,28 @@ describe("Home · Recently worked on", () => {
   it("labels the event date separately, e.g. Wedding 14 Dec 2026", () => {
     expect(eventDateLabel({ category: "Wedding", date: "2026-12-14" })).toBe("Wedding 14 Dec 2026");
     expect(eventDateLabel({ category: "Reception", date: "" })).toBe("Reception · date to be set");
+  });
+});
+
+describe("Home · greeting and names that can be told apart", () => {
+  it("greets by first name, or without a name when none is saved", () => {
+    expect(greetingLine("Good morning", "Riya Menon")).toBe("Good morning, Riya.");
+    expect(greetingLine("Good evening", "  ")).toBe("Good evening.");
+  });
+
+  it("adds the type to names shared by several rows, then a counter if still identical", () => {
+    const names = distinctNames([
+      { base: "The Envelope · shahh & shii", detail: "Website" },
+      { base: "The Envelope · shahh & shii", detail: "Card" },
+      { base: "The Envelope · shahh & shii", detail: "Card" },
+      { base: "Aisha & Fahad", detail: "Album" },
+    ]);
+    expect(names).toEqual([
+      "The Envelope · shahh & shii · Website",
+      "The Envelope · shahh & shii · Card",
+      "The Envelope · shahh & shii · Card 2",
+      "Aisha & Fahad",
+    ]);
+    expect(new Set(names).size).toBe(names.length);
   });
 });

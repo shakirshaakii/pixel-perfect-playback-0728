@@ -16,6 +16,7 @@
 - [ ] Licensed music files for the redesigned studio library (empty until supplied; original synthesised sound retained only for legacy publications).
 - [ ] Real publishing, subdomain registration and custom-domain connection (needs a backend).
 - [x] Main Workspace Phase 1: design tokens + kit, app shell, Home, Project Library, ⌘K search, Studio Profile, Integrations list, Media Library.
+- [x] Home redesign: six equal bronze cards, full-width recent list with distinct names, renamed sidebar, compact plan card.
 - [x] Main Workspace Phase 2: Create Event, event workspace, album upload (single + multiple), Upload Manager, hand-off to Gallery Builder.
 - [x] Demo data that feels real: saved in the browser across reloads, simulated uploads, repository layer, Demo mode badge.
 - [x] Backend slice 1 (Lovable Cloud): sign-in, studios + roles, studio-scoped rows with RLS, private media bucket with signed URLs, Demo mode switch.

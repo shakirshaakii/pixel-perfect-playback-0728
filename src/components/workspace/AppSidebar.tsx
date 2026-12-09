@@ -14,9 +14,9 @@ type NavItem = { label: string; to: NavTo; icon: typeof Home; match: (path: stri
 export const mainNav: NavItem[] = [
   { label: "Home", to: "/workspace", icon: Home, match: (p) => p === "/workspace" || p === "/workspace/" },
   { label: "Albums", to: "/albums", icon: ImageIcon, match: (p) => p.startsWith("/albums") || (p.startsWith("/workspace/event") && !p.includes("/invite")) },
-  { label: "Invitation Studio", to: "/invitations", icon: CalendarHeart, match: (p) => p.startsWith("/invitations") || p.includes("/invite") },
-  { label: "Live Event", to: "/live-event", icon: Radio, match: (p) => p.startsWith("/live-event") },
-  { label: "Website Builder", to: "/website", icon: Globe, match: (p) => p.startsWith("/website") },
+  { label: "Invitations", to: "/invitations", icon: CalendarHeart, match: (p) => p.startsWith("/invitations") || p.includes("/invite") },
+  { label: "Live Share", to: "/live-event", icon: Radio, match: (p) => p.startsWith("/live-event") },
+  { label: "Website", to: "/website", icon: Globe, match: (p) => p.startsWith("/website") },
   { label: "Business", to: "/business", icon: Briefcase, match: (p) => p === "/business" || p === "/business/" },
   { label: "Analytics", to: "/analytics", icon: BarChart3, match: (p) => p.startsWith("/analytics") || p.startsWith("/business/analytics") },
 ];
@@ -40,57 +40,61 @@ function NavLink({ item, expanded, active, onNavigate }: { item: NavItem; expand
       aria-current={active ? "page" : undefined}
       title={expanded ? undefined : item.label}
       className={cn(
-        "relative flex min-h-10 items-center gap-3 rounded-xl px-3 text-[13.5px] transition-colors focus-visible:outline-2 focus-visible:outline-ring",
+        "relative flex h-11 items-center gap-3 rounded-xl px-3 text-[15px] transition-colors focus-visible:outline-2 focus-visible:outline-home-bronze",
         expanded ? "" : "max-xl:justify-center max-xl:px-0",
-        active ? "bg-selected font-medium text-foreground before:absolute before:inset-y-2 before:left-0 before:w-0.5 before:rounded-full before:bg-primary" : "text-text-secondary hover:bg-selected/60 hover:text-foreground",
+        active ? "bg-home-bronze-soft font-medium text-home-ink" : "text-home-nav hover:bg-home-nav-hover hover:text-home-ink",
       )}
     >
-      <Icon aria-hidden="true" className={cn("size-[18px] shrink-0", active ? "text-accent-text" : "")} strokeWidth={1.6} />
+      <Icon aria-hidden="true" className={cn("size-5 shrink-0", active ? "text-home-bronze" : "")} strokeWidth={1.5} />
       <span className={cn("truncate", expanded ? "" : "max-xl:sr-only")}>{item.label}</span>
     </Link>
   );
 }
 
-/** Plan name and storage counted from real file sizes. Without billing it says so; it never invents a plan. */
+/**
+ * Compact plan card. Without a plan: "Choose a plan" + "Unlock storage and credits". With one (demo or
+ * real billing) it names that plan and its storage counted from real file sizes; it never invents a plan.
+ */
 function PlanIndicator({ expanded, onNavigate }: { expanded: boolean; onNavigate?: (() => void) | undefined }) {
   const plan = usePlan();
   const storage = useStorage();
-  const name = plan.isPending ? "Checking plan…" : plan.data ? plan.data.name : "Plan not set up yet";
+  const title = plan.isPending ? "Checking plan…" : plan.data ? plan.data.name : "Choose a plan";
+  const line = plan.data ? `${formatBytes(storage.used)} used` : "Unlock storage and credits";
   return (
-    <div className={cn("rounded-xl border border-border bg-panel px-3 py-2.5", expanded ? "" : "max-xl:border-0 max-xl:bg-transparent max-xl:p-0")}>
+    <div className={cn("rounded-xl border border-home-line bg-home-surface p-4", expanded ? "" : "max-xl:border-0 max-xl:bg-transparent max-xl:p-0")}>
       <div className={cn(expanded ? "" : "max-xl:hidden")}>
         <div className="flex min-w-0 items-center justify-between gap-2">
-          <p className="truncate text-[13px] font-medium text-foreground">{name}</p>
+          <p className="truncate text-sm font-semibold text-home-ink">{title}</p>
           {plan.data ? <DemoTag className="h-5 px-1.5 text-[10px]" /> : null}
         </div>
-        <p className="mt-0.5 text-xs text-text-secondary">{formatBytes(storage.used)} used</p>
-        <Link to="/plan" onClick={onNavigate} className="mt-1 inline-flex min-h-8 items-center text-xs text-accent-text hover:underline focus-visible:outline-2 focus-visible:outline-ring">View usage</Link>
+        <p className="mt-0.5 truncate text-[13px] text-home-ink-muted">{line}</p>
+        <Link to="/plan" onClick={onNavigate} className="mt-3 inline-flex h-8 items-center rounded-full bg-home-bronze px-3.5 text-[13px] font-medium text-home-on-bronze transition-opacity hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-home-bronze">View plans</Link>
       </div>
       {expanded ? null : (
-        <Link to="/plan" title={`${name} · ${formatBytes(storage.used)} used`} className="hidden min-h-10 items-center justify-center rounded-xl text-text-secondary hover:bg-selected/60 hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring max-xl:flex">
-          <HardDrive aria-hidden="true" className="size-[18px]" strokeWidth={1.6} />
-          <span className="sr-only">View usage: {name}, {formatBytes(storage.used)} used</span>
+        <Link to="/plan" title={`${title} · ${line}`} className="hidden h-11 items-center justify-center rounded-xl text-home-nav hover:bg-home-nav-hover hover:text-home-ink focus-visible:outline-2 focus-visible:outline-home-bronze max-xl:flex">
+          <HardDrive aria-hidden="true" className="size-5" strokeWidth={1.5} />
+          <span className="sr-only">View plans: {title}, {line}</span>
         </Link>
       )}
     </div>
   );
 }
 
-/** The app navigation. expanded=false: 64px icon rail under 1280px, 232px with labels above. */
+/** The app navigation. expanded=false: 64px icon rail under 1280px, 260px with labels above. */
 export function SidebarNav({ expanded = false, onNavigate, account }: { expanded?: boolean; onNavigate?: (() => void) | undefined; account: ReactNode }) {
   const path = useRouterState({ select: (s) => s.location.pathname });
   return (
-    <div className="flex h-full flex-col gap-4 px-3 py-4">
+    <div className="flex h-full flex-col gap-6 px-4 py-4 max-xl:px-3">
       <Link to="/workspace" onClick={onNavigate} className={cn("flex min-h-10 items-center gap-2.5 rounded-full px-1 focus-visible:outline-2 focus-visible:outline-ring", expanded ? "" : "max-xl:justify-center max-xl:px-0")} aria-label="Dreamshooter home">
         <span className="grid size-9 shrink-0 place-items-center rounded-full bg-selected text-accent-text"><Sparkles aria-hidden="true" className="size-[18px]" strokeWidth={1.6} /></span>
         <span className={cn("font-display text-[22px] leading-none text-foreground", expanded ? "" : "max-xl:hidden")}>Dreamshooter</span>
       </Link>
-      <nav aria-label="Main" className="grid gap-0.5">
+      <nav aria-label="Main" className="grid gap-1">
         {mainNav.map((item) => <NavLink key={item.to} item={item} expanded={expanded} active={item.match(path)} onNavigate={onNavigate} />)}
       </nav>
-      <div className="mt-auto grid gap-2">
+      <div className="mt-auto grid gap-4">
         <PlanIndicator expanded={expanded} onNavigate={onNavigate} />
-        <nav aria-label="Studio" className="grid gap-0.5">
+        <nav aria-label="Studio" className="grid gap-1">
           {footerNav.map((item) => <NavLink key={item.to} item={item} expanded={expanded} active={item.match(path)} onNavigate={onNavigate} />)}
         </nav>
         {account}

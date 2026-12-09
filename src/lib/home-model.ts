@@ -47,3 +47,38 @@ export function formatEventDate(date: string): string {
   if (!parsed || Number.isNaN(parsed.getTime())) return "";
   return new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", year: "numeric" }).format(parsed);
 }
+
+/** First word of the photographer's name for the greeting; "" when none is saved. */
+export function firstName(fullName: string): string {
+  return fullName.trim().split(/\s+/)[0] ?? "";
+}
+
+/** "Good morning, Riya." — or "Good morning." when no name is saved. */
+export function greetingLine(hello: string, fullName: string): string {
+  const name = firstName(fullName);
+  return name ? `${hello}, ${name}.` : `${hello}.`;
+}
+
+const formatLabel = { website: "Website", card: "Card", video: "Video" } as const;
+
+/** What the item is, in a word: "Album", or the invitation's format ("Website", "Card", "Video"). */
+export function recentDetail(item: RecentItem): string {
+  return item.kind === "Album" ? "Album" : formatLabel[item.invitation.format];
+}
+
+/**
+ * Row names that can be told apart. Names shared by several rows get their detail
+ * ("The Envelope · Riya & Karthik · Card"); rows still identical after that get a counter
+ * from the second one on ("… · Card 2"). Unique names are left alone.
+ */
+export function distinctNames(items: { base: string; detail: string }[]): string[] {
+  const baseCount = new Map<string, number>();
+  for (const item of items) baseCount.set(item.base, (baseCount.get(item.base) ?? 0) + 1);
+  const withDetail = items.map((item) => ((baseCount.get(item.base) ?? 0) > 1 ? `${item.base} · ${item.detail}` : item.base));
+  const seen = new Map<string, number>();
+  return withDetail.map((name) => {
+    const n = (seen.get(name) ?? 0) + 1;
+    seen.set(name, n);
+    return n > 1 ? `${name} ${n}` : name;
+  });
+}

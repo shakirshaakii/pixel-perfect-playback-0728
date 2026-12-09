@@ -11,7 +11,7 @@ import { pageHead } from "@/lib/seo";
 
 export const Route = createFileRoute("/invitations")({
   validateSearch: librarySearch,
-  head: () => pageHead("Invitation Studio", "Website, card and video invitations, made from each wedding's details."),
+  head: () => pageHead("Invitations", "Website, card and video invitations, made from each wedding's details."),
   component: InvitationStudio,
 });
 
@@ -21,7 +21,7 @@ function InvitationStudio() {
   const set = (patch: LibrarySearch) => void navigate({ to: ".", search: (prev) => compact({ ...prev, ...patch } as Record<string, string | number>), replace: true });
   return (
     <AppShell>
-      <ProjectLibrary title="Invitation Studio" description="Invitations are made from a wedding’s details." lockedType="invitation" search={search} onSearch={set}
+      <ProjectLibrary title="Invitations" description="Invitations are made from a wedding’s details." lockedType="invitation" search={search} onSearch={set}
         create={<WeddingPicker product="invitation" label="Open invitations"><Btn><Plus aria-hidden="true" />New invitation</Btn></WeddingPicker>} />
     </AppShell>
   );

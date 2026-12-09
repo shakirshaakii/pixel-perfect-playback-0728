@@ -1,18 +1,19 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { BarChart3, Briefcase, CalendarHeart, Clapperboard, ExternalLink, Globe, Image as ImageIcon, Mail, MoreHorizontal, Plus, Radio, Sparkles } from "lucide-react";
+import { ArrowUpRight, BarChart3, Briefcase, CalendarHeart, Check, Clapperboard, ExternalLink, Globe, Image as ImageIcon, Mail, MoreHorizontal, Plus, Radio } from "lucide-react";
 
 import { AppShell } from "@/components/workspace/AppShell";
-import { Btn, Chip, EmptyState, SmartImage, StatusBadge } from "@/components/workspace/kit";
+import { SmartImage } from "@/components/workspace/kit";
 import { ProjectMenu } from "@/components/workspace/ProjectCard";
-import { WeddingPicker, WeddingPickerPanel, type PickerProduct } from "@/components/workspace/WeddingPicker";
+import { WeddingPicker, type PickerProduct } from "@/components/workspace/WeddingPicker";
 import { useWorkspace } from "@/components/workspace/WorkspaceStore";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
-import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { isEnabled } from "@/lib/features";
-import { eventDateLabel, recentItems, type RecentItem } from "@/lib/home-model";
+import { distinctNames, eventDateLabel, greetingLine, recentDetail, recentItems, type RecentItem, type RecentStatus } from "@/lib/home-model";
 import { invitationTitle } from "@/lib/invitation/model";
 import { pageHead } from "@/lib/seo";
+import { cn } from "@/lib/utils";
 import { coupleName, greeting, relativeTime } from "@/lib/workspace-model";
 
 
@@ -21,51 +22,76 @@ export const Route = createFileRoute("/workspace/")({
   component: Home,
 });
 
-type Shortcut = { id: string; title: string; body: string; icon: typeof Globe } & ({ picker: PickerProduct } | { to: "/live-event" | "/website" | "/business" | "/analytics"; soon?: boolean });
+type Shortcut = { id: string; title: string; body: string; icon: typeof Globe } & ({ picker: PickerProduct } | { to: "/live-event" | "/website" | "/business" | "/analytics"; waitlist?: boolean });
 
+/** Same names, same order as the sidebar. */
 const shortcuts: Shortcut[] = [
-  { id: "album", title: "Album", body: "Upload and design a gallery", icon: ImageIcon, picker: "album" },
-  { id: "invitation", title: "Invitation", body: "Website, card or video invite", icon: CalendarHeart, picker: "invitation" },
-  { id: "live", title: "Live Event", body: "Share photos on the day", icon: Radio, to: "/live-event", soon: !isEnabled("liveEvent") },
-  { id: "website", title: "Website", body: "Pick a studio site template", icon: Globe, to: "/website" },
+  { id: "album", title: "Albums", body: "Upload and design galleries", icon: ImageIcon, picker: "album" },
+  { id: "invitation", title: "Invitations", body: "Website, card or video invites", icon: CalendarHeart, picker: "invitation" },
+  { id: "live", title: "Live Share", body: "Guests share photos by QR", icon: Radio, to: "/live-event", waitlist: !isEnabled("liveEvent") },
+  { id: "website", title: "Website", body: "Start from a studio template", icon: Globe, to: "/website" },
   { id: "business", title: "Business", body: "Bookings and free dates", icon: Briefcase, to: "/business" },
   { id: "analytics", title: "Analytics", body: "Plan, storage and credits", icon: BarChart3, to: "/analytics" },
 ];
 
-const shortcutStyles = "group flex min-h-11 w-full min-w-0 items-start gap-3 rounded-2xl p-3 text-left transition-colors hover:bg-selected focus-visible:outline-2 focus-visible:outline-ring lg:flex-col lg:gap-2.5 lg:p-4";
+const cardStyles = "home-card group relative flex h-[148px] w-full min-w-0 flex-col items-start rounded-[20px] border border-home-line bg-home-surface p-6 text-left shadow-home-card focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-home-bronze";
 
-function ShortcutBody({ s }: { s: Shortcut }) {
+function CardBody({ s }: { s: Shortcut }) {
   const Icon = s.icon;
   return (
     <>
-      <span className="grid size-10 shrink-0 place-items-center rounded-full bg-selected text-accent-text transition-colors group-hover:bg-panel"><Icon aria-hidden="true" className="size-[18px]" strokeWidth={1.5} /></span>
-      <span className="min-w-0">
-        <span className="flex flex-wrap items-center gap-2 text-sm font-medium text-foreground">{s.title}{"soon" in s && s.soon ? <Chip tone="soon" className="h-5 px-2 text-[10px]">Coming soon</Chip> : null}</span>
-        <span className="mt-0.5 block text-xs leading-5 text-text-secondary">{s.body}</span>
+      <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-home-bronze-soft text-home-bronze"><Icon aria-hidden="true" className="size-[22px]" strokeWidth={1.5} /></span>
+      <ArrowUpRight aria-hidden="true" className="absolute right-6 top-6 size-4 text-home-bronze opacity-0 transition-opacity duration-150 group-hover:opacity-100 group-focus-visible:opacity-100" strokeWidth={1.5} />
+      <span className="mt-4 block w-full min-w-0">
+        <span className="block truncate text-[17px] font-semibold leading-6 text-home-ink">{s.title}</span>
+        <span className="mt-1 block truncate text-sm text-home-ink-muted">{s.body}</span>
       </span>
     </>
   );
 }
 
-function ShortcutItem({ s }: { s: Shortcut }) {
+/** Live Share isn't built yet: the card looks like every other card and opens a small waitlist panel. */
+function WaitlistCard({ s }: { s: Shortcut }) {
+  const { notifyList, notifyMe } = useWorkspace();
+  const joined = notifyList.includes(s.title);
+  return (
+    <Popover>
+      <PopoverTrigger className={cardStyles} aria-haspopup="dialog"><CardBody s={s} /></PopoverTrigger>
+      <PopoverContent align="start" aria-label={`${s.title} waitlist`} className="w-80 rounded-[20px] border-home-line bg-home-surface p-5 text-home-ink shadow-home-lift">
+        <p className="text-[15px] font-semibold">{s.title} is on its way</p>
+        <p className="mt-1 text-sm leading-5 text-home-ink-muted">Guests scan a QR at the venue and add their photos to the wedding. Join the waitlist and we’ll tell you here when it opens.</p>
+        <div className="mt-4 flex items-center justify-between gap-3">
+          <button type="button" onClick={() => notifyMe(s.title)} disabled={joined} className="inline-flex min-h-10 items-center gap-2 rounded-full bg-home-bronze px-4 text-sm font-medium text-home-on-bronze transition-opacity hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-home-bronze disabled:opacity-100">
+            {joined ? <><Check aria-hidden="true" className="size-4" />You’re on the waitlist</> : "Join the waitlist"}
+          </button>
+          <Link to="/live-event" className="inline-flex min-h-10 items-center text-sm text-home-bronze hover:underline focus-visible:outline-2 focus-visible:outline-home-bronze">Learn more</Link>
+        </div>
+      </PopoverContent>
+    </Popover>
+  );
+}
+
+function ShortcutCard({ s }: { s: Shortcut }) {
   if ("picker" in s) {
     return (
       <WeddingPicker product={s.picker} label={s.picker === "album" ? "Open an album" : "Open invitations"}>
-        <button type="button" className={shortcutStyles} aria-haspopup="dialog"><ShortcutBody s={s} /></button>
+        <button type="button" className={cardStyles} aria-haspopup="dialog"><CardBody s={s} /></button>
       </WeddingPicker>
     );
   }
-  return <Link to={s.to} className={shortcutStyles}><ShortcutBody s={s} /></Link>;
+  if (s.waitlist) return <WaitlistCard s={s} />;
+  return <Link to={s.to} className={cardStyles}><CardBody s={s} /></Link>;
 }
 
 const formatIcon = { website: Globe, card: Mail, video: Clapperboard } as const;
+const menuTrigger = "grid size-10 shrink-0 place-items-center rounded-full text-home-ink-muted hover:bg-home-bronze-soft hover:text-home-ink focus-visible:outline-2 focus-visible:outline-home-bronze";
 
-function InvitationMenu({ item }: { item: Extract<RecentItem, { kind: "Invitation" }> }) {
+function InvitationMenu({ item, name }: { item: Extract<RecentItem, { kind: "Invitation" }>; name: string }) {
   const navigate = useNavigate();
   const menuItem = "min-h-11 cursor-pointer gap-3 rounded-xl px-3 text-sm focus:bg-selected";
   return (
     <DropdownMenu>
-      <DropdownMenuTrigger className="grid size-11 shrink-0 place-items-center rounded-full text-text-secondary hover:bg-selected hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring" aria-label={`More actions for ${invitationTitle(item.invitation)}`}>
+      <DropdownMenuTrigger className={menuTrigger} aria-label={`More actions for ${name}`}>
         <MoreHorizontal aria-hidden="true" className="size-5" />
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="ds-glass w-56 rounded-2xl border-border p-2 text-foreground">
@@ -76,107 +102,104 @@ function InvitationMenu({ item }: { item: Extract<RecentItem, { kind: "Invitatio
   );
 }
 
-function RecentRow({ item, now }: { item: RecentItem; now: number }) {
-  const name = item.kind === "Album" ? coupleName(item.project) : `${invitationTitle(item.invitation)} · ${coupleName(item.project)}`;
+const pill = "inline-flex h-6 items-center rounded-full px-2.5 text-xs font-medium";
+
+function StatusPill({ status }: { status: RecentStatus }) {
+  return <span className={cn(pill, status === "Published" ? "bg-home-pill-live text-home-pill-live-ink" : "bg-home-pill-draft text-home-pill-draft-ink")}>{status}</span>;
+}
+
+/** Thumbnail | name + event date | Type | Edited | Status | ⋯ — Type and Edited hide on phones. */
+const rowGrid = "grid grid-cols-[40px_minmax(0,1fr)_auto_40px] items-center gap-4 sm:grid-cols-[40px_minmax(0,1fr)_96px_132px_92px_40px]";
+
+function RecentRow({ item, name, now }: { item: RecentItem; name: string; now: number }) {
   const FormatIcon = item.kind === "Invitation" ? formatIcon[item.invitation.format] : null;
+  const linkClass = "after:absolute after:inset-0 focus-visible:outline-none";
   const link: ReactNode = item.kind === "Album"
     ? item.project.album
-      ? <Link to="/workspace/event/$id/album" params={{ id: item.project.id }} className="after:absolute after:inset-0 focus-visible:outline-none">{name}</Link>
-      : <Link to="/workspace/event/$id" params={{ id: item.project.id }} className="after:absolute after:inset-0 focus-visible:outline-none">{name}</Link>
-    : <Link to="/workspace/event/$id/invite/$inviteId" params={{ id: item.project.id, inviteId: item.invitation.id }} className="after:absolute after:inset-0 focus-visible:outline-none">{name}</Link>;
+      ? <Link to="/workspace/event/$id/album" params={{ id: item.project.id }} className={linkClass}>{name}</Link>
+      : <Link to="/workspace/event/$id" params={{ id: item.project.id }} className={linkClass}>{name}</Link>
+    : <Link to="/workspace/event/$id/invite/$inviteId" params={{ id: item.project.id, inviteId: item.invitation.id }} className={linkClass}>{name}</Link>;
   return (
-    <li className="relative grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 rounded-xl px-2 py-1.5 transition-colors hover:bg-selected/60 has-[a:focus-visible]:outline-2 has-[a:focus-visible]:outline-ring sm:grid-cols-[auto_minmax(0,1fr)_auto_auto]">
+    <li className={cn(rowGrid, "relative h-16 border-b border-home-divider px-6 transition-colors last:border-b-0 hover:bg-home-row-hover has-[a:focus-visible]:outline-2 has-[a:focus-visible]:-outline-offset-2 has-[a:focus-visible]:outline-home-bronze")}>
       {FormatIcon ? (
-        <span className="grid size-11 shrink-0 place-items-center rounded-lg bg-selected text-accent-text"><FormatIcon aria-hidden="true" className="size-[18px]" strokeWidth={1.5} /></span>
+        <span className="grid size-10 place-items-center rounded-[10px] bg-home-bronze-soft text-home-bronze"><FormatIcon aria-hidden="true" className="size-[18px]" strokeWidth={1.5} /></span>
+      ) : item.project.cover ? (
+        <SmartImage src={item.project.cover} alt="" className="size-10 rounded-[10px] object-cover" />
       ) : (
-        <SmartImage src={item.project.cover} alt="" className="size-11 shrink-0 rounded-lg object-cover" />
+        <span className="grid size-10 place-items-center rounded-[10px] bg-home-bronze-soft text-home-bronze"><ImageIcon aria-hidden="true" className="size-[18px]" strokeWidth={1.5} /></span>
       )}
       <div className="min-w-0">
-        <div className="flex min-w-0 items-center gap-2">
-          <p className="truncate text-sm font-medium text-foreground">{link}</p>
-          <Chip className="h-5 shrink-0 px-2 text-[10px]">{item.kind}</Chip>
-        </div>
-        <p className="mt-0.5 truncate text-xs text-text-secondary">
-          <span>{eventDateLabel(item.project)}</span>
-          <span aria-hidden="true" className="px-1.5 text-text-muted">·</span>
-          <span className="text-text-muted">Edited {relativeTime(item.updatedAt, Math.max(now, item.updatedAt))}</span>
-        </p>
+        <p className="truncate text-[15px] font-medium leading-5 text-home-ink">{link}</p>
+        <p className="mt-0.5 truncate text-[13px] text-home-ink-muted">{eventDateLabel(item.project)}</p>
       </div>
-      <StatusBadge status={item.status} className="relative z-10 max-sm:hidden" />
-      <div className="relative z-10">{item.kind === "Album" ? <ProjectMenu project={item.project} /> : <InvitationMenu item={item} />}</div>
+      <span className="max-sm:hidden"><span className={cn(pill, "border border-home-line text-home-ink-muted")}>{item.kind}</span></span>
+      <span className="truncate text-sm text-home-ink-muted max-sm:hidden">{relativeTime(item.updatedAt, Math.max(now, item.updatedAt))}</span>
+      <span><StatusPill status={item.status} /></span>
+      <div className="relative z-10">{item.kind === "Album" ? <ProjectMenu project={item.project} /> : <InvitationMenu item={item} name={name} />}</div>
     </li>
   );
 }
 
-function CreateSheet() {
-  const [open, setOpen] = useState(false);
-  const [picker, setPicker] = useState<PickerProduct | null>(null);
+function RecentSkeleton() {
   return (
-    <>
-      <button type="button" onClick={() => { setPicker(null); setOpen(true); }} className="fixed bottom-5 right-5 z-40 inline-flex min-h-12 items-center gap-2 rounded-full bg-primary px-5 text-sm font-medium text-primary-foreground shadow-lg hover:bg-accent-hover focus-visible:outline-2 focus-visible:outline-ring md:hidden">
-        <Plus aria-hidden="true" className="size-4" /> Create
-      </button>
-      <Sheet open={open} onOpenChange={setOpen}>
-        <SheetContent side="bottom" className="rounded-t-3xl border-border bg-panel px-4 pb-6 pt-5">
-          <SheetTitle className="text-base font-medium text-foreground">{picker === "album" ? "Open an album" : picker === "invitation" ? "Open invitations" : "Create"}</SheetTitle>
-          {picker ? (
-            <div className="mt-3"><WeddingPickerPanel product={picker} onDone={() => setOpen(false)} /></div>
-          ) : (
-            <ul className="mt-3 grid grid-cols-2 gap-1">
-              {shortcuts.map((s) => (
-                <li key={s.id}>
-                  {"picker" in s ? (
-                    <button type="button" onClick={() => setPicker(s.picker)} className={shortcutStyles}><ShortcutBody s={s} /></button>
-                  ) : (
-                    <Link to={s.to} onClick={() => setOpen(false)} className={shortcutStyles}><ShortcutBody s={s} /></Link>
-                  )}
-                </li>
-              ))}
-            </ul>
-          )}
-        </SheetContent>
-      </Sheet>
-    </>
+    <ul aria-hidden="true">
+      {[0, 1, 2, 3, 4].map((i) => (
+        <li key={i} className={cn(rowGrid, "h-16 border-b border-home-divider px-6 last:border-b-0")}>
+          <span className="ds-skeleton size-10 rounded-[10px]" />
+          <span className="grid gap-1.5"><span className="ds-skeleton h-3.5 w-2/5 rounded-full" /><span className="ds-skeleton h-3 w-1/4 rounded-full" /></span>
+          <span className="ds-skeleton h-6 w-16 rounded-full max-sm:hidden" />
+          <span className="ds-skeleton h-3 w-20 rounded-full max-sm:hidden" />
+          <span className="ds-skeleton h-6 w-16 rounded-full" />
+          <span />
+        </li>
+      ))}
+    </ul>
   );
 }
 
 function Home() {
-  const { projects, invitations, now } = useWorkspace();
-  const [hello, setHello] = useState("Hello");
+  const { projects, invitations, now, profile } = useWorkspace();
+  const [hello, setHello] = useState<string | null>(null);
   useEffect(() => setHello(greeting(new Date().getHours())), []);
   const recent = recentItems(projects, invitations);
+  const names = distinctNames(recent.map((item) => ({
+    base: item.kind === "Album" ? coupleName(item.project) : `${invitationTitle(item.invitation)} · ${coupleName(item.project)}`,
+    detail: recentDetail(item),
+  })));
 
   return (
-    <AppShell fit title="Home">
-      <section className="mb-6">
-        <h1 className="font-display text-[38px] leading-[1.05] text-foreground sm:text-[44px]">{hello}.</h1>
-        <p className="mt-1.5 text-sm text-text-secondary">Pick up where you left off, or start something new.</p>
+    <AppShell title="Home" fit contentClassName="max-w-[1120px] px-4 sm:px-6 lg:px-10 sm:pt-10">
+      <section>
+        <h1 className="font-display text-[36px] font-medium leading-[1.1] text-home-ink sm:text-[44px]">{greetingLine(hello ?? "Hello", profile.photographer)}</h1>
+        <p className="mt-2 text-base text-home-ink-muted">Pick up where you left off, or start something new.</p>
       </section>
 
-      <section aria-label="Shortcuts" className="mb-8 max-md:hidden">
-        <ul className="grid grid-cols-3 gap-1 lg:grid-cols-6">
-          {shortcuts.map((s) => <li key={s.id} className="min-w-0"><ShortcutItem s={s} /></li>)}
+      <nav aria-label="Shortcuts" className="mt-10">
+        <ul className="grid grid-cols-1 gap-5 min-[700px]:grid-cols-2 min-[1200px]:grid-cols-3">
+          {shortcuts.map((s) => <li key={s.id} className="min-w-0"><ShortcutCard s={s} /></li>)}
         </ul>
-      </section>
+      </nav>
 
-      <section aria-labelledby="recent-work" className="max-md:pb-20">
-        <div className="mb-2 flex items-center justify-between gap-3">
-          <h2 id="recent-work" className="text-[11px] font-semibold uppercase tracking-[0.14em] text-text-muted">Recently worked on</h2>
-          {recent.length ? <Link to="/projects" className="inline-flex min-h-11 items-center text-sm text-accent-text hover:underline focus-visible:outline-2 focus-visible:outline-ring">View all</Link> : null}
+      <section aria-labelledby="recent-work" className="mt-12">
+        <div className="mb-4 flex items-center justify-between gap-4">
+          <h2 id="recent-work" className="text-xs font-semibold uppercase tracking-[0.08em] text-home-ink-faint">Recently worked on</h2>
+          {recent.length ? <Link to="/projects" className="inline-flex min-h-10 items-center text-sm text-home-bronze hover:underline focus-visible:outline-2 focus-visible:outline-home-bronze">View all</Link> : null}
         </div>
-        {recent.length ? (
-          <ul className="grid gap-0.5">{recent.map((item) => <RecentRow key={`${item.kind}-${item.id}`} item={item} now={now} />)}</ul>
-        ) : (
-          <EmptyState
-            icon={Sparkles}
-            title="Nothing here yet"
-            body="Start with the couple’s names and date. Albums, invitations and live events all grow from there."
-            action={<WeddingPicker product="album" label="Create your first album"><Btn><Plus aria-hidden="true" />Create your first album</Btn></WeddingPicker>}
-          />
-        )}
+        <div className="overflow-hidden rounded-[20px] border border-home-line bg-home-surface shadow-home-card">
+          {hello === null ? (
+            <RecentSkeleton />
+          ) : recent.length ? (
+            <ul>{recent.map((item, i) => <RecentRow key={`${item.kind}-${item.id}`} item={item} name={names[i] ?? ""} now={now} />)}</ul>
+          ) : (
+            <div className="flex flex-col items-center px-6 py-12 text-center">
+              <p className="text-[15px] text-home-ink">No projects yet. Create your first album.</p>
+              <WeddingPicker product="album" label="Create your first album">
+                <button type="button" className="mt-4 inline-flex min-h-10 items-center gap-2 rounded-full bg-home-bronze px-4 text-sm font-medium text-home-on-bronze hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-home-bronze"><Plus aria-hidden="true" className="size-4" />Create your first album</button>
+              </WeddingPicker>
+            </div>
+          )}
+        </div>
       </section>
-
-      <CreateSheet />
     </AppShell>
   );
 }
