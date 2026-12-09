@@ -103,10 +103,10 @@ describe("Event flow", () => {
 
 describe("Upload Manager", () => {
   const file = (id: string, size = 2 * Q.CHUNK_BYTES): Q.QueueItem => ({ id, projectId: "p", event: "Wedding", name: `${id}.jpg`, size, type: "image/jpeg", url: "", isSample: false, status: "queued", sent: 0, attempts: 0 });
-  it("uploads at most 3 files in parallel", () => {
-    const items = [file("a"), file("b"), file("c"), file("d")];
-    expect(Q.startable(items, { online: true })).toEqual(["a", "b", "c"]);
-    const moving = Q.markUploading(items, ["a", "b", "c"]);
+  it("uploads at most 5 files in parallel", () => {
+    const items = ["a", "b", "c", "d", "e", "f"].map((id) => file(id));
+    expect(Q.startable(items, { online: true })).toEqual(["a", "b", "c", "d", "e"]);
+    const moving = Q.markUploading(items, ["a", "b", "c", "d", "e"]);
     expect(Q.startable(moving, { online: true })).toEqual([]);
   });
   it("never shows success before a file is verified", () => {
@@ -135,9 +135,35 @@ describe("Upload Manager", () => {
     const retried = Q.retry(failed);
     expect(retried[0]!.status).toBe("queued");
     expect(retried[0]!.sent).toBe(0);
-    expect(retried[0]!.attempts).toBe(1);
+    expect(retried[0]!.attempts).toBe(0);
   });
-  it("a dropped transfer retries by itself twice, then shows as failed with a reason", () => {
+  it("automatic retries wait 1s, 2s, then 4s before starting again", () => {
+    let items = Q.markUploading([file("a")], ["a"]);
+    items = Q.fail(items, "a", "Connection dropped", true, 10_000);
+    expect(items[0]!.retryAt).toBe(11_000);
+    expect(Q.startable(items, { online: true, now: 10_500 })).toEqual([]);
+    expect(Q.nextRetryAt(items, 10_500)).toBe(11_000);
+    expect(Q.startable(items, { online: true, now: 11_000 })).toEqual(["a"]);
+    items = Q.fail(Q.markUploading(items, ["a"]), "a", "Connection dropped", true, 20_000);
+    expect(items[0]!.retryAt).toBe(22_000);
+    items = Q.fail(Q.markUploading(items, ["a"]), "a", "Connection dropped", true, 30_000);
+    expect(items[0]!.retryAt).toBe(34_000);
+  });
+  it("review lists never include completed files and put failed files in Needs attention", () => {
+    const items: Q.QueueItem[] = [{ ...file("a"), status: "complete" }, { ...file("b"), status: "failed", error: "Connection dropped. Tried 4 times." }, { ...file("c"), status: "uploading" }, file("d"), { ...file("e"), status: "cancelled" }];
+    const { attention, remaining } = Q.reviewLists(items);
+    expect(attention.map((i) => i.id)).toEqual(["b"]);
+    expect(remaining.map((i) => i.id)).toEqual(["c", "d"]);
+    expect(Q.shortReason(attention[0]!.error)).toBe("Network error");
+    expect(Q.completeByEvent([{ ...file("x"), status: "complete", event: "Nikah" }, { ...file("y"), event: "Nikah" }], ["Mehendi", "Nikah"])).toEqual([{ event: "Mehendi", count: 0 }, { event: "Nikah", count: 1 }]);
+    expect(Q.formatCount(1000)).toBe("1,000");
+  });
+  it("buffered progress is applied in one pass", () => {
+    const moving = Q.markUploading([file("a"), file("b")], ["a", "b"]);
+    const next = Q.progressMany(moving, new Map([["a", 100], ["b", 200]]));
+    expect(next.map((i) => i.sent)).toEqual([100, 200]);
+  });
+  it("a dropped transfer retries by itself three times, then shows as failed with a reason", () => {
     let items = Q.markUploading([file("a")], ["a"]);
     for (let attempt = 0; attempt < Q.MAX_AUTO_RETRIES; attempt += 1) {
       items = Q.fail(items, "a", "Connection dropped", true);

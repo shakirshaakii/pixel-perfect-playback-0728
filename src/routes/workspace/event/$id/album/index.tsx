@@ -1,5 +1,6 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { BookImage } from "lucide-react";
+import { useState } from "react";
+import { BookImage, X } from "lucide-react";
 
 import { StudioIdentityProvider, useStudioIdentity } from "@/components/StudioIdentity";
 import { CreateAlbumFlow } from "@/components/album/CreateAlbumFlow";
@@ -21,7 +22,8 @@ const stepIndex: Record<string, number> = { build: 2, experience: 3, publish: 4 
 function AlbumBuilder() {
   const { id } = Route.useParams();
   const { step } = Route.useSearch();
-  const { project: find, queue, saveAlbum, markPublished } = useWorkspace();
+  const { project: find, queue, queueAction, saveAlbum, markPublished } = useWorkspace();
+  const [hideBanner, setHideBanner] = useState(false);
   const navigate = useNavigate();
   const { forProject } = useStudioIdentity();
   const project = find(id);
@@ -41,6 +43,19 @@ function AlbumBuilder() {
   return (
     <div className="ds-page min-h-screen">
       <AppHeader />
+      {(() => {
+        const failed = queue.filter((item) => item.projectId === id && item.status === "failed");
+        if (!failed.length || hideBanner) return null;
+        return (
+          <div role="status" className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 border-b border-home-line bg-home-bronze-soft px-4 py-2 text-[13px] text-home-ink sm:px-8">
+            <p className="min-w-0">
+              <span className="text-home-attention">{failed.length.toLocaleString("en-US")} photo{failed.length === 1 ? "" : "s"} didn’t upload.</span>{" "}
+              <button type="button" className="font-medium text-home-bronze underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-ring" onClick={() => failed.forEach((item) => queueAction("retry", item.id))}>Retry</button>
+            </p>
+            <button type="button" aria-label="Dismiss" onClick={() => setHideBanner(true)} className="grid size-9 place-items-center rounded-full text-home-ink-muted hover:bg-home-row-hover focus-visible:outline-2 focus-visible:outline-ring"><X aria-hidden="true" className="size-4" /></button>
+          </div>
+        );
+      })()}
       <StudioIdentityProvider value={forProject(project)}>
       <CreateAlbumFlow
         key={id}

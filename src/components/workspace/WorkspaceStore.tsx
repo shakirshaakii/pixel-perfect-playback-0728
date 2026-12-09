@@ -138,6 +138,8 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
   const verifying = useRef(new Set<string>());
   const finished = useRef(new Set<string>());
   const running = useRef(new Map<string, AbortController>());
+  const pendingProgress = useRef(new Map<string, number>());
+  const [retryTick, setRetryTick] = useState(0);
   const queueRef = useRef<Q.QueueItem[]>([]);
   queueRef.current = queue;
 
@@ -276,8 +278,11 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
       const item = queue.find((entry) => entry.id === id);
       if (!online || !item || item.status !== "uploading") controller.abort();
     }
-    const ids = Q.startable(queue, { online });
-    if (!ids.length) return;
+    const now = Date.now();
+    const ids = Q.startable(queue, { online, now });
+    const wake = Q.nextRetryAt(queue, now);
+    const wakeTimer = wake ? window.setTimeout(() => setRetryTick((t) => t + 1), wake - now + 20) : 0;
+    if (!ids.length) return () => window.clearTimeout(wakeTimer);
     setQueue((items) => Q.markUploading(items, ids));
     for (const id of ids) {
       const item = queue.find((entry) => entry.id === id);
@@ -285,15 +290,17 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
       const controller = new AbortController();
       running.current.set(id, controller);
       void repos.uploads
-        .send(item, { offset: item.sent, signal: controller.signal, onProgress: (sent) => setQueue((items) => Q.progress(items, id, sent)) })
+        .send(item, { offset: item.sent, signal: controller.signal, onProgress: (sent) => void pendingProgress.current.set(id, sent) })
         .then((result) => {
           running.current.delete(id);
+          pendingProgress.current.delete(id);
           if (result.ok) setQueue((items) => Q.sent(items, id));
           else if (result.aborted) setQueue((items) => Q.interrupt(items, id));
-          else setQueue((items) => Q.fail(items, id, result.error, result.retryable));
+          else setQueue((items) => Q.fail(items, id, result.error, result.retryable, Date.now()));
         });
     }
-  }, [queue, online, ready]);
+    return () => window.clearTimeout(wakeTimer);
+  }, [queue, online, ready, retryTick]);
 
   useEffect(() => {
     const transfers = running.current;
@@ -302,8 +309,32 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
     };
   }, []);
 
-  // Measured speed: bytes that actually moved in the last half second, smoothed.
   const moving = queue.some((item) => item.status === "queued" || item.status === "uploading");
+  // Progress is buffered and painted about four times a second, so a 1,000-file upload never re-renders on every chunk.
+  useEffect(() => {
+    if (!moving) return;
+    const timer = window.setInterval(() => {
+      if (!pendingProgress.current.size) return;
+      const batch = new Map(pendingProgress.current);
+      pendingProgress.current.clear();
+      setQueue((items) => Q.progressMany(items, batch));
+    }, Q.PROGRESS_FLUSH_MS);
+    return () => window.clearInterval(timer);
+  }, [moving]);
+
+  // Leaving the tab mid-upload asks first.
+  useEffect(() => {
+    if (!moving) return;
+    const warn = (e: BeforeUnloadEvent) => {
+      e.preventDefault();
+      e.returnValue = "Uploads are still running";
+      return "Uploads are still running";
+    };
+    window.addEventListener("beforeunload", warn);
+    return () => window.removeEventListener("beforeunload", warn);
+  }, [moving]);
+
+  // Measured speed: bytes that actually moved in the last half second, smoothed.
   useEffect(() => {
     if (!moving) {
       setBytesPerSecond(0);
