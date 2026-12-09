@@ -28,11 +28,14 @@ import { Route as WebsiteRouteImport } from './routes/website'
 import { Route as AlbumsNewRouteImport } from './routes/albums_.new'
 import { Route as BusinessIndexRouteImport } from './routes/business.index'
 import { Route as BusinessAnalyticsRouteImport } from './routes/business.analytics'
+import { Route as BusinessCalendarRouteImport } from './routes/business.calendar'
 import { Route as InvitationsNewRouteImport } from './routes/invitations_.new'
 import { Route as LegalSlugRouteImport } from './routes/legal.$slug'
 import { Route as LiveShareNewRouteImport } from './routes/live-share.new'
 import { Route as WorkspaceIndexRouteImport } from './routes/workspace/index'
 import { Route as WorkspaceProjectsRouteImport } from './routes/workspace/projects'
+import { Route as BusinessClientsIndexRouteImport } from './routes/business.clients.index'
+import { Route as BusinessClientsIdRouteImport } from './routes/business.clients.$id'
 import { Route as RsvpDemoIdCoupleRouteImport } from './routes/rsvp-demo/$id/couple'
 import { Route as RsvpDemoIdGuestRouteImport } from './routes/rsvp-demo/$id/guest'
 import { Route as WebsiteIdEditRouteImport } from './routes/website_.$id.edit'
@@ -140,6 +143,11 @@ const BusinessAnalyticsRoute = BusinessAnalyticsRouteImport.update({
   path: '/analytics',
   getParentRoute: () => BusinessRoute,
 } as any)
+const BusinessCalendarRoute = BusinessCalendarRouteImport.update({
+  id: '/calendar',
+  path: '/calendar',
+  getParentRoute: () => BusinessRoute,
+} as any)
 const InvitationsNewRoute = InvitationsNewRouteImport.update({
   id: '/invitations_/new',
   path: '/invitations/new',
@@ -164,6 +172,16 @@ const WorkspaceProjectsRoute = WorkspaceProjectsRouteImport.update({
   id: '/workspace/projects',
   path: '/workspace/projects',
   getParentRoute: () => rootRouteImport,
+} as any)
+const BusinessClientsIndexRoute = BusinessClientsIndexRouteImport.update({
+  id: '/clients/',
+  path: '/clients/',
+  getParentRoute: () => BusinessRoute,
+} as any)
+const BusinessClientsIdRoute = BusinessClientsIdRouteImport.update({
+  id: '/clients/$id',
+  path: '/clients/$id',
+  getParentRoute: () => BusinessRoute,
 } as any)
 const RsvpDemoIdCoupleRoute = RsvpDemoIdCoupleRouteImport.update({
   id: '/rsvp-demo/$id/couple',
@@ -245,17 +263,20 @@ export interface FileRoutesByFullPath {
   '/website': typeof WebsiteRoute
   '/albums/new': typeof AlbumsNewRoute
   '/business/analytics': typeof BusinessAnalyticsRoute
+  '/business/calendar': typeof BusinessCalendarRoute
   '/invitations/new': typeof InvitationsNewRoute
   '/legal/$slug': typeof LegalSlugRoute
   '/live-share/new': typeof LiveShareNewRoute
   '/workspace/projects': typeof WorkspaceProjectsRoute
   '/business/': typeof BusinessIndexRoute
   '/workspace/': typeof WorkspaceIndexRoute
+  '/business/clients/$id': typeof BusinessClientsIdRoute
   '/rsvp-demo/$id/couple': typeof RsvpDemoIdCoupleRoute
   '/rsvp-demo/$id/guest': typeof RsvpDemoIdGuestRoute
   '/website/$id/edit': typeof WebsiteIdEditRoute
   '/website/$id/preview': typeof WebsiteIdPreviewRoute
   '/workspace/event/new': typeof WorkspaceEventNewRoute
+  '/business/clients/': typeof BusinessClientsIndexRoute
   '/workspace/event/$id/': typeof WorkspaceEventIdIndexRoute
   '/workspace/event/$id/album/upload': typeof WorkspaceEventIdAlbumUploadRoute
   '/workspace/event/$id/invite/$inviteId': typeof WorkspaceEventIdInviteInviteIdRoute
@@ -281,17 +302,20 @@ export interface FileRoutesByTo {
   '/website': typeof WebsiteRoute
   '/albums/new': typeof AlbumsNewRoute
   '/business/analytics': typeof BusinessAnalyticsRoute
+  '/business/calendar': typeof BusinessCalendarRoute
   '/invitations/new': typeof InvitationsNewRoute
   '/legal/$slug': typeof LegalSlugRoute
   '/live-share/new': typeof LiveShareNewRoute
   '/workspace/projects': typeof WorkspaceProjectsRoute
   '/business': typeof BusinessIndexRoute
   '/workspace': typeof WorkspaceIndexRoute
+  '/business/clients/$id': typeof BusinessClientsIdRoute
   '/rsvp-demo/$id/couple': typeof RsvpDemoIdCoupleRoute
   '/rsvp-demo/$id/guest': typeof RsvpDemoIdGuestRoute
   '/website/$id/edit': typeof WebsiteIdEditRoute
   '/website/$id/preview': typeof WebsiteIdPreviewRoute
   '/workspace/event/new': typeof WorkspaceEventNewRoute
+  '/business/clients': typeof BusinessClientsIndexRoute
   '/workspace/event/$id': typeof WorkspaceEventIdIndexRoute
   '/workspace/event/$id/album/upload': typeof WorkspaceEventIdAlbumUploadRoute
   '/workspace/event/$id/invite/$inviteId': typeof WorkspaceEventIdInviteInviteIdRoute
@@ -319,17 +343,20 @@ export interface FileRoutesById {
   '/website': typeof WebsiteRoute
   '/albums_/new': typeof AlbumsNewRoute
   '/business/analytics': typeof BusinessAnalyticsRoute
+  '/business/calendar': typeof BusinessCalendarRoute
   '/invitations_/new': typeof InvitationsNewRoute
   '/legal/$slug': typeof LegalSlugRoute
   '/live-share/new': typeof LiveShareNewRoute
   '/workspace/projects': typeof WorkspaceProjectsRoute
   '/business/': typeof BusinessIndexRoute
   '/workspace/': typeof WorkspaceIndexRoute
+  '/business/clients/$id': typeof BusinessClientsIdRoute
   '/rsvp-demo/$id/couple': typeof RsvpDemoIdCoupleRoute
   '/rsvp-demo/$id/guest': typeof RsvpDemoIdGuestRoute
   '/website_/$id/edit': typeof WebsiteIdEditRoute
   '/website_/$id/preview': typeof WebsiteIdPreviewRoute
   '/workspace/event/new': typeof WorkspaceEventNewRoute
+  '/business/clients/': typeof BusinessClientsIndexRoute
   '/workspace/event/$id/': typeof WorkspaceEventIdIndexRoute
   '/workspace/event/$id/album/upload': typeof WorkspaceEventIdAlbumUploadRoute
   '/workspace/event/$id/invite/$inviteId': typeof WorkspaceEventIdInviteInviteIdRoute
@@ -358,17 +385,20 @@ export interface FileRouteTypes {
     | '/website'
     | '/albums/new'
     | '/business/analytics'
+    | '/business/calendar'
     | '/invitations/new'
     | '/legal/$slug'
     | '/live-share/new'
     | '/workspace/projects'
     | '/business/'
     | '/workspace/'
+    | '/business/clients/$id'
     | '/rsvp-demo/$id/couple'
     | '/rsvp-demo/$id/guest'
     | '/website/$id/edit'
     | '/website/$id/preview'
     | '/workspace/event/new'
+    | '/business/clients/'
     | '/workspace/event/$id/'
     | '/workspace/event/$id/album/upload'
     | '/workspace/event/$id/invite/$inviteId'
@@ -394,17 +424,20 @@ export interface FileRouteTypes {
     | '/website'
     | '/albums/new'
     | '/business/analytics'
+    | '/business/calendar'
     | '/invitations/new'
     | '/legal/$slug'
     | '/live-share/new'
     | '/workspace/projects'
     | '/business'
     | '/workspace'
+    | '/business/clients/$id'
     | '/rsvp-demo/$id/couple'
     | '/rsvp-demo/$id/guest'
     | '/website/$id/edit'
     | '/website/$id/preview'
     | '/workspace/event/new'
+    | '/business/clients'
     | '/workspace/event/$id'
     | '/workspace/event/$id/album/upload'
     | '/workspace/event/$id/invite/$inviteId'
@@ -431,17 +464,20 @@ export interface FileRouteTypes {
     | '/website'
     | '/albums_/new'
     | '/business/analytics'
+    | '/business/calendar'
     | '/invitations_/new'
     | '/legal/$slug'
     | '/live-share/new'
     | '/workspace/projects'
     | '/business/'
     | '/workspace/'
+    | '/business/clients/$id'
     | '/rsvp-demo/$id/couple'
     | '/rsvp-demo/$id/guest'
     | '/website_/$id/edit'
     | '/website_/$id/preview'
     | '/workspace/event/new'
+    | '/business/clients/'
     | '/workspace/event/$id/'
     | '/workspace/event/$id/album/upload'
     | '/workspace/event/$id/invite/$inviteId'
@@ -621,6 +657,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof BusinessAnalyticsRouteImport
       parentRoute: typeof BusinessRoute
     }
+    '/business/calendar': {
+      id: '/business/calendar'
+      path: '/calendar'
+      fullPath: '/business/calendar'
+      preLoaderRoute: typeof BusinessCalendarRouteImport
+      parentRoute: typeof BusinessRoute
+    }
     '/invitations_/new': {
       id: '/invitations_/new'
       path: '/invitations/new'
@@ -655,6 +698,20 @@ declare module '@tanstack/react-router' {
       fullPath: '/workspace/projects'
       preLoaderRoute: typeof WorkspaceProjectsRouteImport
       parentRoute: typeof rootRouteImport
+    }
+    '/business/clients/': {
+      id: '/business/clients/'
+      path: '/clients'
+      fullPath: '/business/clients/'
+      preLoaderRoute: typeof BusinessClientsIndexRouteImport
+      parentRoute: typeof BusinessRoute
+    }
+    '/business/clients/$id': {
+      id: '/business/clients/$id'
+      path: '/clients/$id'
+      fullPath: '/business/clients/$id'
+      preLoaderRoute: typeof BusinessClientsIdRouteImport
+      parentRoute: typeof BusinessRoute
     }
     '/rsvp-demo/$id/couple': {
       id: '/rsvp-demo/$id/couple'
@@ -738,12 +795,18 @@ declare module '@tanstack/react-router' {
 
 interface BusinessRouteChildren {
   BusinessAnalyticsRoute: typeof BusinessAnalyticsRoute
+  BusinessCalendarRoute: typeof BusinessCalendarRoute
   BusinessIndexRoute: typeof BusinessIndexRoute
+  BusinessClientsIdRoute: typeof BusinessClientsIdRoute
+  BusinessClientsIndexRoute: typeof BusinessClientsIndexRoute
 }
 
 const BusinessRouteChildren: BusinessRouteChildren = {
   BusinessAnalyticsRoute: BusinessAnalyticsRoute,
+  BusinessCalendarRoute: BusinessCalendarRoute,
   BusinessIndexRoute: BusinessIndexRoute,
+  BusinessClientsIdRoute: BusinessClientsIdRoute,
+  BusinessClientsIndexRoute: BusinessClientsIndexRoute,
 }
 
 const BusinessRouteWithChildren = BusinessRoute._addFileChildren(

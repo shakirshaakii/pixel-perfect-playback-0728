@@ -7,6 +7,7 @@
  * UI needs to change.
  */
 import type { CreditSummary, Plan } from "@/lib/analytics/model";
+import type { BusinessSettings, Enquiry, FollowUp } from "@/lib/business/crm";
 import type { AuditEntry, Client, ProjectEvent, Reminder, TeamMember } from "@/lib/business/model";
 import type { Invitation, Rsvp, Wish } from "@/lib/invitation/model";
 import type { Preferences } from "@/lib/preferences";
@@ -120,6 +121,26 @@ export interface CreditsRepo {
 export interface ClientsRepo {
   list(): Promise<Client[]>;
   save(client: Client): Promise<void>;
+  remove(id: string): Promise<void>;
+}
+
+/** Enquiries: one per request from a client; a returning client gets a new one on the same client. */
+export interface EnquiriesRepo {
+  list(): Promise<Enquiry[]>;
+  save(enquiry: Enquiry): Promise<void>;
+  remove(id: string): Promise<void>;
+}
+
+export interface FollowUpsRepo {
+  list(): Promise<FollowUp[]>;
+  save(followUp: FollowUp): Promise<void>;
+  remove(id: string): Promise<void>;
+}
+
+/** Settings → Business (tax, invoice prefix, UPI, financial year, attention thresholds). Owners/managers only. */
+export interface BusinessSettingsRepo {
+  get(): Promise<Partial<BusinessSettings> | null>;
+  save(settings: BusinessSettings): Promise<void>;
 }
 
 /** Studio team and roles (Owner/Admin see everything; Member only assigned work). */
@@ -174,6 +195,9 @@ export type Repositories = {
   billing: BillingRepo;
   credits: CreditsRepo;
   clients: ClientsRepo;
+  enquiries: EnquiriesRepo;
+  followUps: FollowUpsRepo;
+  businessSettings: BusinessSettingsRepo;
   team: TeamRepo;
   projectEvents: ProjectEventsRepo;
   reminders: RemindersRepo;

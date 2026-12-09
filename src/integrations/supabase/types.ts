@@ -165,11 +165,23 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      can_access_studio_record: {
+        Args: { _kind: string; _studio: string }
+        Returns: boolean
+      }
+      is_business_private_kind: { Args: { _kind: string }; Returns: boolean }
       is_studio_manager: { Args: { _studio: string }; Returns: boolean }
       is_studio_member: { Args: { _studio: string }; Returns: boolean }
+      studio_role_of: { Args: { _studio: string }; Returns: string }
     }
     Enums: {
-      studio_role: "owner" | "admin" | "member"
+      studio_role:
+        | "owner"
+        | "admin"
+        | "member"
+        | "manager"
+        | "photographer"
+        | "editor"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -297,7 +309,14 @@ export type CompositeTypes<
 export const Constants = {
   public: {
     Enums: {
-      studio_role: ["owner", "admin", "member"],
+      studio_role: [
+        "owner",
+        "admin",
+        "member",
+        "manager",
+        "photographer",
+        "editor",
+      ],
     },
   },
 } as const

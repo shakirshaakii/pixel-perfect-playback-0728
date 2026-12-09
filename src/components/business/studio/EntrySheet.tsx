@@ -14,7 +14,7 @@ import { cn } from "@/lib/utils";
 import { BizSheet } from "./BizSheet";
 import { StatusLabel, StatusSelect } from "./status";
 
-const actionText: Record<AuditEntry["action"], string> = { created: "Created", status: "Status changed", rescheduled: "Moved", edited: "Edited", cancelled: "Cancelled", restored: "Restored" };
+const actionText: Partial<Record<AuditEntry["action"], string>> = { created: "Created", status: "Status changed", rescheduled: "Moved", edited: "Edited", cancelled: "Cancelled", restored: "Restored" };
 
 export function EntrySheet({ entryId, onClose }: { entryId: string | null; onClose: () => void }) {
   const biz = useBusiness();
@@ -109,7 +109,7 @@ export function EntrySheet({ entryId, onClose }: { entryId: string | null; onClo
             <ol className="grid gap-2 text-xs">
               {history.map((h) => (
                 <li key={h.id} className="border-l border-border pl-3">
-                  <p className="text-foreground">{actionText[h.action]}{h.changes.length ? ": " : ""}{h.changes.map((c) => `${c.field} ${c.from || "—"} → ${c.to || "—"}`).join(", ")}</p>
+                  <p className="text-foreground">{actionText[h.action] ?? h.summary ?? "Changed"}{h.changes.length ? ": " : ""}{h.changes.map((c) => `${c.field} ${c.from || "—"} → ${c.to || "—"}`).join(", ")}</p>
                   <p className="text-text-muted">{new Intl.DateTimeFormat("en-IN", { dateStyle: "medium", timeStyle: "short", timeZone: biz.timezone }).format(h.at)} · {memberName(h.actorId)}</p>
                 </li>
               ))}

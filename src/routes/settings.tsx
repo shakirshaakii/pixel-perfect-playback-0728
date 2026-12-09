@@ -1,7 +1,8 @@
 import { useState, type ReactNode } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { Bell, Download, FileJson, Globe, Info, Link2Off, Palette, ShieldCheck, UserRound } from "lucide-react";
+import { Bell, Briefcase, Download, FileJson, Globe, Info, Link2Off, Palette, ShieldCheck, UserRound } from "lucide-react";
 
+import { BusinessSettingsSection } from "@/components/business/BusinessSettings";
 import { AppShell, crumbLink } from "@/components/workspace/AppShell";
 import { InstallButton } from "@/components/workspace/PwaInstall";
 import { Btn, Card, Chip, Field, inputStyles, Overline, textareaStyles } from "@/components/workspace/kit";
@@ -22,6 +23,7 @@ const SECTIONS = [
   { id: "language", label: "Language", icon: Globe },
   { id: "notifications", label: "Notifications", icon: Bell },
   { id: "account", label: "Account", icon: UserRound },
+  { id: "business", label: "Business", icon: Briefcase },
   { id: "privacy", label: "Privacy & Legal", icon: ShieldCheck },
   { id: "about", label: "About & Support", icon: Info },
 ] as const;
@@ -29,11 +31,11 @@ type SectionId = (typeof SECTIONS)[number]["id"];
 
 export const Route = createFileRoute("/settings")({
   validateSearch: (s: Record<string, unknown>): { section?: string } => compact({ section: str(s["section"]) }),
-  head: () => pageHead("Settings", "Appearance, language, notifications, account, privacy and support."),
+  head: () => pageHead("Settings", "Appearance, language, notifications, account, business, privacy and support."),
   component: SettingsPage,
 });
 
-const included = ["Projects and wedding details, including album drafts", "Invitations, RSVPs and guest wishes", "Studio profile and workspace settings", "Business clients, bookings, reminders and history", "Media Library file list (names, sizes, folders)"];
+const included = ["Projects and wedding details, including album drafts", "Invitations, RSVPs and guest wishes", "Studio profile and workspace settings", "Business clients, enquiries, follow-ups, settings, bookings, reminders and history", "Media Library file list (names, sizes, folders)"];
 
 const APP_VERSION = typeof __APP_VERSION__ === "undefined" ? "dev" : __APP_VERSION__;
 
@@ -230,7 +232,15 @@ function About() {
   );
 }
 
-const views: Record<SectionId, () => ReactNode> = { appearance: Appearance, language: Language, notifications: Notifications, account: Account, privacy: Privacy, about: About };
+function Business() {
+  return (
+    <Section title="Business" description="Tax, invoices, payments and the rules behind Needs attention. Only owners and managers can change these.">
+      <BusinessSettingsSection />
+    </Section>
+  );
+}
+
+const views: Record<SectionId, () => ReactNode> = { appearance: Appearance, language: Language, notifications: Notifications, account: Account, business: Business, privacy: Privacy, about: About };
 
 function SettingsPage() {
   const search = Route.useSearch();

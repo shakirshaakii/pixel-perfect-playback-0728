@@ -149,7 +149,7 @@ function Notifications() {
             <ul>
               {due.map((r) => (
                 <li key={r.id} className="flex items-center justify-between gap-2 rounded-xl px-3 py-2">
-                  <Link to="/business" search={{ view: "day", date: r.dueDate }} className="min-w-0">
+                  <Link to="/business/calendar" search={{ view: "day", date: r.dueDate }} className="min-w-0">
                     <p className="truncate text-sm text-foreground">Shoot · {r.title}</p>
                     <p className="text-xs text-text-muted">{formatDay(r.dueDate, { weekday: "short", day: "numeric", month: "short" })}</p>
                   </Link>

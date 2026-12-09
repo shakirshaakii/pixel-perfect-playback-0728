@@ -2,7 +2,10 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useRef, use
 import { toast } from "sonner";
 
 import { useWorkspace } from "@/components/workspace/WorkspaceStore";
+import { setStage as stageChange, withSettingsDefaults, clientName, type BusinessSettings, type Enquiry, type EnquiryStage, type FollowUp, type FollowUpType } from "@/lib/business/crm";
 import { todayIn, type Day } from "@/lib/business/dates";
+import { formatDate } from "@/lib/business/format";
+import { sampleBusinessData } from "@/lib/business/sample-data";
 import {
   buildEntries,
   cancelEvent,
@@ -41,6 +44,14 @@ export type QuickBookInput = {
   notes: string;
 };
 
+/** New enquiry: either an existing client (clientId) or the new client's details. */
+export type NewEnquiryInput = {
+  clientId?: string;
+  client: Omit<Client, "id" | "studioId" | "createdAt" | "updatedAt" | "isSample">;
+  enquiry: Pick<Enquiry, "source" | "eventType" | "eventDates" | "venue" | "city" | "services" | "budgetPaise" | "assignedTo" | "notes">;
+  followUpOn?: Day;
+};
+
 export type EntryPatch = Partial<Pick<CalendarEntry, "date" | "time" | "venue" | "type" | "team" | "notes" | "status">>;
 
 type Business = {
@@ -62,6 +73,26 @@ type Business = {
   cancel: (id: string) => void;
   restore: (id: string) => void;
   dismissReminder: (id: string) => void;
+  /* Enquiries & Clients (owners and managers; empty for crew, enforced by row-level security) */
+  enquiries: Enquiry[];
+  followUps: FollowUp[];
+  settings: BusinessSettings;
+  canManage: boolean;
+  addEnquiry: (input: NewEnquiryInput) => Promise<{ clientId: string; enquiryId: string }>;
+  /** Creates or updates a client (new when the id isn't known yet). */
+  saveClient: (client: Client) => Promise<void>;
+  newClientId: () => string;
+  studioId: string;
+  saveEnquiry: (enquiry: Enquiry) => Promise<void>;
+  changeStage: (enquiryId: string, stage: EnquiryStage, reason?: string) => Promise<void>;
+  scheduleFollowUp: (input: { enquiryId: string; dueOn: Day; type: FollowUpType; note: string }) => Promise<void>;
+  completeFollowUp: (id: string, doneNote: string) => Promise<void>;
+  addNote: (clientId: string, text: string) => Promise<void>;
+  logWhatsApp: (clientId: string, purpose: string) => void;
+  saveSettings: (settings: BusinessSettings) => Promise<void>;
+  hasSampleData: boolean;
+  addSampleData: () => Promise<void>;
+  removeSampleData: () => Promise<void>;
 };
 
 const Ctx = createContext<Business | null>(null);
@@ -79,14 +110,17 @@ export function BusinessProvider({ children }: { children: ReactNode }) {
   const [reminders, setReminders] = useState<Reminder[]>([]);
   const [audit, setAudit] = useState<AuditEntry[]>([]);
   const [viewerId, setViewerId] = useState<string | null>(null);
+  const [enquiries, setEnquiries] = useState<Enquiry[]>([]);
+  const [followUps, setFollowUps] = useState<FollowUp[]>([]);
+  const [settings, setSettings] = useState<BusinessSettings>(withSettingsDefaults(null));
   const eventsRef = useRef(events);
   eventsRef.current = events;
 
   useEffect(() => {
     let alive = true;
     setStatus("loading");
-    Promise.all([repos.clients.list(), repos.team.list(), repos.projectEvents.list(), repos.reminders.list(), repos.audit.list(), repos.demoViewer?.get() ?? Promise.resolve(null)])
-      .then(([c, t, e, r, a, v]) => {
+    Promise.all([repos.clients.list(), repos.team.list(), repos.projectEvents.list(), repos.reminders.list(), repos.audit.list(), repos.demoViewer?.get() ?? Promise.resolve(null), repos.enquiries.list(), repos.followUps.list(), repos.businessSettings.get()])
+      .then(([c, t, e, r, a, v, enq, fu, bs]) => {
         if (!alive) return;
         setClients(c);
         setTeam(t);
@@ -94,6 +128,9 @@ export function BusinessProvider({ children }: { children: ReactNode }) {
         setReminders(r);
         setAudit(a);
         setViewerId(v);
+        setEnquiries(enq);
+        setFollowUps(fu);
+        setSettings(withSettingsDefaults(bs));
         setStatus("ready");
       })
       .catch(() => alive && setStatus("error"));
@@ -268,6 +305,149 @@ export function BusinessProvider({ children }: { children: ReactNode }) {
     void repos.demoViewer?.set(memberId);
   }, []);
 
+  /* ---------- Enquiries & Clients ---------- */
+  const canManage = viewer.role === "owner" || viewer.role === "admin";
+  const clientLabel = (id: string) => {
+    const c = clients.find((x) => x.id === id);
+    return c ? clientName(c) : "a client";
+  };
+
+  const addEnquiry = useCallback<Business["addEnquiry"]>(
+    async (input) => {
+      const now = Date.now();
+      let client = input.clientId ? clients.find((c) => c.id === input.clientId) : undefined;
+      if (client) {
+        // Returning client: fill only the blanks, never overwrite what's on file.
+        const filled: Client = { ...client, updatedAt: now };
+        for (const [k, v] of Object.entries(input.client) as [keyof typeof input.client, string | undefined][]) {
+          if (v && !(filled as Record<string, unknown>)[k]) (filled as Record<string, unknown>)[k] = v;
+        }
+        client = filled;
+      } else {
+        client = { ...input.client, id: uid("client"), studioId, createdAt: now, updatedAt: now, isSample: false };
+      }
+      const enquiry: Enquiry = { ...input.enquiry, id: uid("enq"), studioId, clientId: client.id, stage: "New Enquiry", notConvertedReason: "", createdAt: now, updatedAt: now, isSample: false };
+      await repos.clients.save(client);
+      await repos.enquiries.save(enquiry);
+      const savedClient = client;
+      setClients((list) => (list.some((c) => c.id === savedClient.id) ? list.map((c) => (c.id === savedClient.id ? savedClient : c)) : [savedClient, ...list]));
+      setEnquiries((list) => [enquiry, ...list]);
+      logAudit({ entity: "enquiry", entityId: enquiry.id, projectId: "", clientId: client.id, action: "created", changes: [], summary: `New enquiry from ${clientName(client)}${enquiry.source ? ` (${enquiry.source})` : ""}` });
+      if (input.followUpOn) {
+        const fu: FollowUp = { id: uid("fu"), studioId, enquiryId: enquiry.id, clientId: client.id, dueOn: input.followUpOn, type: "call", note: "", doneAt: null, doneNote: "", createdAt: now, isSample: false };
+        await repos.followUps.save(fu);
+        setFollowUps((list) => [fu, ...list]);
+      }
+      return { clientId: client.id, enquiryId: enquiry.id };
+    },
+    [clients, studioId, logAudit],
+  );
+
+  const saveClient = useCallback<Business["saveClient"]>(
+    async (client) => {
+      const isNew = !clients.some((c) => c.id === client.id);
+      const next = { ...client, updatedAt: Date.now() };
+      await repos.clients.save(next);
+      setClients((list) => (isNew ? [next, ...list] : list.map((c) => (c.id === next.id ? next : c))));
+      logAudit({ entity: "client", entityId: next.id, projectId: "", clientId: next.id, action: isNew ? "created" : "edited", changes: [], summary: isNew ? `Client added: ${clientName(next)}` : `Details updated for ${clientName(next)}` });
+    },
+    [clients, logAudit],
+  );
+
+  const saveEnquiry = useCallback<Business["saveEnquiry"]>(async (enquiry) => {
+    const next = { ...enquiry, updatedAt: Date.now() };
+    await repos.enquiries.save(next);
+    setEnquiries((list) => list.map((e) => (e.id === next.id ? next : e)));
+  }, []);
+
+  const changeStage = useCallback<Business["changeStage"]>(
+    async (enquiryId, stage, reason = "") => {
+      const before = enquiries.find((e) => e.id === enquiryId);
+      if (!before || before.stage === stage) return;
+      const next = stageChange(before, stage, Date.now(), reason);
+      await repos.enquiries.save(next);
+      setEnquiries((list) => list.map((e) => (e.id === enquiryId ? next : e)));
+      logAudit({ entity: "enquiry", entityId: enquiryId, projectId: "", clientId: next.clientId, action: "stage", changes: [{ field: "stage", from: before.stage, to: stage }], summary: `${clientLabel(next.clientId)} moved to ${stage}${stage === "Not Converted" && reason.trim() ? ` (${reason.trim()})` : ""}` });
+    },
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [enquiries, clients, logAudit],
+  );
+
+  const scheduleFollowUp = useCallback<Business["scheduleFollowUp"]>(
+    async ({ enquiryId, dueOn, type, note }) => {
+      const enquiry = enquiries.find((e) => e.id === enquiryId);
+      if (!enquiry) return;
+      const fu: FollowUp = { id: uid("fu"), studioId, enquiryId, clientId: enquiry.clientId, dueOn, type, note: note.trim(), doneAt: null, doneNote: "", createdAt: Date.now(), isSample: false };
+      await repos.followUps.save(fu);
+      setFollowUps((list) => [fu, ...list]);
+      logAudit({ entity: "follow-up", entityId: fu.id, projectId: "", clientId: fu.clientId, action: "followup-scheduled", changes: [], summary: `Follow-up set for ${clientLabel(fu.clientId)} on ${formatDate(dueOn)}` });
+    },
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [enquiries, clients, studioId, logAudit],
+  );
+
+  const completeFollowUp = useCallback<Business["completeFollowUp"]>(
+    async (id, doneNote) => {
+      const fu = followUps.find((f) => f.id === id);
+      if (!fu || fu.doneAt !== null) return;
+      const next: FollowUp = { ...fu, doneAt: Date.now(), doneNote: doneNote.trim() };
+      await repos.followUps.save(next);
+      setFollowUps((list) => list.map((f) => (f.id === id ? next : f)));
+      logAudit({ entity: "follow-up", entityId: id, projectId: "", clientId: fu.clientId, action: "followup-done", changes: [], summary: `Followed up with ${clientLabel(fu.clientId)}${next.doneNote ? `: ${next.doneNote}` : ""}` });
+    },
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [followUps, clients, logAudit],
+  );
+
+  const addNote = useCallback<Business["addNote"]>(
+    async (clientId, text) => {
+      const row: AuditEntry = { id: uid("audit"), studioId, at: Date.now(), actorId, entity: "client", entityId: clientId, projectId: "", clientId, action: "note", changes: [], summary: text.trim() };
+      await repos.audit.append(row);
+      setAudit((list) => [row, ...list]);
+    },
+    [studioId, actorId],
+  );
+
+  const logWhatsApp = useCallback<Business["logWhatsApp"]>(
+    (clientId, purpose) => logAudit({ entity: "client", entityId: clientId, projectId: "", clientId, action: "whatsapp-opened", changes: [], summary: `WhatsApp opened for ${clientLabel(clientId)}${purpose ? ` · ${purpose}` : ""}` }),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [clients, logAudit],
+  );
+
+  const saveSettings = useCallback<Business["saveSettings"]>(
+    async (next) => {
+      await repos.businessSettings.save(next);
+      setSettings(next);
+      logAudit({ entity: "settings", entityId: "business", projectId: "", action: "edited", changes: [], summary: "Business settings updated" });
+    },
+    [logAudit],
+  );
+
+  const hasSampleData = enquiries.some((e) => e.isSample) || followUps.some((f) => f.isSample) || clients.some((c) => c.isSample && c.id.startsWith("sample-"));
+
+  const addSampleData = useCallback(async () => {
+    const data = sampleBusinessData(studioId, Date.now(), today);
+    for (const c of data.clients) await repos.clients.save(c);
+    for (const e of data.enquiries) await repos.enquiries.save(e);
+    for (const f of data.followUps) await repos.followUps.save(f);
+    const ids = (rows: { id: string }[]) => new Set(rows.map((r) => r.id));
+    const cIds = ids(data.clients), eIds = ids(data.enquiries), fIds = ids(data.followUps);
+    setClients((list) => [...data.clients, ...list.filter((c) => !cIds.has(c.id))]);
+    setEnquiries((list) => [...data.enquiries, ...list.filter((e) => !eIds.has(e.id))]);
+    setFollowUps((list) => [...data.followUps, ...list.filter((f) => !fIds.has(f.id))]);
+  }, [studioId, today]);
+
+  const removeSampleData = useCallback(async () => {
+    const sampleClients = clients.filter((c) => c.isSample && c.id.startsWith("sample-"));
+    for (const f of followUps.filter((x) => x.isSample)) await repos.followUps.remove(f.id);
+    for (const e of enquiries.filter((x) => x.isSample)) await repos.enquiries.remove(e.id);
+    for (const c of sampleClients) await repos.clients.remove(c.id);
+    const gone = new Set(sampleClients.map((c) => c.id));
+    setFollowUps((list) => list.filter((f) => !f.isSample));
+    setEnquiries((list) => list.filter((e) => !e.isSample));
+    setClients((list) => list.filter((c) => !gone.has(c.id)));
+  }, [clients, enquiries, followUps]);
+
   const visibleIds = new Set(entries.filter((e) => viewer.role !== "member" || e.team.includes(viewer.memberId)).map((e) => e.id));
   const due = dueReminders(reminders, entries, today).filter((r) => visibleIds.has(r.eventId));
 
@@ -290,6 +470,24 @@ export function BusinessProvider({ children }: { children: ReactNode }) {
     cancel,
     restore,
     dismissReminder,
+    enquiries,
+    followUps,
+    settings,
+    canManage,
+    addEnquiry,
+    saveClient,
+    newClientId: () => uid("client"),
+    studioId,
+    saveEnquiry,
+    changeStage,
+    scheduleFollowUp,
+    completeFollowUp,
+    addNote,
+    logWhatsApp,
+    saveSettings,
+    hasSampleData,
+    addSampleData,
+    removeSampleData,
   };
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }

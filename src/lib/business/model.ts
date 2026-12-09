@@ -6,10 +6,6 @@ import { coupleName, type Project, type WeddingFunction } from "@/lib/workspace-
 
 import { addDays, daysInMonth, type Day } from "./dates";
 
-export const studioTabs = ["calendar", "clients", "billing", "money", "team", "rentals", "campaigns"] as const;
-export type StudioTab = (typeof studioTabs)[number];
-export const studioTabLabels: Record<StudioTab, string> = { calendar: "Calendar", clients: "Clients", billing: "Billing", money: "Money", team: "Team", rentals: "Rentals", campaigns: "Campaigns" };
-
 export const bookingStatuses = ["Enquiry", "Tentative", "Booked", "Completed", "Cancelled"] as const;
 export type BookingStatus = (typeof bookingStatuses)[number];
 /** Statuses a person can pick directly. Cancelled goes through cancel/restore so it's audited with its reason. */
@@ -20,9 +16,34 @@ export const eventTypes = ["Wedding", "Nikah", "Mehendi", "Haldi", "Sangeet", "E
 export type CalendarView = "month" | "week" | "day";
 
 /** One record per person or couple the studio works with. Projects link to it by clientId. */
-export type Client = { id: string; studioId: string; name: string; phone: string; createdAt: number; updatedAt: number; isSample: boolean };
+export type Client = {
+  id: string;
+  studioId: string;
+  /** Couple or person as typed ("Priya & Arjun"). */
+  name: string;
+  /** Phone as typed (older records) — prefer phoneE164 when present. */
+  phone: string;
+  createdAt: number;
+  updatedAt: number;
+  isSample: boolean;
+  partnerName?: string;
+  phoneE164?: string;
+  whatsappE164?: string;
+  email?: string;
+  city?: string;
+  referredByClientId?: string;
+  source?: string;
+  notes?: string;
+};
 
 export type TeamRole = "owner" | "admin" | "member";
+
+/** Database role → what Business allows. Manager = admin (everything); photographer/editor = crew (assigned work only, no money). */
+export function teamRoleOf(dbRole: string): TeamRole {
+  if (dbRole === "owner") return "owner";
+  if (dbRole === "admin" || dbRole === "manager") return "admin";
+  return "member";
+}
 export type TeamMember = { id: string; studioId: string; name: string; role: TeamRole; permissions: string[]; isSample: boolean };
 
 /**
@@ -60,7 +81,12 @@ export type Reminder = {
 };
 
 export type AuditChange = { field: string; from: string; to: string };
-export type AuditEntry = { id: string; studioId: string; at: number; actorId: string; entity: "booking"; entityId: string; projectId: string; action: "created" | "status" | "rescheduled" | "edited" | "cancelled" | "restored"; changes: AuditChange[] };
+export type AuditAction = "created" | "status" | "rescheduled" | "edited" | "cancelled" | "restored" | "stage" | "followup-scheduled" | "followup-done" | "whatsapp-opened" | "note";
+/**
+ * The ONE activity log (append-only). Booking entries keep their field changes; every
+ * entry may carry a plain-language summary for Recent activity and record history.
+ */
+export type AuditEntry = { id: string; studioId: string; at: number; actorId: string; entity: "booking" | "enquiry" | "client" | "follow-up" | "settings"; entityId: string; projectId: string; action: AuditAction; changes: AuditChange[]; summary?: string; clientId?: string };
 
 /** What the calendar shows: a booking joined with its project function. */
 export type CalendarEntry = {

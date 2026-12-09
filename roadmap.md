@@ -60,3 +60,11 @@
 - [ ] Phase 7: reviews workflow (reviews, website_reviews) and the contact form saving to enquiries with honeypot and rate limit; shown in Business.
 - [ ] Phase 8: publish checklist, slug, public site from published_snapshot, Update website, Unpublish.
 - [ ] Second-account RLS check in the browser (policies read and in place; not yet exercised with a second user).
+
+## Business: one connected workspace (brief "DREAMSHOOTER BUSINESS: ONE CONNECTED WORKSPACE")
+- [x] Phase 0 Foundation: roles manager/photographer/editor, crew blocked from client/sales/history rows by RLS, Settings → Business, formatINR/phone/date/financial-year helpers, money total function, one activity log, private business-docs bucket, sample data add/remove.
+- [x] Phase 1 Overview and navigation: side menu + phone bottom bar and "+", Overview with quick actions, figures strip, Needs attention, 14-day Upcoming work, mini calendar, Recent activity, Get started checklist, old tab links redirect.
+- [x] Phase 2 Enquiries & Clients: list with Open/Booked/All/Archived, search, filters, stage changes with reason, follow-ups, progressive Add enquiry with duplicate check, Add client, client profile with notes and history.
+- [ ] Phase 2 left: optional Board view; website contact form → enquiries (needs website publishing, Website Phase 7); Package and Pending amount columns arrive with Phases 3 and 6.
+- [ ] Phase 3 Packages and Proposals (public /p/:token) — next, waiting on the user's go-ahead.
+- [ ] Phases 4–10: Booking & Projects, Calendar upgrade, Money, Team, Equipment & Rentals, Marketing, Communication & Reviews.

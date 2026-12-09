@@ -1,22 +1,20 @@
 import { Link } from "@tanstack/react-router";
 
 import { useBusiness } from "@/components/business/BusinessStore";
-import { AppShell } from "@/components/workspace/AppShell";
 import { Btn, DemoTag, Skeleton } from "@/components/workspace/kit";
 import { useWorkspace } from "@/components/workspace/WorkspaceStore";
-import type { StudioTab } from "@/lib/business/model";
 
 import { CalendarTab, type CalendarState } from "./CalendarTab";
-import { ComingLater, StudioTabs } from "./StudioTabs";
 
-export function BusinessPage({ tab, calendar, onCalendar }: { tab: StudioTab; calendar: CalendarState; onCalendar: (patch: Partial<CalendarState>) => void }) {
+/** Business → Calendar. The Business frame (side menu, shell) comes from the /business layout. */
+export function BusinessPage({ calendar, onCalendar }: { calendar: CalendarState; onCalendar: (patch: Partial<CalendarState>) => void }) {
   const biz = useBusiness();
   const { mode } = useWorkspace();
   return (
-    <AppShell wide>
+    <>
       <div className="mb-3 flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
         <div className="flex min-w-0 flex-wrap items-center gap-4">
-          <h1 className="font-display text-[30px] leading-none text-foreground">Business</h1>
+          <h1 className="font-display text-[30px] leading-none text-foreground">Calendar</h1>
         </div>
         <div className="flex flex-wrap items-center gap-3 text-xs text-text-secondary">
           <span>Times in {biz.timezone.replace("_", " ")} · {biz.currency} · <Link to="/settings" className="underline underline-offset-2 hover:text-foreground">Change</Link></span>
@@ -31,10 +29,7 @@ export function BusinessPage({ tab, calendar, onCalendar }: { tab: StudioTab; ca
           ) : null}
         </div>
       </div>
-      <StudioTabs active={tab} />
-      {tab !== "calendar" ? (
-        <ComingLater tab={tab} />
-      ) : biz.status === "loading" ? (
+      {biz.status === "loading" ? (
         <div className="mt-4 grid gap-4 md:grid-cols-[minmax(0,1fr)_280px]" aria-busy="true" aria-label="Loading calendar">
           <Skeleton className="h-[560px]" />
           <Skeleton className="hidden h-[420px] md:block" />
@@ -51,6 +46,6 @@ export function BusinessPage({ tab, calendar, onCalendar }: { tab: StudioTab; ca
           <CalendarTab state={calendar} onChange={onCalendar} />
         </>
       )}
-    </AppShell>
+    </>
   );
 }

@@ -22,6 +22,20 @@
       "when": 1796819471225,
       "tag": "0002_create_websites",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1796820792388,
+      "tag": "0003_business_roles_foundation",
+      "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1796820805506,
+      "tag": "0004_business_docs_storage_policies",
+      "breakpoints": true
     }
   ]
 }

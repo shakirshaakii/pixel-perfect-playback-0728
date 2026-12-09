@@ -17,7 +17,7 @@ export const mainNav: NavItem[] = [
   { label: "Invitations", to: "/invitations", icon: CalendarHeart, match: (p) => p.startsWith("/invitations") || p.includes("/invite") },
   { label: "Live Share", to: "/live-event", icon: Radio, match: (p) => p.startsWith("/live-event") },
   { label: "Website", to: "/website", icon: Globe, match: (p) => p.startsWith("/website") },
-  { label: "Business", to: "/business", icon: Briefcase, match: (p) => p === "/business" || p === "/business/" },
+  { label: "Business", to: "/business", icon: Briefcase, match: (p) => p.startsWith("/business") && !p.startsWith("/business/analytics") },
   { label: "Analytics", to: "/analytics", icon: BarChart3, match: (p) => p.startsWith("/analytics") || p.startsWith("/business/analytics") },
 ];
 

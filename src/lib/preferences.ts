@@ -17,6 +17,8 @@ export type Preferences = {
   language: string;
   /** In-app notifications per type. */
   notifications: Record<NotificationType, boolean>;
+  /** Business side menu at wide screens: open (default) or folded to icons. */
+  businessNav?: "expanded" | "collapsed";
 };
 
 export const defaultPreferences: Preferences = {
@@ -29,7 +31,7 @@ export const defaultPreferences: Preferences = {
 export function normalizePreferences(saved: Partial<Preferences> | undefined, supported: readonly string[]): Preferences {
   const theme = (THEMES as readonly unknown[]).includes(saved?.theme) ? (saved!.theme as Theme) : defaultPreferences.theme;
   const language = saved?.language && supported.includes(saved.language) ? saved.language : defaultPreferences.language;
-  return { theme, language, notifications: { ...defaultPreferences.notifications, ...(saved?.notifications ?? {}) } };
+  return { theme, language, notifications: { ...defaultPreferences.notifications, ...(saved?.notifications ?? {}) }, ...(saved?.businessNav === "collapsed" || saved?.businessNav === "expanded" ? { businessNav: saved.businessNav } : {}) };
 }
 
 export function resolveTheme(theme: Theme, systemDark: boolean): "light" | "dark" {

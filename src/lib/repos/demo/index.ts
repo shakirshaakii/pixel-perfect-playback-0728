@@ -2,7 +2,10 @@
  * Local demo implementations of every repository. Data lives in this browser only:
  * JSON in localStorage, file bytes in IndexedDB, uploads simulated (see uploads.ts).
  */
+import type { BusinessSettings, Enquiry, FollowUp } from "@/lib/business/crm";
+import { todayIn } from "@/lib/business/dates";
 import type { AuditEntry, Client, ProjectEvent, Reminder, TeamMember } from "@/lib/business/model";
+import { sampleBusinessData } from "@/lib/business/sample-data";
 import type { Invitation, Rsvp, Wish } from "@/lib/invitation/model";
 import type { QueueItem } from "@/lib/upload-queue";
 import { sampleActivity, sampleMedia, sampleProfile, sampleProjects, type Activity, type MediaAsset, type Project, type StudioProfile } from "@/lib/workspace-model";
@@ -64,7 +67,10 @@ export function createDemoRepositories(): Repositories {
   const invitations = list<Invitation>("invitations", () => []);
   const rsvps = list<Rsvp>("rsvps", () => []);
   const wishes = list<Wish>("wishes", () => []);
-  const clients = list<Client>("clients", () => sampleClients(Date.now()));
+  const samples = () => sampleBusinessData(DEMO_STUDIO_ID, Date.now(), todayIn("Asia/Kolkata", Date.now()));
+  const clients = list<Client>("clients", () => [...sampleClients(Date.now()), ...samples().clients]);
+  const enquiries = list<Enquiry>("enquiries", () => samples().enquiries);
+  const followUps = list<FollowUp>("follow-ups", () => samples().followUps);
   const team = list<TeamMember>("team", sampleTeam);
   const projectEvents = list<ProjectEvent>("project-events", () => sampleProjectEvents(Date.now()));
   const reminders = list<Reminder>("reminders", () => []);
@@ -149,7 +155,13 @@ export function createDemoRepositories(): Repositories {
       get: async () => (await readJson<CreditScenario>("demo-credit-scenario")) ?? "healthy",
       set: (value) => writeJson("demo-credit-scenario", value),
     },
-    clients: { list: () => clients.load(), save: (client) => clients.upsert(client) },
+    clients: { list: () => clients.load(), save: (client) => clients.upsert(client), remove: (id) => clients.remove(id) },
+    enquiries: { list: () => enquiries.load(), save: (e) => enquiries.upsert(e), remove: (id) => enquiries.remove(id) },
+    followUps: { list: () => followUps.load(), save: (f) => followUps.upsert(f), remove: (id) => followUps.remove(id) },
+    businessSettings: {
+      get: async () => (await readJson<Partial<BusinessSettings>>("business-settings")) ?? null,
+      save: (value) => writeJson("business-settings", value),
+    },
     team: { list: () => team.load() },
     projectEvents: { list: () => projectEvents.load(), save: (event) => projectEvents.upsert(event) },
     reminders: {

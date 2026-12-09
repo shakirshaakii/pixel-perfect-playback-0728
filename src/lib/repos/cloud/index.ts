@@ -5,7 +5,7 @@
  */
 import { supabase } from "@/integrations/supabase/client";
 import type { Json } from "@/integrations/supabase/types";
-import type { TeamMember } from "@/lib/business/model";
+import { teamRoleOf, type TeamMember } from "@/lib/business/model";
 import type { QueueItem } from "@/lib/upload-queue";
 import { sampleProfile, type StudioProfile } from "@/lib/workspace-model";
 
@@ -13,7 +13,7 @@ import type { Repositories, Session, WorkspaceSettings } from "../types";
 import { createCloudWebsites } from "./websites";
 import { decodeStored, encodeStored, keepCloudFile, readCloudFile, releaseCloudFile, uploadFinished } from "./files";
 
-type Kind = "projects" | "activity" | "media" | "invitations" | "rsvps" | "wishes" | "clients" | "project-events" | "reminders" | "audit-log" | "profile" | "settings" | "upload-queue";
+type Kind = "projects" | "activity" | "media" | "invitations" | "rsvps" | "wishes" | "clients" | "project-events" | "reminders" | "audit-log" | "profile" | "settings" | "upload-queue" | "enquiries" | "follow-ups" | "business-settings";
 const SINGLE = "main";
 const MAX_ACTIVITY = 40;
 const defaultSettings: WorkspaceSettings = { recentSearches: [], notifyList: [], extraFolders: [], uploadChime: false };
@@ -90,6 +90,9 @@ export function createCloudRepositories(): Repositories {
   const projectEvents = rows<import("@/lib/business/model").ProjectEvent>("project-events");
   const reminders = rows<import("@/lib/business/model").Reminder>("reminders");
   const audit = rows<import("@/lib/business/model").AuditEntry>("audit-log");
+  const enquiries = rows<import("@/lib/business/crm").Enquiry>("enquiries");
+  const followUps = rows<import("@/lib/business/crm").FollowUp>("follow-ups");
+  const businessSettings = single<import("@/lib/business/crm").BusinessSettings>("business-settings");
   const profile = single<StudioProfile>("profile");
   const settings = single<WorkspaceSettings>("settings");
   const queue = single<QueueItem[]>("upload-queue");
@@ -146,13 +149,16 @@ export function createCloudRepositories(): Repositories {
     // Billing and AI credits come in a later slice: null shows the honest "not connected" states.
     billing: { getPlan: async () => null },
     credits: { getCreditSummary: async () => null },
-    clients: { list: () => clients.list(), save: (c) => clients.save(c) },
+    clients: { list: () => clients.list(), save: (c) => clients.save(c), remove: (id) => clients.remove(id) },
+    enquiries: { list: () => enquiries.list(), save: (e) => enquiries.save(e), remove: (id) => enquiries.remove(id) },
+    followUps: { list: () => followUps.list(), save: (f) => followUps.save(f), remove: (id) => followUps.remove(id) },
+    businessSettings: { get: async () => (await businessSettings.get()) ?? null, save: (value) => businessSettings.save(value) },
     team: {
       list: async () => {
         const sid = await studioId();
         const { data, error } = await supabase.from("studio_members").select("id, studio_id, display_name, email, role").eq("studio_id", sid).order("created_at");
         if (error) throw error;
-        return (data ?? []).map((m): TeamMember => ({ id: m.id, studioId: m.studio_id, name: m.display_name || m.email, role: m.role, permissions: [], isSample: false }));
+        return (data ?? []).map((m): TeamMember => ({ id: m.id, studioId: m.studio_id, name: m.display_name || m.email, role: teamRoleOf(m.role), permissions: [], isSample: false }));
       },
     },
     projectEvents: { list: () => projectEvents.list(), save: (e) => projectEvents.save(e) },

@@ -49,7 +49,7 @@ const HELP_CONTENT: { match: (path: string) => boolean; entry: HelpEntry }[] = [
   { match: (p) => p.startsWith("/projects"), entry: { title: "All projects", body: "Albums and invitations together, with the same search and filters." } },
   { match: (p) => p.startsWith("/workspace/event/"), entry: { title: "Wedding", body: "One wedding’s details, functions, uploads and the products made from it." } },
   { match: (p) => p.startsWith("/media"), entry: { title: "Media Library", body: "Logos, watermarks and files you reuse across projects." } },
-  { match: (p) => p.startsWith("/business"), entry: { title: "Business", body: "Your booking calendar: what’s booked, which dates are free, and what needs a follow-up." } },
+  { match: (p) => p.startsWith("/business"), entry: { title: "Business", body: "Your studio’s business: what needs attention today, every enquiry and client with their follow-ups, and the booking calendar." } },
   { match: (p) => p.startsWith("/analytics"), entry: { title: "Analytics", body: "Plan, storage and credits, counted from real records. Nothing is estimated." } },
   { match: (p) => p.startsWith("/plan"), entry: { title: "Plan & Usage", body: "What your plan includes and what you’ve used. Limits show only once they’re configured." } },
   { match: (p) => p.startsWith("/studio"), entry: { title: "My Studio Profile", body: "Your studio name, logo and contacts. New projects copy them once; existing work keeps its own copy." } },
