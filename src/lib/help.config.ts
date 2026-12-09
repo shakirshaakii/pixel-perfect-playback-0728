@@ -40,6 +40,8 @@ export function chatDestination(chatUrl: string | null): { kind: "external"; url
 
 /** Contextual help: one entry per page, matched by path. Text explains the screen; it promises nothing. */
 export type HelpEntry = { title: string; body: string };
+/** Create pages stay minimal: no "?" beside their title. */
+const NO_HELP = new Set(["/albums/new", "/invitations/new", "/live-share/new"]);
 const HELP_CONTENT: { match: (path: string) => boolean; entry: HelpEntry }[] = [
   { match: (p) => p === "/workspace", entry: { title: "Home", body: "Start a new album, invitation or website, or pick up your five most recent projects." } },
   { match: (p) => p.startsWith("/albums"), entry: { title: "Albums", body: "Every wedding album. Search, filter by status or event date, and open one to keep building." } },
@@ -59,5 +61,6 @@ const HELP_CONTENT: { match: (path: string) => boolean; entry: HelpEntry }[] = [
 ];
 
 export function helpFor(path: string): HelpEntry | null {
+  if (NO_HELP.has(path)) return null;
   return HELP_CONTENT.find((h) => h.match(path))?.entry ?? null;
 }

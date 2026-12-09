@@ -87,7 +87,7 @@ export function ProjectRow({ project }: { project: Project }) {
         <h3 className="truncate font-display text-[21px] leading-tight text-foreground">
           <Link to="/workspace/event/$id" params={{ id: project.id }} className="after:absolute after:inset-0 focus-visible:outline-none">{name}</Link>
         </h3>
-        <p className="mt-0.5 truncate text-xs text-text-secondary">{project.category} · {formatShortDate(project.date)} · Edited {relativeTime(project.updatedAt, now)}</p>
+        <p className="mt-0.5 truncate text-xs text-text-secondary">{[project.category, formatShortDate(project.date)].filter(Boolean).join(" · ")} · Edited {relativeTime(project.updatedAt, now)}</p>
       </div>
       <StatusBadge status={project.status} className="hidden sm:inline-flex" />
       <div className="relative z-10 flex items-center gap-1">

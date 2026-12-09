@@ -33,7 +33,7 @@ describe("Home · Recently worked on", () => {
 
   it("labels the event date separately, e.g. Wedding 14 Dec 2026", () => {
     expect(eventDateLabel({ category: "Wedding", date: "2026-12-14" })).toBe("Wedding 14 Dec 2026");
-    expect(eventDateLabel({ category: "Reception", date: "" })).toBe("Reception · date to be set");
+    expect(eventDateLabel({ category: "Reception", date: "" })).toBe("Reception");
   });
 });
 

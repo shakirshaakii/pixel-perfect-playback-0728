@@ -157,7 +157,7 @@ function EventWorkspace() {
             <SaveStatus />
           </div>
           <h1 className="mt-3 truncate font-display text-[40px] leading-tight text-foreground sm:text-[48px]">{name}</h1>
-          <p className="mt-1 flex items-center gap-2 text-sm text-text-secondary"><CalendarDays aria-hidden="true" className="size-4" />{formatShortDate(project.date)}{project.details.venue ? <><MapPin aria-hidden="true" className="ml-2 size-4" />{project.details.venue}</> : null}</p>
+          <p className="mt-1 flex items-center gap-2 text-sm text-text-secondary">{project.date ? <><CalendarDays aria-hidden="true" className="size-4" />{formatShortDate(project.date)}</> : null}{project.details.venue ? <><MapPin aria-hidden="true" className="ml-2 size-4" />{project.details.venue}</> : null}</p>
           <div className="mt-auto flex flex-wrap items-center gap-2 pt-4">
             <Btn variant="secondary" onClick={() => setDrawer(true)}><ClipboardList aria-hidden="true" />Wedding details</Btn>
             <VersionHistory project={project} />

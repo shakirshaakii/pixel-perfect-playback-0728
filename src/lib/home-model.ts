@@ -37,7 +37,7 @@ export function recentItems(projects: Project[], invitations: Invitation[], limi
 /** "Wedding 14 Dec 2026" — the event date, always shown apart from the edited time. */
 export function eventDateLabel(project: Pick<Project, "category" | "date">): string {
   const parsed = project.date ? new Date(`${project.date}T12:00:00`) : null;
-  if (!parsed || Number.isNaN(parsed.getTime())) return `${project.category} · date to be set`;
+  if (!parsed || Number.isNaN(parsed.getTime())) return project.category;
   return `${project.category} ${new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", year: "numeric" }).format(parsed)}`;
 }
 
