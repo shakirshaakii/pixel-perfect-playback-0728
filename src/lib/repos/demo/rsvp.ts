@@ -17,7 +17,7 @@ const settingsSchema = z.object({
 });
 let queue: Promise<unknown> = Promise.resolve();
 async function locked<T>(id: string, fn: () => Promise<T>): Promise<T> {
-  const task = queue.catch(() => undefined).then(() => navigator.locks ? navigator.locks.request(`dreamshooter-rsvp-${id}`, fn) : fn());
+  const task: Promise<T> = queue.catch(() => undefined).then((): Promise<T> => (navigator.locks ? (navigator.locks.request(`dreamshooter-rsvp-${id}`, fn) as Promise<T>) : fn()));
   queue = task; return task;
 }
 export function randomToken() { return [...crypto.getRandomValues(new Uint8Array(32))].map(n => n.toString(16).padStart(2, "0")).join(""); }

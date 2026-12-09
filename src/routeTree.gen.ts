@@ -25,9 +25,12 @@ import { Route as StudioRouteImport } from './routes/studio'
 import { Route as StudioProfileRouteImport } from './routes/studio-profile'
 import { Route as TutorialsRouteImport } from './routes/tutorials'
 import { Route as WebsiteRouteImport } from './routes/website'
+import { Route as AlbumsNewRouteImport } from './routes/albums_.new'
 import { Route as BusinessIndexRouteImport } from './routes/business.index'
 import { Route as BusinessAnalyticsRouteImport } from './routes/business.analytics'
+import { Route as InvitationsNewRouteImport } from './routes/invitations_.new'
 import { Route as LegalSlugRouteImport } from './routes/legal.$slug'
+import { Route as LiveShareNewRouteImport } from './routes/live-share.new'
 import { Route as WorkspaceIndexRouteImport } from './routes/workspace/index'
 import { Route as WorkspaceProjectsRouteImport } from './routes/workspace/projects'
 import { Route as RsvpDemoIdCoupleRouteImport } from './routes/rsvp-demo/$id/couple'
@@ -120,6 +123,11 @@ const WebsiteRoute = WebsiteRouteImport.update({
   path: '/website',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AlbumsNewRoute = AlbumsNewRouteImport.update({
+  id: '/albums_/new',
+  path: '/albums/new',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const BusinessIndexRoute = BusinessIndexRouteImport.update({
   id: '/',
   path: '/',
@@ -130,9 +138,19 @@ const BusinessAnalyticsRoute = BusinessAnalyticsRouteImport.update({
   path: '/analytics',
   getParentRoute: () => BusinessRoute,
 } as any)
+const InvitationsNewRoute = InvitationsNewRouteImport.update({
+  id: '/invitations_/new',
+  path: '/invitations/new',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const LegalSlugRoute = LegalSlugRouteImport.update({
   id: '/legal/$slug',
   path: '/legal/$slug',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LiveShareNewRoute = LiveShareNewRouteImport.update({
+  id: '/live-share/new',
+  path: '/live-share/new',
   getParentRoute: () => rootRouteImport,
 } as any)
 const WorkspaceIndexRoute = WorkspaceIndexRouteImport.update({
@@ -213,8 +231,11 @@ export interface FileRoutesByFullPath {
   '/studio-profile': typeof StudioProfileRoute
   '/tutorials': typeof TutorialsRoute
   '/website': typeof WebsiteRoute
+  '/albums/new': typeof AlbumsNewRoute
   '/business/analytics': typeof BusinessAnalyticsRoute
+  '/invitations/new': typeof InvitationsNewRoute
   '/legal/$slug': typeof LegalSlugRoute
+  '/live-share/new': typeof LiveShareNewRoute
   '/workspace/projects': typeof WorkspaceProjectsRoute
   '/business/': typeof BusinessIndexRoute
   '/workspace/': typeof WorkspaceIndexRoute
@@ -244,8 +265,11 @@ export interface FileRoutesByTo {
   '/studio-profile': typeof StudioProfileRoute
   '/tutorials': typeof TutorialsRoute
   '/website': typeof WebsiteRoute
+  '/albums/new': typeof AlbumsNewRoute
   '/business/analytics': typeof BusinessAnalyticsRoute
+  '/invitations/new': typeof InvitationsNewRoute
   '/legal/$slug': typeof LegalSlugRoute
+  '/live-share/new': typeof LiveShareNewRoute
   '/workspace/projects': typeof WorkspaceProjectsRoute
   '/business': typeof BusinessIndexRoute
   '/workspace': typeof WorkspaceIndexRoute
@@ -277,8 +301,11 @@ export interface FileRoutesById {
   '/studio-profile': typeof StudioProfileRoute
   '/tutorials': typeof TutorialsRoute
   '/website': typeof WebsiteRoute
+  '/albums_/new': typeof AlbumsNewRoute
   '/business/analytics': typeof BusinessAnalyticsRoute
+  '/invitations_/new': typeof InvitationsNewRoute
   '/legal/$slug': typeof LegalSlugRoute
+  '/live-share/new': typeof LiveShareNewRoute
   '/workspace/projects': typeof WorkspaceProjectsRoute
   '/business/': typeof BusinessIndexRoute
   '/workspace/': typeof WorkspaceIndexRoute
@@ -311,8 +338,11 @@ export interface FileRouteTypes {
     | '/studio-profile'
     | '/tutorials'
     | '/website'
+    | '/albums/new'
     | '/business/analytics'
+    | '/invitations/new'
     | '/legal/$slug'
+    | '/live-share/new'
     | '/workspace/projects'
     | '/business/'
     | '/workspace/'
@@ -342,8 +372,11 @@ export interface FileRouteTypes {
     | '/studio-profile'
     | '/tutorials'
     | '/website'
+    | '/albums/new'
     | '/business/analytics'
+    | '/invitations/new'
     | '/legal/$slug'
+    | '/live-share/new'
     | '/workspace/projects'
     | '/business'
     | '/workspace'
@@ -374,8 +407,11 @@ export interface FileRouteTypes {
     | '/studio-profile'
     | '/tutorials'
     | '/website'
+    | '/albums_/new'
     | '/business/analytics'
+    | '/invitations_/new'
     | '/legal/$slug'
+    | '/live-share/new'
     | '/workspace/projects'
     | '/business/'
     | '/workspace/'
@@ -407,7 +443,10 @@ export interface RootRouteChildren {
   StudioProfileRoute: typeof StudioProfileRoute
   TutorialsRoute: typeof TutorialsRoute
   WebsiteRoute: typeof WebsiteRoute
+  AlbumsNewRoute: typeof AlbumsNewRoute
+  InvitationsNewRoute: typeof InvitationsNewRoute
   LegalSlugRoute: typeof LegalSlugRoute
+  LiveShareNewRoute: typeof LiveShareNewRoute
   WorkspaceProjectsRoute: typeof WorkspaceProjectsRoute
   WorkspaceIndexRoute: typeof WorkspaceIndexRoute
   RsvpDemoIdCoupleRoute: typeof RsvpDemoIdCoupleRoute
@@ -535,6 +574,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof WebsiteRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/albums_/new': {
+      id: '/albums_/new'
+      path: '/albums/new'
+      fullPath: '/albums/new'
+      preLoaderRoute: typeof AlbumsNewRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/business/': {
       id: '/business/'
       path: '/'
@@ -549,11 +595,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof BusinessAnalyticsRouteImport
       parentRoute: typeof BusinessRoute
     }
+    '/invitations_/new': {
+      id: '/invitations_/new'
+      path: '/invitations/new'
+      fullPath: '/invitations/new'
+      preLoaderRoute: typeof InvitationsNewRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/legal/$slug': {
       id: '/legal/$slug'
       path: '/legal/$slug'
       fullPath: '/legal/$slug'
       preLoaderRoute: typeof LegalSlugRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/live-share/new': {
+      id: '/live-share/new'
+      path: '/live-share/new'
+      fullPath: '/live-share/new'
+      preLoaderRoute: typeof LiveShareNewRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/workspace/': {
@@ -667,7 +727,10 @@ const rootRouteChildren: RootRouteChildren = {
   StudioProfileRoute: StudioProfileRoute,
   TutorialsRoute: TutorialsRoute,
   WebsiteRoute: WebsiteRoute,
+  AlbumsNewRoute: AlbumsNewRoute,
+  InvitationsNewRoute: InvitationsNewRoute,
   LegalSlugRoute: LegalSlugRoute,
+  LiveShareNewRoute: LiveShareNewRoute,
   WorkspaceProjectsRoute: WorkspaceProjectsRoute,
   WorkspaceIndexRoute: WorkspaceIndexRoute,
   RsvpDemoIdCoupleRoute: RsvpDemoIdCoupleRoute,

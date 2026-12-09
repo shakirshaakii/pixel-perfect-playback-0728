@@ -1,10 +1,9 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { Plus } from "lucide-react";
 
 import { AppShell } from "@/components/workspace/AppShell";
-import { Btn } from "@/components/workspace/kit";
+import { buttonStyles } from "@/components/workspace/kit";
 import { ProjectLibrary } from "@/components/workspace/ProjectLibrary";
-import { WeddingPicker } from "@/components/workspace/WeddingPicker";
 import { librarySearch, type LibrarySearch } from "@/lib/library-search";
 import { compact } from "@/lib/search-params";
 import { pageHead } from "@/lib/seo";
@@ -22,7 +21,7 @@ function InvitationStudio() {
   return (
     <AppShell>
       <ProjectLibrary title="Invitations" description="Invitations are made from a wedding’s details." lockedType="invitation" search={search} onSearch={set}
-        create={<WeddingPicker product="invitation" label="Open invitations"><Btn><Plus aria-hidden="true" />New invitation</Btn></WeddingPicker>} />
+        create={<Link to="/invitations/new" className={buttonStyles()}><Plus aria-hidden="true" />New invitation</Link>} />
     </AppShell>
   );
 }

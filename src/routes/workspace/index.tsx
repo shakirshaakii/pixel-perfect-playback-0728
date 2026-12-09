@@ -5,7 +5,7 @@ import { ArrowUpRight, BarChart3, Briefcase, CalendarHeart, Check, Clapperboard,
 import { AppShell } from "@/components/workspace/AppShell";
 import { SmartImage } from "@/components/workspace/kit";
 import { ProjectMenu } from "@/components/workspace/ProjectCard";
-import { WeddingPicker, type PickerProduct } from "@/components/workspace/WeddingPicker";
+import { FEATURE_NAMES } from "@/lib/feature-names";
 import { useWorkspace } from "@/components/workspace/WorkspaceStore";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
@@ -22,13 +22,13 @@ export const Route = createFileRoute("/workspace/")({
   component: Home,
 });
 
-type Shortcut = { id: string; title: string; body: string; icon: typeof Globe } & ({ picker: PickerProduct } | { to: "/live-event" | "/website" | "/business" | "/analytics"; waitlist?: boolean });
+type Shortcut = { id: string; title: string; body: string; icon: typeof Globe } & ({ to: "/albums/new" | "/invitations/new" | "/live-share/new" | "/live-event" | "/website" | "/business" | "/analytics"; waitlist?: boolean });
 
 /** Same names, same order as the sidebar. */
 const shortcuts: Shortcut[] = [
-  { id: "album", title: "Albums", body: "Upload and design galleries", icon: ImageIcon, picker: "album" },
-  { id: "invitation", title: "Invitations", body: "Website, card or video invites", icon: CalendarHeart, picker: "invitation" },
-  { id: "live", title: "Live Share", body: "Guests share photos by QR", icon: Radio, to: "/live-event", waitlist: !isEnabled("liveEvent") },
+  { id: "album", title: FEATURE_NAMES.albums, body: "Upload and design galleries", icon: ImageIcon, to: "/albums/new" },
+  { id: "invitation", title: FEATURE_NAMES.invitations, body: "Website, card or video invites", icon: CalendarHeart, to: "/invitations/new" },
+  { id: "live", title: FEATURE_NAMES.liveShare, body: "Guests share photos by QR", icon: Radio, to: "/live-share/new" },
   { id: "website", title: "Website", body: "Start from a studio template", icon: Globe, to: "/website" },
   { id: "business", title: "Business", body: "Bookings and free dates", icon: Briefcase, to: "/business" },
   { id: "analytics", title: "Analytics", body: "Plan, storage and credits", icon: BarChart3, to: "/analytics" },
@@ -72,13 +72,6 @@ function WaitlistCard({ s }: { s: Shortcut }) {
 }
 
 function ShortcutCard({ s }: { s: Shortcut }) {
-  if ("picker" in s) {
-    return (
-      <WeddingPicker product={s.picker} label={s.picker === "album" ? "Open an album" : "Open invitations"}>
-        <button type="button" className={cardStyles} aria-haspopup="dialog"><CardBody s={s} /></button>
-      </WeddingPicker>
-    );
-  }
   if (s.waitlist) return <WaitlistCard s={s} />;
   return <Link to={s.to} className={cardStyles}><CardBody s={s} /></Link>;
 }
@@ -193,9 +186,7 @@ function Home() {
           ) : (
             <div className="flex flex-col items-center px-6 py-12 text-center">
               <p className="text-[15px] text-home-ink">No projects yet. Create your first album.</p>
-              <WeddingPicker product="album" label="Create your first album">
-                <button type="button" className="mt-4 inline-flex min-h-10 items-center gap-2 rounded-full bg-home-bronze px-4 text-sm font-medium text-home-on-bronze hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-home-bronze"><Plus aria-hidden="true" className="size-4" />Create your first album</button>
-              </WeddingPicker>
+              <Link to="/albums/new" className="mt-4 inline-flex min-h-10 items-center gap-2 rounded-full bg-home-bronze px-4 text-sm font-medium text-home-on-bronze hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-home-bronze"><Plus aria-hidden="true" className="size-4" />Create your first album</Link>
             </div>
           )}
         </div>
