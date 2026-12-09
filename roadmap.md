@@ -50,9 +50,13 @@
 - [ ] Phase 8 published acceptance: Lighthouse, real device install and two-deployment update/cache checks (requires publishing these changes).
 - [x] Phase 9 final review: three screen sizes, keyboard, accessibility checks, contrast, dark mode, 1,000-project library, all links, earlier flows; fixes applied.
 
-## Website Builder completion (current brief)
-- [x] Phase 1 foundation: serialisable template configs, shared renderer, existing wedding assets, functional internal navigation and section variants; all 48 previews checked. Templates remain preview-only until project creation exists; available-only gallery gating is still pending.
-- [ ] Phase 2: available-only gallery and interactive full previews.
-- [ ] Phase 3: owner-isolated Cloud website projects, draft reuse and website list.
-- [ ] Phase 4: editor, media, sections, design, navigation/pages, undo and durable autosave.
-- [ ] Phase 5: private previews, immutable public snapshots, unique slugs and unpublish.
+## Website Builder (category, editor, gallery, reviews, contact, publishing brief)
+- [x] Phase 1: four website-type panels with counts, no auto-selected template, calm empty preview, secondary search/filters/sort, only built templates, category-specific sections (featured, journey, philosophy, awards, packages).
+- [x] Phase 2: name step, exactly one website per choice (double-click lock + one-minute untouched-draft reuse), owner-only websites table, My websites list (open, private preview, rename, duplicate, delete).
+- [~] Phase 3 simple editor: done — Content fields, Pages & Sections show/hide with jump, autosave 1.5 s with retry, undo/redo + Ctrl/Cmd+Z, leave warning, other-tab notice, sample chips, mobile bottom sheet. Left: Photos group and image replace/upload (needs website-assets bucket), click-to-edit in the preview, section layout variants, services add/remove/reorder.
+- [ ] Phase 4: five colour themes + Original, brand colour with contrast checks, custom_accent per website.
+- [ ] Phase 5: Professional Customisation (pages, sections, typography, navigation, design, features).
+- [ ] Phase 6: collections, multi-upload, gallery layouts, lightbox (website_collections, website_collection_photos).
+- [ ] Phase 7: reviews workflow (reviews, website_reviews) and the contact form saving to enquiries with honeypot and rate limit; shown in Business.
+- [ ] Phase 8: publish checklist, slug, public site from published_snapshot, Update website, Unpublish.
+- [ ] Second-account RLS check in the browser (policies read and in place; not yet exercised with a second user).

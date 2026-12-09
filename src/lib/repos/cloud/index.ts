@@ -10,6 +10,7 @@ import type { QueueItem } from "@/lib/upload-queue";
 import { sampleProfile, type StudioProfile } from "@/lib/workspace-model";
 
 import type { Repositories, Session, WorkspaceSettings } from "../types";
+import { createCloudWebsites } from "./websites";
 import { decodeStored, encodeStored, keepCloudFile, readCloudFile, releaseCloudFile, uploadFinished } from "./files";
 
 type Kind = "projects" | "activity" | "media" | "invitations" | "rsvps" | "wishes" | "clients" | "project-events" | "reminders" | "audit-log" | "profile" | "settings" | "upload-queue";
@@ -163,5 +164,6 @@ export function createCloudRepositories(): Repositories {
       },
     },
     audit: { list: () => audit.list(), append: (entry) => audit.insert(entry) },
+    websites: createCloudWebsites(),
   };
 }

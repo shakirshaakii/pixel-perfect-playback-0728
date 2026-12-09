@@ -13,6 +13,7 @@ import { DEMO_OWNER_ID, DEMO_STUDIO_ID, sampleClients, sampleProjectEvents, samp
 import { clearFiles, keepFile, releaseFile } from "./files";
 import { clearAllJson, readJson, writeJson } from "./local-store";
 import { simulateSend } from "./uploads";
+import { createDemoWebsites } from "./websites";
 
 const DEMO_SESSION: Session = { userId: "demo-studio", studioId: DEMO_STUDIO_ID, memberId: DEMO_OWNER_ID, name: "Demo studio", email: "demo@dreamshooter.app" };
 const MAX_ACTIVITY = 40;
@@ -163,6 +164,7 @@ export function createDemoRepositories(): Repositories {
       list: () => audit.load(),
       append: (entry) => audit.prepend(entry),
     },
+    websites: createDemoWebsites(),
     demoViewer: {
       get: async () => (await readJson<string>("demo-viewer")) ?? null,
       set: (memberId) => writeJson("demo-viewer", memberId),

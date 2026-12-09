@@ -10,6 +10,8 @@ import type { CreditSummary, Plan } from "@/lib/analytics/model";
 import type { AuditEntry, Client, ProjectEvent, Reminder, TeamMember } from "@/lib/business/model";
 import type { Invitation, Rsvp, Wish } from "@/lib/invitation/model";
 import type { Preferences } from "@/lib/preferences";
+import type { WebsiteConfig } from "@/lib/site/config";
+import type { Website } from "@/lib/site/websites";
 import type { QueueItem } from "@/lib/upload-queue";
 import type { Activity, MediaAsset, Project, StudioProfile } from "@/lib/workspace-model";
 
@@ -143,6 +145,20 @@ export interface AuditRepo {
   append(entry: AuditEntry): Promise<void>;
 }
 
+export type NewWebsite = Pick<Website, "name" | "templateId" | "category" | "config">;
+export type WebsitePatch = Partial<{ name: string; config: WebsiteConfig; customAccent: string | null }>;
+
+/** The photographer's own studio websites. Only the owner can read or change them. */
+export interface WebsitesRepo {
+  list(): Promise<Website[]>;
+  /** null when it doesn't exist or belongs to someone else. */
+  get(id: string): Promise<Website | null>;
+  create(input: NewWebsite): Promise<Website>;
+  /** Saves changes and returns the stored website with its new edit time. */
+  update(id: string, patch: WebsitePatch): Promise<Website>;
+  remove(id: string): Promise<void>;
+}
+
 export type Repositories = {
   mode: BackendMode;
   auth: AuthRepo;
@@ -162,6 +178,7 @@ export type Repositories = {
   projectEvents: ProjectEventsRepo;
   reminders: RemindersRepo;
   audit: AuditRepo;
+  websites: WebsitesRepo;
   /** Demo only: look at Business as another team member, to check what a restricted member sees. */
   demoViewer?: { get(): Promise<string | null>; set(memberId: string | null): Promise<void> };
   /** Demo only: which sample credit history to show ("low" triggers the Low balance warning). */

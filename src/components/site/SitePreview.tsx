@@ -5,11 +5,12 @@ import { Monitor, Smartphone, Tablet } from "lucide-react";
 import { useWorkspace } from "@/components/workspace/WorkspaceStore";
 import { IconBtn } from "@/components/invitation/StudioChrome";
 import type { SiteTemplate } from "@/lib/site/catalogue";
+import type { WebsiteConfig } from "@/lib/site/config";
 import type { SectionId } from "@/lib/site/dna";
 import { sampleSiteContent, type SiteContent } from "@/lib/site/sample-content";
 import { cn } from "@/lib/utils";
 
-import { SiteRender } from "./render/SiteRender";
+import { SiteRender, SiteRenderer } from "./render/SiteRender";
 
 export type SiteDevice = "desktop" | "tablet" | "mobile";
 export const deviceWidth: Record<SiteDevice, number> = { desktop: 1280, tablet: 820, mobile: 390 };
@@ -60,10 +61,25 @@ export function SiteThumb({ template, content, sections = 2, className }: { temp
   );
 }
 
+/** Small still of the top of a saved website, from its own config. */
+export function ConfigThumb({ config, sections = 2, className }: { config: WebsiteConfig; sections?: number; className?: string }) {
+  const list = config.sections.filter((s) => s.visible && s.type !== "footer").slice(0, sections).map((s) => s.type);
+  return (
+    <div className={cn("pointer-events-none overflow-hidden", className)} aria-hidden="true">
+      <ScaledSite width={1280} interactive={false}><SiteRenderer config={config} sections={list} footer={false} /></ScaledSite>
+    </div>
+  );
+}
+
 /** Full template, first section to footer, scrolling inside its own frame. */
 export function SiteDevicePreview({ template, content, device, label }: { template: SiteTemplate; content: SiteContent; device: SiteDevice; label: string }) {
-  const site = <SiteRender template={template} content={content} />;
+  return <DeviceFrame frameKey={template.id} name={template.name} device={device} label={label}><SiteRender template={template} content={content} /></DeviceFrame>;
+}
+
+/** Any rendered site in a desktop window, tablet or phone frame at its real design width. */
+export function DeviceFrame({ frameKey, name, device, label, children, scrollerId }: { frameKey: string; name: string; device: SiteDevice; label: string; children: ReactNode; scrollerId?: string }) {
   const scroller = "min-h-0 flex-1 overflow-y-auto overscroll-contain";
+  const id = scrollerId ? { id: scrollerId } : {};
   if (device === "desktop") {
     return (
       <div className="flex size-full flex-col overflow-hidden rounded-xl border border-border bg-panel shadow-card">
@@ -71,8 +87,8 @@ export function SiteDevicePreview({ template, content, device, label }: { templa
           <span className="flex gap-1.5" aria-hidden="true">{[0, 1, 2].map((i) => <span key={i} className="size-2.5 rounded-full bg-border-strong" />)}</span>
           <span className="min-w-0 flex-1 truncate rounded-full bg-background px-3 py-1 text-center text-[11px] text-text-muted">{label}</span>
         </div>
-        <div key={`${template.id}-desktop`} className={scroller} tabIndex={0} role="region" aria-label={`${template.name} desktop preview, scrolls`}>
-          <ScaledSite width={1280}>{site}</ScaledSite>
+        <div key={`${frameKey}-desktop`} {...id} className={scroller} tabIndex={0} role="region" aria-label={`${name} desktop preview, scrolls`}>
+          <ScaledSite width={1280}>{children}</ScaledSite>
         </div>
       </div>
     );
@@ -81,8 +97,8 @@ export function SiteDevicePreview({ template, content, device, label }: { templa
   return (
     <div className="flex size-full justify-center">
       <div className={cn("flex h-full w-full flex-col overflow-hidden border-foreground bg-foreground shadow-card", device === "tablet" ? "max-w-[620px] rounded-[28px] border-[10px]" : "max-w-[340px] rounded-[36px] border-[9px]")}>
-        <div key={`${template.id}-${device}`} className={cn(scroller, "bg-panel", device === "tablet" ? "rounded-[18px]" : "rounded-[27px]")} tabIndex={0} role="region" aria-label={`${template.name} ${device} preview, scrolls`}>
-          <ScaledSite width={w}>{site}</ScaledSite>
+        <div key={`${frameKey}-${device}`} {...id} className={cn(scroller, "bg-panel", device === "tablet" ? "rounded-[18px]" : "rounded-[27px]")} tabIndex={0} role="region" aria-label={`${name} ${device} preview, scrolls`}>
+          <ScaledSite width={w}>{children}</ScaledSite>
         </div>
       </div>
     </div>

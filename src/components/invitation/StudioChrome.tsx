@@ -18,7 +18,7 @@ export function IconBtn({ label, onClick, disabled, children, pressed, className
   );
 }
 
-export function StudioTopBar({ title, date, subtitle, status, step, stepLabel, onBack, backLabel, undo, redo, onPreview, onContinue, continueLabel = "Continue", continueDisabled, saveStatus }: {
+export function StudioTopBar({ title, date, subtitle, status, step, stepLabel, onBack, backLabel, undo, redo, onPreview, onContinue, continueLabel = "Continue", continueDisabled, saveStatus, action }: {
   title: string;
   date?: string;
   /** Replaces the date line (products without an event date). */
@@ -36,6 +36,8 @@ export function StudioTopBar({ title, date, subtitle, status, step, stepLabel, o
   continueLabel?: string;
   continueDisabled?: boolean;
   saveStatus?: ReactNode;
+  /** Replaces the Continue button with a custom primary control. */
+  action?: ReactNode;
 }) {
   return (
     <header className="grid h-16 shrink-0 grid-cols-[minmax(0,1fr)_auto] items-center gap-3 border-b border-border bg-panel px-2 sm:px-4 md:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)]">
@@ -48,9 +50,9 @@ export function StudioTopBar({ title, date, subtitle, status, step, stepLabel, o
         <span className="hidden shrink-0 rounded-full border border-border px-2 py-0.5 text-xs capitalize text-text-secondary sm:inline">{status}</span>
         <span className="hidden lg:inline">{saveStatus}</span>
       </div>
-      <p className="hidden text-sm text-text-secondary md:block" aria-live="polite">
+      <div className="hidden text-sm text-text-secondary md:block" aria-live="polite">
         {stepLabel ?? <>Invite · <span className="font-medium text-foreground">{step} of 3</span></>}
-      </p>
+      </div>
       <div className="flex items-center justify-end gap-1">
         <HelpMenu />
         {undo ? <IconBtn label="Undo" onClick={undo.run} disabled={!undo.can}><Undo2 {...ICON} /></IconBtn> : null}
@@ -58,7 +60,8 @@ export function StudioTopBar({ title, date, subtitle, status, step, stepLabel, o
         {onPreview ? (
           <button type="button" onClick={onPreview} className="hidden min-h-10 rounded-full px-3 text-sm text-text-secondary hover:bg-selected hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring sm:inline-flex sm:items-center">Preview</button>
         ) : null}
-        {onContinue ? (
+        {action}
+        {onContinue && !action ? (
           <button type="button" onClick={onContinue} disabled={continueDisabled} className="ml-1 inline-flex min-h-10 shrink-0 items-center whitespace-nowrap rounded-full bg-primary px-5 text-sm font-medium text-primary-foreground hover:bg-accent-hover disabled:pointer-events-none disabled:opacity-45 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring">
             {continueLabel}
           </button>

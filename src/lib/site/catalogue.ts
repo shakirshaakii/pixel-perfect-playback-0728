@@ -1,7 +1,7 @@
 /**
  * The photographer-website catalogue: exactly 48 templates in four categories
  * (Business 14, Portfolio 14, One-Page 10, Personal Brand 10). Each is a DNA config
- * from dna.ts. `built` marks templates that can be chosen; the rest show "Coming soon".
+ * from dna.ts. `built` marks templates that render completely and can be chosen; unbuilt ones are hidden.
  */
 import {
   galleryById,
@@ -69,7 +69,7 @@ export type SiteTemplate = {
   added: number;
   /** Recommended order (lower first) until real usage data exists. */
   rank: number;
-  /** Only built templates can be chosen. None are built until the DNA matrix is approved. */
+  /** Only built templates are listed and can be chosen. */
   built: boolean;
 };
 
@@ -198,7 +198,7 @@ function build(): SiteTemplate[] {
         keywords: extra?.keywords ?? [],
         added: added--,
         rank: index,
-        built: false,
+        built: true,
       });
     });
   }
@@ -207,12 +207,37 @@ function build(): SiteTemplate[] {
 
 export const siteTemplates: SiteTemplate[] = build();
 
+/** What each website type promises, shown on the four type panels. */
+export const siteCategoryCopy: Record<SiteCategory, { title: string; promise: string; forWho: string; explain: string }> = {
+  business: {
+    title: "Business Website", promise: "Your complete photography business online.",
+    forWho: "For a multi-page site with services, portfolio, about and contact.",
+    explain: "A full studio website with separate pages. You get a home page, services, portfolio, about and an enquiry-ready contact page.",
+  },
+  portfolio: {
+    title: "Portfolio Website", promise: "Let your photography do the talking.",
+    forWho: "For showcasing your best wedding work through beautiful galleries.",
+    explain: "A gallery-first website. You get large galleries, featured wedding stories, a short about page and contact details.",
+  },
+  "one-page": {
+    title: "One-Page Website", promise: "Everything important in one beautiful page.",
+    forWho: "For a simple, modern site that scrolls from start to finish.",
+    explain: "One complete page that scrolls. You get an introduction, selected work, services, kind words and contact, with links that glide to each part.",
+  },
+  brand: {
+    title: "Personal Brand Website", promise: "Build a website around your name and identity.",
+    forWho: "For individual photographers presenting their story, style and work.",
+    explain: "A website about you as a photographer. You get your story, your philosophy, your journey, featured work and contact.",
+  },
+};
+
 export function siteTemplateById(id: string | undefined): SiteTemplate | undefined {
   return id ? siteTemplates.find((t) => t.id === id) : undefined;
 }
 
+/** Templates a photographer can see and use in a category: built ones only. */
 export function templatesInCategory(cat: SiteCategory): SiteTemplate[] {
-  return siteTemplates.filter((t) => t.category === cat);
+  return siteTemplates.filter((t) => t.category === cat && t.built);
 }
 
 export function isSiteCategory(value: string | undefined): value is SiteCategory {
@@ -305,7 +330,7 @@ export function sortSiteTemplates(list: SiteTemplate[], sort: SiteSort): SiteTem
 
 // ---------- URL search ----------
 
-export type SiteLibrarySearch = Partial<{ cat: string; t: string; q: string; style: string; hero: string; gallery: string; colour: string; sort: string }>;
+export type SiteLibrarySearch = Partial<{ view: string; cat: string; t: string; q: string; style: string; hero: string; gallery: string; colour: string; sort: string }>;
 
 const listOf = (value: string | undefined, allowed: readonly string[]) => (value ? value.split(",").filter((v) => allowed.includes(v)) : []);
 

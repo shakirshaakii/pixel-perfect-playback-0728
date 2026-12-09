@@ -74,8 +74,8 @@ describe("website catalogue", () => {
     expect(templatesInCategory("one-page").some((t) => t.dna.nav === "sidebar")).toBe(false);
   });
 
-  it("can't be chosen until a template is built", () => {
-    expect(siteTemplates.filter((t) => t.built)).toHaveLength(0);
+  it("lists only built templates, so every displayed template can be used", () => {
+    for (const cat of ["business", "portfolio", "one-page", "brand"] as const) expect(templatesInCategory(cat).every((t) => t.built)).toBe(true);
   });
 });
 

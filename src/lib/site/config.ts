@@ -35,23 +35,27 @@ export type WebsiteConfig = {
 };
 
 const core: SectionId[] = ["hero", "about", "services", "portfolio", "reviews", "process", "contact", "footer"];
+/** Category-specific sections the renderer draws, kept so the four categories differ in structure. */
+const extras: SectionId[] = ["featured", "packages", "journey", "philosophy", "awards"];
+const renderable = new Set<SectionId>([...core, ...extras]);
 const pageSection: Record<string, SectionId[]> = {
-  Home: core, About: ["about", "process"], Services: ["services", "process"],
-  Portfolio: ["portfolio"], Work: ["portfolio"], Stories: ["portfolio"],
+  About: ["about", "philosophy", "process"], Services: ["services", "process"],
+  Portfolio: ["portfolio", "featured"], Work: ["portfolio", "featured"], Stories: ["featured", "portfolio", "reviews"],
   "Selected Work": ["portfolio"], "My Work": ["portfolio"], "About Me": ["about"],
-  Testimonials: ["reviews"], Contact: ["contact"], Journey: ["process"],
+  Testimonials: ["reviews"], Contact: ["contact"], Journey: ["journey", "awards", "process"],
 };
 
 export function templateConfig(template: SiteTemplate, content = sampleSiteContent()): WebsiteConfig {
   const palette = sitePaletteById(template.dna.palette);
   const type = siteTypeById(template.dna.type);
-  const sections = [...template.sections.filter((s) => core.includes(s)), "services" as const, "process" as const, "footer" as const];
+  const sections = [...template.sections.filter((s) => renderable.has(s)), "services" as const, "process" as const, "footer" as const];
   const order: SectionId[] = [...new Set(sections)].filter((s) => s !== "contact" && s !== "footer");
   order.push("contact", "footer");
   const variants: Partial<Record<SectionId, string>> = {
     hero: template.dna.hero, about: template.dna.about, services: template.dna.services,
     portfolio: template.dna.gallery, reviews: template.dna.reviews,
     process: template.dna.services, contact: template.dna.contact, footer: template.dna.footer,
+    packages: template.dna.services, featured: template.dna.gallery,
   };
   const pages = template.category === "one-page" ? ["Home"] : [...new Set(["Home", ...template.pages])];
   const config: WebsiteConfig = {
@@ -64,7 +68,7 @@ export function templateConfig(template: SiteTemplate, content = sampleSiteConte
       buttonStyle: template.dna.nav === "pill" ? "pill" : "square", radius: 0, spacing: template.dna.rhythm,
     },
     pages: pages.map((name, i) => ({ id: i === 0 ? "home" : name.toLowerCase().replaceAll(" ", "-"), name,
-      sections: order.filter((s) => s === "footer" || (pageSection[name] ?? core).includes(s)) })),
+      sections: order.filter((s) => s === "footer" || i === 0 || (pageSection[name] ?? core).includes(s)) })),
     navigation: [],
     sections: order.map((id) => ({ id, type: id, variant: variants[id] ?? "rows", visible: true, content: {} })),
     content,

@@ -108,6 +108,58 @@ export type Database = {
         }
         Relationships: []
       }
+      websites: {
+        Row: {
+          category: string
+          content: NonNullable<Json>
+          created_at: string
+          custom_accent: string | null
+          id: string
+          name: string
+          published_at: string | null
+          published_snapshot: Json | null
+          slug: string | null
+          status: string
+          template_id: string
+          theme: NonNullable<Json>
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          category: string
+          content?: NonNullable<Json>
+          created_at?: string
+          custom_accent?: string | null
+          id?: string
+          name?: string
+          published_at?: string | null
+          published_snapshot?: Json | null
+          slug?: string | null
+          status?: string
+          template_id: string
+          theme?: NonNullable<Json>
+          updated_at?: string
+          user_id?: string
+        }
+        Update: {
+          category?: string
+          content?: NonNullable<Json>
+          created_at?: string
+          custom_accent?: string | null
+          id?: string
+          name?: string
+          published_at?: string | null
+          published_snapshot?: Json | null
+          slug?: string | null
+          status?: string
+          template_id?: string
+          theme?: NonNullable<Json>
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
