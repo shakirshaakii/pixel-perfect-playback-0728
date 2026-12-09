@@ -11,6 +11,7 @@ import { formatInfo, templateById, templatesFor, type InviteFormat } from "@/lib
 import { invitationTitle, type Invitation } from "@/lib/invitation/model";
 import { pageHead } from "@/lib/seo";
 import { coupleName, relativeTime } from "@/lib/workspace-model";
+import { distinctNames } from "@/lib/home-model";
 
 export const Route = createFileRoute("/workspace/event/$id/invite/")({
   head: () => pageHead("Invitations", "Website, card and video invitations for this wedding, all from the same details."),
@@ -37,6 +38,7 @@ function InvitationHub() {
 
   const name = coupleName(project);
   const mine = invitations.filter((i) => i.projectId === id).sort((a, b) => b.updatedAt - a.updatedAt);
+  const shownNames = distinctNames(mine.map((inv) => ({ base: invitationTitle(inv), detail: formatInfo[inv.format].label })));
   const duplicate = (inv: Invitation) => {
     const copy: Invitation = { ...inv, id: `inv-${Date.now().toString(36)}`, label: `${invitationTitle(inv)} (copy)`, status: "draft", publishedVersionId: null, createdAt: Date.now() };
     saveInvitation(copy);
@@ -71,7 +73,7 @@ function InvitationHub() {
         <h2 className="mb-4 font-display text-[28px] leading-tight text-foreground">This wedding’s invitations</h2>
         {mine.length ? (
           <Card className="divide-y divide-border">
-            {mine.map((inv) => {
+            {mine.map((inv, i) => {
               const t = templateById(inv.templateId);
               return (
                 <div key={inv.id} className="grid grid-cols-[64px_minmax(0,1fr)_auto] items-center gap-4 p-4">
@@ -79,7 +81,7 @@ function InvitationHub() {
                     {t ? <InvitePreview project={project} inv={inv} template={t} mode="static" device="mobile" stillAt={1.6} /> : null}
                   </span>
                   <div className="min-w-0">
-                    <p className="truncate text-[15px] text-foreground">{invitationTitle(inv)}</p>
+                    <p className="truncate text-[15px] text-foreground">{shownNames[i] ?? invitationTitle(inv)}</p>
                     <p className="truncate text-xs text-text-secondary">{formatInfo[inv.format].label} · <span className="capitalize">{inv.status}</span> · edited {relativeTime(inv.updatedAt, now)}</p>
                   </div>
                   <div className="flex items-center gap-1">

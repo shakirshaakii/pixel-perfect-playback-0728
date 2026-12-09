@@ -10,7 +10,7 @@ import { pageHead } from "@/lib/seo";
 
 export const Route = createFileRoute("/projects")({
   validateSearch: librarySearch,
-  head: () => pageHead("All projects", "Every album, invitation, website and live event your studio has made."),
+  head: () => pageHead("All projects", "Every album, invitation, website and Live Share your studio has made."),
   component: AllProjects,
 });
 
@@ -20,7 +20,7 @@ function AllProjects() {
   const set = (patch: LibrarySearch) => void navigate({ to: ".", search: (prev) => compact({ ...prev, ...patch } as Record<string, string | number>), replace: true });
   return (
     <AppShell title="All projects">
-      <ProjectLibrary title="All projects" description="Albums, invitations, websites and live events in one place." search={search} onSearch={set}
+      <ProjectLibrary title="All projects" description="Albums, invitations, websites and Live Share in one place." search={search} onSearch={set}
         create={<Btn asChild><Link to="/workspace/event/new"><Plus aria-hidden="true" />New wedding</Link></Btn>} />
     </AppShell>
   );

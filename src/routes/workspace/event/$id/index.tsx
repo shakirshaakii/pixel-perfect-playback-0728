@@ -14,7 +14,7 @@ import { pageHead } from "@/lib/seo";
 import { coupleName, formatShortDate, relativeTime, type Project, type WeddingDetails } from "@/lib/workspace-model";
 
 export const Route = createFileRoute("/workspace/event/$id/")({
-  head: () => pageHead("Event", "One shared record for the couple: album, invitation and live event."),
+  head: () => pageHead("Event", "One shared record for the couple: album, invitation and Live Share."),
   component: EventWorkspace,
 });
 
