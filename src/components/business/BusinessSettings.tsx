@@ -65,7 +65,7 @@ export function BusinessSettingsSection() {
     try {
       if (add) await biz.addSampleData();
       else await biz.removeSampleData();
-      toast.success(add ? "Sample clients and enquiries added" : "Sample data removed");
+      toast.success(add ? "Sample studio data loaded" : "Sample data removed");
     } catch {
       toast.error("That didn’t finish. Please try again.");
     } finally {
@@ -129,9 +129,9 @@ export function BusinessSettingsSection() {
 
       <div className="border-t border-border pt-6">
         <h3 className="text-sm font-semibold text-foreground">Sample data</h3>
-        <p className="mt-1 text-sm text-text-secondary">Add three sample couples with enquiries and follow-ups to try Business. They’re tagged “Sample” and removed in one click; your own records are never touched.</p>
+        <p className="mt-1 text-sm text-text-secondary">Load five sample couples with enquiries and follow-ups to try Business. They’re tagged “Sample” and removed in one click; your own records are never touched.</p>
         <div className="mt-3 flex flex-wrap gap-2">
-          <Btn variant="secondary" disabled={sampleBusy} onClick={() => void sample(true)}>Add sample data</Btn>
+          <Btn variant="secondary" disabled={sampleBusy} onClick={() => void sample(true)}>Load sample studio data</Btn>
           {biz.hasSampleData ? <Btn variant="secondary" disabled={sampleBusy} onClick={() => void sample(false)}>Remove sample data</Btn> : null}
         </div>
       </div>
