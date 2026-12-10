@@ -77,7 +77,12 @@ export function SiteDevicePreview({ template, content, device, label, bare }: { 
 }
 
 /** Any rendered site in a desktop window, tablet or phone frame at its real design width. */
-export function DeviceFrame({ frameKey, name, device, label, children, scrollerId, bare }: { frameKey: string; name: string; device: SiteDevice; label: string; children: ReactNode; scrollerId?: string; bare?: boolean }) {
+export function DeviceFrame({ frameKey, name, device, label, children, scrollerId, bare, overlay }: {
+  frameKey: string; name: string; device: SiteDevice; label: string; children: ReactNode; scrollerId?: string; bare?: boolean;
+  /** Editor-only layer drawn over the site at screen scale (selection outlines, action bar). Never passed by previews. */
+  overlay?: ReactNode;
+}) {
+  const site = (w: number) => (overlay ? <div className="relative"><ScaledSite width={w}>{children}</ScaledSite>{overlay}</div> : <ScaledSite width={w}>{children}</ScaledSite>);
   const scroller = "min-h-0 flex-1 overflow-y-auto overscroll-contain";
   const id = scrollerId ? { id: scrollerId } : {};
   if (bare) {
@@ -87,7 +92,7 @@ export function DeviceFrame({ frameKey, name, device, label, children, scrollerI
       <div className="flex size-full justify-center">
         <div className="flex h-full w-full flex-col overflow-hidden rounded-[14px] border border-home-line bg-home-surface shadow-[var(--home-shadow)] transition-[max-width] duration-300 ease-out motion-reduce:transition-none" style={{ maxWidth: device === "desktop" ? "100%" : w }}>
           <div key={`${frameKey}-${device}`} {...id} className={scroller} tabIndex={0} role="region" aria-label={`${name} ${device} preview, scrolls`}>
-            <ScaledSite width={w}>{children}</ScaledSite>
+            {site(w)}
           </div>
         </div>
       </div>
@@ -101,7 +106,7 @@ export function DeviceFrame({ frameKey, name, device, label, children, scrollerI
           <span className="min-w-0 flex-1 truncate rounded-full bg-background px-3 py-1 text-center text-[11px] text-text-muted">{label}</span>
         </div>
         <div key={`${frameKey}-desktop`} {...id} className={scroller} tabIndex={0} role="region" aria-label={`${name} desktop preview, scrolls`}>
-          <ScaledSite width={1280}>{children}</ScaledSite>
+          {site(1280)}
         </div>
       </div>
     );
@@ -111,7 +116,7 @@ export function DeviceFrame({ frameKey, name, device, label, children, scrollerI
     <div className="flex size-full justify-center">
       <div className={cn("flex h-full w-full flex-col overflow-hidden border-foreground bg-foreground shadow-card", device === "tablet" ? "max-w-[620px] rounded-[28px] border-[10px]" : "max-w-[340px] rounded-[36px] border-[9px]")}>
         <div key={`${frameKey}-${device}`} {...id} className={cn(scroller, "bg-panel", device === "tablet" ? "rounded-[18px]" : "rounded-[27px]")} tabIndex={0} role="region" aria-label={`${name} ${device} preview, scrolls`}>
-          <ScaledSite width={w}>{children}</ScaledSite>
+          {site(w)}
         </div>
       </div>
     </div>

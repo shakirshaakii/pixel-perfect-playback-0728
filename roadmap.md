@@ -77,3 +77,6 @@
 - [ ] Phase 5: Design panel — fonts, buttons, spacing, corners, logo, motion, reset to template.
 - [ ] Phase 6: pages and sections — add/rename/reorder/hide/delete pages, section picker, menu editing, collections, approved reviews, contact form into enquiries.
 - [ ] Phase 7: Settings page (General, SEO, Domain, Social, Analytics, Privacy & Security with server-side password) and Publish / Update / Unpublish with a real URL.
+
+- [x] Website editor (Easy section), steps 1, 2, 6 and part of 8: click-to-select sections with labelled outline and 44px action bar, docked inspector / phone bottom sheet with per-section Content and Layout, Sections panel with drag reorder, hide, duplicate, delete with Undo, Add section picker, Pages switcher, 100 undo steps.
+- [ ] Website editor next: element-level selection, in-place text editing with floating toolbar, drag/resize with per-device positions and snap guides, Replace image sheet (upload, My photos, focal point, zoom, alt text) and gallery management, Pages add/rename/delete, Design tab Advanced controls, Brand typography, Publish check.

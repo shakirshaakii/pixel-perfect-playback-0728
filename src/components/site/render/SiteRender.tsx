@@ -5,9 +5,9 @@
  */
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
 
-import { templateConfig, templateFromConfig, visibleSections, type WebsiteConfig } from "@/lib/site/config";
+import { templateConfig, templateFromConfig, visibleSections, type WebsiteConfig, type WebsiteSection } from "@/lib/site/config";
 import type { SiteTemplate } from "@/lib/site/catalogue";
-import { heroOnImage, type SectionId } from "@/lib/site/dna";
+import { galleryVariants, heroOnImage, type SectionId } from "@/lib/site/dna";
 import type { SiteContent } from "@/lib/site/sample-content";
 import { loadGoogleFont } from "@/lib/font-loader";
 
@@ -66,13 +66,26 @@ export function SiteRender({ template, content, sections, footer = true }: {
   return <SiteRenderer config={config} {...(sections ? { sections } : {})} footer={footer} />;
 }
 
-/** Gallery, editor and publication share this configuration-driven renderer. */
-export function SiteRenderer({ config, sections, footer = true }: { config: WebsiteConfig; sections?: SectionId[]; footer?: boolean }) {
+/**
+ * Gallery, editor and publication share this configuration-driven renderer.
+ * Every drawn section sits in a plain wrapper marked data-site-section="<section id>"; the editor's
+ * selection layer reads those marks, so the renderer itself never draws editor chrome.
+ */
+export function SiteRenderer({ config, sections, footer = true, page, onPageChange }: {
+  config: WebsiteConfig;
+  sections?: SectionId[];
+  footer?: boolean;
+  /** Controlled page (the editor's Pages panel); otherwise the site's own menu switches pages. */
+  page?: string;
+  onPageChange?: (pageId: string) => void;
+}) {
   const template = useMemo(() => templateFromConfig(config), [config]);
   const content = config.content;
   const root = useRef<HTMLDivElement>(null);
-  const [pageId, setPageId] = useState("home");
-  useEffect(() => setPageId("home"), [config.id]);
+  const [ownPage, setOwnPage] = useState("home");
+  useEffect(() => setOwnPage("home"), [config.id]);
+  const pageId = page ?? ownPage;
+  const setPageId = (id: string) => { setOwnPage(id); onPageChange?.(id); };
   const palette = { id: "website", name: config.name, ...config.theme.colours };
   useEffect(() => config.theme.fontFamilies.forEach(loadGoogleFont), [config.theme.fontFamilies]);
   const dark = useMemo(() => {
@@ -91,9 +104,14 @@ export function SiteRenderer({ config, sections, footer = true }: { config: Webs
   };
   const ctx: SiteCtx = { template, content, palette, dark, navigate, navigation: config.navigation, pageId };
   const pageSections = visibleSections(config, pageId);
-  const list = sections ?? pageSections.map((s) => s.type);
-  const rest = list.filter((s) => s !== "hero" && s !== "footer");
-  const overlay = template.dna.nav === "overlay" && list.includes("hero");
+  // Thumbnails ask for section types; the full site draws every visible section of the page by id.
+  const drawn: WebsiteSection[] = sections
+    ? sections.map((t) => pageSections.find((s) => s.type === t) ?? { id: t, type: t, variant: "", visible: true, content: {} })
+    : pageSections;
+  const hero = drawn.find((s) => s.type === "hero");
+  const foot = pageSections.find((s) => s.type === "footer");
+  const rest = drawn.filter((s) => s.type !== "hero" && s.type !== "footer");
+  const overlay = template.dna.nav === "overlay" && !!hero;
   const style = {
     "--s-bg": palette.bg, "--s-surface": palette.surface, "--s-ink": palette.ink,
     "--s-accent": palette.accent, "--s-soft": palette.soft,
@@ -104,7 +122,7 @@ export function SiteRenderer({ config, sections, footer = true }: { config: Webs
 
   const top = (
     <>
-      {list.includes("hero") ? (
+      {hero ? (
         overlay ? (
           <div className="relative">
             <SiteNav />
@@ -124,19 +142,30 @@ export function SiteRenderer({ config, sections, footer = true }: { config: Webs
   );
   const body = (
     <>
-      <SiteProvider value={{ ...ctx, content: { ...content, ...pageSections.find((s) => s.type === "hero")?.content } }}>{top}</SiteProvider>
-      {rest.map((id, i) => {
+      <div data-site-section={hero?.id ?? "page-top"} data-site-type="hero">
+        <SiteProvider value={{ ...ctx, content: { ...content, ...hero?.content } }}>{top}</SiteProvider>
+      </div>
+      {rest.map((section, i) => {
+        const id = section.type;
         const Part = sectionParts[id];
-        const section = pageSections.find((s) => s.type === id);
-        const variant = section?.variant;
+        const variant = section.variant;
         const dna = { ...template.dna };
         if (id === "about" && (variant === "split" || variant === "centered" || variant === "portrait")) dna.about = variant;
         if ((id === "services" || id === "process") && (variant === "rows" || variant === "columns" || variant === "numbered")) dna.services = variant;
         if (id === "reviews" && (variant === "single" || variant === "columns" || variant === "stack")) dna.reviews = variant;
         if (id === "contact" && (variant === "split" || variant === "centered" || variant === "minimal")) dna.contact = variant;
-        return Part ? <SiteProvider key={id} value={{ ...ctx, template: { ...template, dna }, content: { ...content, ...section?.content } }}><Part index={i + 1} /></SiteProvider> : null;
+        if (id === "portfolio") { const g = galleryVariants.find((v) => v.id === variant); if (g) dna.gallery = g.id; }
+        return Part ? (
+          <div key={section.id} data-site-section={section.id} data-site-type={id}>
+            <SiteProvider value={{ ...ctx, template: { ...template, dna }, content: { ...content, ...section.content } }}><Part index={i + 1} /></SiteProvider>
+          </div>
+        ) : null;
       })}
-      {footer && pageSections.some((s) => s.type === "footer") ? <SiteProvider value={{ ...ctx, content: { ...content, ...pageSections.find((s) => s.type === "footer")?.content } }}><SiteFooter /></SiteProvider> : null}
+      {footer && foot ? (
+        <div data-site-section={foot.id} data-site-type="footer">
+          <SiteProvider value={{ ...ctx, content: { ...content, ...foot.content } }}><SiteFooter /></SiteProvider>
+        </div>
+      ) : null}
     </>
   );
 
