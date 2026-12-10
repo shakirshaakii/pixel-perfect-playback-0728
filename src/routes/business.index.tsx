@@ -29,6 +29,6 @@ export const Route = createFileRoute("/business/")({
     }
     if (search.tab) throw redirect({ to: "/business", replace: true });
   },
-  head: () => pageHead("Business", "Enquiries, follow-ups, upcoming shoots and what needs your attention, in one place."),
+  head: () => pageHead("Overview · Business", "Open enquiries, shoots this week, what needs your attention and recent activity."),
   component: OverviewPage,
 });

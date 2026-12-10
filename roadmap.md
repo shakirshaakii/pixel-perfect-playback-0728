@@ -80,3 +80,8 @@
 
 - [x] Website editor (Easy section), steps 1, 2, 6 and part of 8: click-to-select sections with labelled outline and 44px action bar, docked inspector / phone bottom sheet with per-section Content and Layout, Sections panel with drag reorder, hide, duplicate, delete with Undo, Add section picker, Pages switcher, 100 undo steps.
 - [ ] Website editor next: element-level selection, in-place text editing with floating toolbar, drag/resize with per-device positions and snap guides, Replace image sheet (upload, My photos, focal point, zoom, alt text) and gallery management, Pages add/rename/delete, Design tab Advanced controls, Brand typography, Publish check.
+
+## Business Minimal Luxury Redesign
+- [x] Phase 0: inspection + foundations (formatINR, phones, dates, money total, activity log, roles, side panel, thresholds already existed; added shared Business look in frame/ui.tsx, timeAgo, initials, follow-up reschedule).
+- [x] Phase 1: light side menu / rail / phone menu sheet, Overview (figures strip, Needs attention, Upcoming, Activity), /business/attention, empty states.
+- [ ] Waiting on "Proceed with Phase 2" (Enquiries & Clients restyle), then Phases 3–10 one at a time. Projects and Outstanding figures, the Projects card, Create proposal / New project and the other ⋯ actions stay hidden until their phases.

@@ -4,7 +4,7 @@
  * Pure functions only; BusinessStore and the screens call these.
  */
 import { addDays, type Day } from "./dates";
-import { formatPhone, normalizeEmail, normalizePhoneE164 } from "./format";
+import { formatDate, formatPhone, normalizeEmail, normalizePhoneE164 } from "./format";
 import type { CalendarEntry, Client } from "./model";
 
 export const enquiryStages = ["New Enquiry", "Contacted", "Follow-up", "Discussion", "Proposal Sent", "Negotiation", "Booked", "Not Converted", "Archived"] as const;
@@ -263,9 +263,13 @@ export function overviewFigures(enquiries: Enquiry[], followUps: FollowUp[], ent
 }
 
 export type AttentionItem =
-  | { id: string; kind: "follow-up"; priority: number; date: Day; overdue: boolean; clientId: string; title: string; detail: string; followUpId: string }
-  | { id: string; kind: "unanswered"; priority: number; date: Day; clientId: string; title: string; detail: string; enquiryId: string }
-  | { id: string; kind: "no-team"; priority: number; date: Day; projectId: string; title: string; detail: string; entryId: string };
+  | { id: string; kind: "follow-up"; priority: number; date: Day; overdue: boolean; clientId: string; name: string; title: string; detail: string; due: string; followUpId: string }
+  | { id: string; kind: "unanswered"; priority: number; date: Day; overdue: boolean; clientId: string; name: string; title: string; detail: string; due: string; enquiryId: string }
+  | { id: string; kind: "no-team"; priority: number; date: Day; overdue: boolean; projectId: string; name: string; title: string; detail: string; due: string; entryId: string };
+
+export const attentionKinds = ["follow-up", "unanswered", "no-team"] as const;
+export type AttentionKind = (typeof attentionKinds)[number];
+export const attentionKindLabels: Record<AttentionKind, string> = { "follow-up": "Follow-ups", unanswered: "New enquiries", "no-team": "Team" };
 
 /** Priority order from the brief; lower = more urgent. Overdue payments etc. arrive with their phases. */
 const PRIORITY = { followUp: 2, unanswered: 3, noTeam: 5 } as const;
@@ -279,21 +283,59 @@ export function attentionItems(input: { clients: Client[]; enquiries: Enquiry[];
   const items: AttentionItem[] = [];
   for (const f of dueFollowUps(followUps, today)) {
     const overdue = f.dueOn < today;
-    items.push({ id: `fu:${f.id}`, kind: "follow-up", priority: PRIORITY.followUp, date: f.dueOn, overdue, clientId: f.clientId, followUpId: f.id, title: `Follow up with ${name(f.clientId)}`, detail: `${followUpTypeLabels[f.type]}${f.note ? ` · ${f.note}` : ""}` });
+    items.push({ id: `fu:${f.id}`, kind: "follow-up", priority: PRIORITY.followUp, date: f.dueOn, overdue, clientId: f.clientId, followUpId: f.id, name: name(f.clientId), title: "Follow up", detail: `${followUpTypeLabels[f.type]}${f.note ? ` · ${f.note}` : ""}`, due: overdue ? `Overdue since ${formatDate(f.dueOn)}` : "Due today" });
   }
   const limit = settings.enquiryUnansweredHours * 3_600_000;
   for (const e of enquiries) {
     if (e.stage !== "New Enquiry" || now - e.createdAt < limit) continue;
     if (followUps.some((f) => f.enquiryId === e.id && f.doneAt === null && f.dueOn <= today)) continue; // already listed as a follow-up
     const hours = Math.floor((now - e.createdAt) / 3_600_000);
-    items.push({ id: `un:${e.id}`, kind: "unanswered", priority: PRIORITY.unanswered, date: today, clientId: e.clientId, enquiryId: e.id, title: `${name(e.clientId)} hasn’t had a reply`, detail: hours >= 48 ? `New enquiry, ${Math.floor(hours / 24)} days waiting` : `New enquiry, ${hours} hours waiting` });
+    items.push({ id: `un:${e.id}`, kind: "unanswered", priority: PRIORITY.unanswered, date: today, overdue: false, clientId: e.clientId, enquiryId: e.id, name: name(e.clientId), title: "Reply to new enquiry", detail: e.source, due: hours >= 48 ? `${Math.floor(hours / 24)} days waiting` : `${hours}h waiting` });
   }
   const week = addDays(today, 7);
   for (const e of entries) {
     if ((e.status !== "Booked" && e.status !== "Tentative") || e.date < today || e.date > week || e.team.length > 0) continue;
-    items.push({ id: `nt:${e.id}`, kind: "no-team", priority: PRIORITY.noTeam, date: e.date, projectId: e.projectId, entryId: e.id, title: `${e.type} · ${e.couple} has no team`, detail: "Shoot within 7 days" });
+    items.push({ id: `nt:${e.id}`, kind: "no-team", priority: PRIORITY.noTeam, date: e.date, overdue: false, projectId: e.projectId, entryId: e.id, name: e.couple, title: "Assign a team", detail: e.type, due: e.date === today ? "Today" : formatDate(e.date) });
   }
   return items.sort((a, b) => a.priority - b.priority || a.date.localeCompare(b.date));
+}
+
+/* ---------- Overview figures strip ---------- */
+
+export type OverviewStrip = { openEnquiries: number; newThisWeek: number; shootsNext7: number };
+
+/** Shoots = booked or tentative entries from today through the next 6 days (7 days in all). */
+export function shootsInNextDays(entries: CalendarEntry[], today: Day, days = 7): CalendarEntry[] {
+  const end = addDays(today, days - 1);
+  return entries
+    .filter((e) => (e.status === "Booked" || e.status === "Tentative") && e.date >= today && e.date <= end)
+    .sort((a, b) => a.date.localeCompare(b.date) || (a.time || "99").localeCompare(b.time || "99"));
+}
+
+/** Open = every enquiry not Booked, Not Converted or Archived (the Clients "Open" list); new = created in the last 7 days. */
+export function overviewStrip(enquiries: Enquiry[], entries: CalendarEntry[], today: Day, now: number): OverviewStrip {
+  const open = enquiries.filter((e) => isOpenStage(e.stage));
+  return {
+    openEnquiries: open.length,
+    newThisWeek: open.filter((e) => now - e.createdAt < 7 * 86_400_000).length,
+    shootsNext7: shootsInNextDays(entries, today).length,
+  };
+}
+
+/** The next shoots from today on (booked or tentative), soonest first. */
+export function upcomingShoots(entries: CalendarEntry[], today: Day, limit = 5): CalendarEntry[] {
+  return entries
+    .filter((e) => (e.status === "Booked" || e.status === "Tentative") && e.date >= today)
+    .sort((a, b) => a.date.localeCompare(b.date) || (a.time || "99").localeCompare(b.time || "99"))
+    .slice(0, limit);
+}
+
+/** "Priya & Arjun" → "PA"; "Meera" → "ME". */
+export function initials(name: string): string {
+  const words = name.replace(/&|\band\b/gi, " ").split(/\s+/).filter((w) => /\p{L}/u.test(w));
+  const first = words[0] ?? "";
+  if (words.length >= 2) return `${first[0] ?? ""}${words[words.length - 1]?.[0] ?? ""}`.toLocaleUpperCase();
+  return first.slice(0, 2).toLocaleUpperCase();
 }
 
 export type AgendaItem = { id: string; date: Day; time: string; kind: "shoot" | "follow-up"; title: string; detail: string; clientId?: string; entryId?: string };

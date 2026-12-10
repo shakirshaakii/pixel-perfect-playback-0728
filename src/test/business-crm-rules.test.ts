@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
-import { agenda, attentionItems, clientRows, defaultBusinessSettings, dueFollowUps, findDuplicates, followUpDay, isGstin, overviewFigures, setStage, type Enquiry, type FollowUp } from "@/lib/business/crm";
-import { financialYear, formatDate, formatINR, normalizePhoneE164, whatsappLink } from "@/lib/business/format";
+import { agenda, attentionItems, clientRows, initials, overviewStrip, upcomingShoots, defaultBusinessSettings, dueFollowUps, findDuplicates, followUpDay, isGstin, overviewFigures, setStage, type Enquiry, type FollowUp } from "@/lib/business/crm";
+import { financialYear, formatDate, formatINR, normalizePhoneE164, timeAgo, whatsappLink } from "@/lib/business/format";
 import type { CalendarEntry, Client } from "@/lib/business/model";
 import { balanceDue, computeTotals, receivedFrom } from "@/lib/business/totals";
 
@@ -154,6 +154,40 @@ describe("needs attention and agenda", () => {
   it("agenda covers 14 days from today", () => {
     const items = agenda([entry("a", "2026-12-09", []), entry("b", "2026-12-22", []), entry("c", "2026-12-23", [])], [fu("f", "e", "c1", "2026-12-10")], clients, today);
     expect(items.map((i) => i.id)).toEqual(["s:a", "f:f", "s:b"]);
+  });
+});
+
+describe("Overview strip (Minimal Luxury brief)", () => {
+  const today = "2026-12-09";
+  const now = Date.UTC(2026, 11, 9, 12);
+  const clients = [client("c1", "A"), client("c2", "B"), client("c3", "C"), client("c4", "D")];
+  const enquiries = [
+    enquiry("e1", "c1", { createdAt: now - 2 * 86_400_000 }),
+    enquiry("e2", "c2", { stage: "Negotiation", createdAt: now - 20 * 86_400_000 }),
+    enquiry("e3", "c3", { stage: "Booked", createdAt: now - 1 * 86_400_000 }),
+    enquiry("e4", "c4", { stage: "Not Converted", createdAt: now - 3 * 86_400_000 }),
+  ];
+  const entry = (id: string, date: string, status: CalendarEntry["status"], time = ""): CalendarEntry => ({ id, projectId: "p", functionId: "f", couple: "Aisha & Fahad", type: "Nikah", date, time, venue: "", status, team: [], notes: "", isSample: false });
+  const entries = [entry("a", "2026-12-09", "Booked"), entry("b", "2026-12-15", "Tentative"), entry("c", "2026-12-16", "Booked"), entry("d", "2026-12-10", "Cancelled"), entry("e", "2026-12-08", "Booked"), entry("f", "2026-12-11", "Enquiry")];
+  const strip = overviewStrip(enquiries, entries, today, now);
+  it("Enquiries = rows in the Clients Open list", () => {
+    expect(strip.openEnquiries).toBe(2);
+    expect(strip.openEnquiries).toBe(clientRows(clients, enquiries, [], { segment: "open", q: "" }).length);
+  });
+  it("new this week counts only open enquiries from the last 7 days", () => expect(strip.newThisWeek).toBe(1));
+  it("Shoots = booked or tentative from today through the next 6 days", () => expect(strip.shootsNext7).toBe(2));
+  it("Upcoming lists the soonest shoots from today, skipping cancelled and enquiries", () => {
+    expect(upcomingShoots([...entries, entry("g", "2026-12-09", "Booked", "09:00")], today, 3).map((e) => e.id)).toEqual(["g", "a", "b"]);
+  });
+  it("initials", () => {
+    expect(initials("Priya & Arjun")).toBe("PA");
+    expect(initials("Meera")).toBe("ME");
+  });
+  it("activity times", () => {
+    expect(timeAgo(now - 30_000, now)).toBe("Just now");
+    expect(timeAgo(now - 2 * 3_600_000, now)).toBe("2h ago");
+    expect(timeAgo(now - 3 * 86_400_000, now)).toBe("3d ago");
+    expect(timeAgo(Date.UTC(2026, 10, 1), now)).toBe("01 Nov 2026");
   });
 });
 

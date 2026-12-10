@@ -28,6 +28,7 @@ import { Route as WebsiteRouteImport } from './routes/website'
 import { Route as AlbumsNewRouteImport } from './routes/albums_.new'
 import { Route as BusinessIndexRouteImport } from './routes/business.index'
 import { Route as BusinessAnalyticsRouteImport } from './routes/business.analytics'
+import { Route as BusinessAttentionRouteImport } from './routes/business.attention'
 import { Route as BusinessCalendarRouteImport } from './routes/business.calendar'
 import { Route as InvitationsNewRouteImport } from './routes/invitations_.new'
 import { Route as LegalSlugRouteImport } from './routes/legal.$slug'
@@ -141,6 +142,11 @@ const BusinessIndexRoute = BusinessIndexRouteImport.update({
 const BusinessAnalyticsRoute = BusinessAnalyticsRouteImport.update({
   id: '/analytics',
   path: '/analytics',
+  getParentRoute: () => BusinessRoute,
+} as any)
+const BusinessAttentionRoute = BusinessAttentionRouteImport.update({
+  id: '/attention',
+  path: '/attention',
   getParentRoute: () => BusinessRoute,
 } as any)
 const BusinessCalendarRoute = BusinessCalendarRouteImport.update({
@@ -263,6 +269,7 @@ export interface FileRoutesByFullPath {
   '/website': typeof WebsiteRoute
   '/albums/new': typeof AlbumsNewRoute
   '/business/analytics': typeof BusinessAnalyticsRoute
+  '/business/attention': typeof BusinessAttentionRoute
   '/business/calendar': typeof BusinessCalendarRoute
   '/invitations/new': typeof InvitationsNewRoute
   '/legal/$slug': typeof LegalSlugRoute
@@ -302,6 +309,7 @@ export interface FileRoutesByTo {
   '/website': typeof WebsiteRoute
   '/albums/new': typeof AlbumsNewRoute
   '/business/analytics': typeof BusinessAnalyticsRoute
+  '/business/attention': typeof BusinessAttentionRoute
   '/business/calendar': typeof BusinessCalendarRoute
   '/invitations/new': typeof InvitationsNewRoute
   '/legal/$slug': typeof LegalSlugRoute
@@ -343,6 +351,7 @@ export interface FileRoutesById {
   '/website': typeof WebsiteRoute
   '/albums_/new': typeof AlbumsNewRoute
   '/business/analytics': typeof BusinessAnalyticsRoute
+  '/business/attention': typeof BusinessAttentionRoute
   '/business/calendar': typeof BusinessCalendarRoute
   '/invitations_/new': typeof InvitationsNewRoute
   '/legal/$slug': typeof LegalSlugRoute
@@ -385,6 +394,7 @@ export interface FileRouteTypes {
     | '/website'
     | '/albums/new'
     | '/business/analytics'
+    | '/business/attention'
     | '/business/calendar'
     | '/invitations/new'
     | '/legal/$slug'
@@ -424,6 +434,7 @@ export interface FileRouteTypes {
     | '/website'
     | '/albums/new'
     | '/business/analytics'
+    | '/business/attention'
     | '/business/calendar'
     | '/invitations/new'
     | '/legal/$slug'
@@ -464,6 +475,7 @@ export interface FileRouteTypes {
     | '/website'
     | '/albums_/new'
     | '/business/analytics'
+    | '/business/attention'
     | '/business/calendar'
     | '/invitations_/new'
     | '/legal/$slug'
@@ -657,6 +669,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof BusinessAnalyticsRouteImport
       parentRoute: typeof BusinessRoute
     }
+    '/business/attention': {
+      id: '/business/attention'
+      path: '/attention'
+      fullPath: '/business/attention'
+      preLoaderRoute: typeof BusinessAttentionRouteImport
+      parentRoute: typeof BusinessRoute
+    }
     '/business/calendar': {
       id: '/business/calendar'
       path: '/calendar'
@@ -795,6 +814,7 @@ declare module '@tanstack/react-router' {
 
 interface BusinessRouteChildren {
   BusinessAnalyticsRoute: typeof BusinessAnalyticsRoute
+  BusinessAttentionRoute: typeof BusinessAttentionRoute
   BusinessCalendarRoute: typeof BusinessCalendarRoute
   BusinessIndexRoute: typeof BusinessIndexRoute
   BusinessClientsIdRoute: typeof BusinessClientsIdRoute
@@ -803,6 +823,7 @@ interface BusinessRouteChildren {
 
 const BusinessRouteChildren: BusinessRouteChildren = {
   BusinessAnalyticsRoute: BusinessAnalyticsRoute,
+  BusinessAttentionRoute: BusinessAttentionRoute,
   BusinessCalendarRoute: BusinessCalendarRoute,
   BusinessIndexRoute: BusinessIndexRoute,
   BusinessClientsIdRoute: BusinessClientsIdRoute,

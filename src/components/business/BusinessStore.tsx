@@ -87,6 +87,7 @@ type Business = {
   changeStage: (enquiryId: string, stage: EnquiryStage, reason?: string) => Promise<void>;
   scheduleFollowUp: (input: { enquiryId: string; dueOn: Day; type: FollowUpType; note: string }) => Promise<void>;
   completeFollowUp: (id: string, doneNote: string) => Promise<void>;
+  rescheduleFollowUp: (id: string, dueOn: Day) => Promise<void>;
   addNote: (clientId: string, text: string) => Promise<void>;
   logWhatsApp: (clientId: string, purpose: string) => void;
   saveSettings: (settings: BusinessSettings) => Promise<void>;
@@ -399,6 +400,19 @@ export function BusinessProvider({ children }: { children: ReactNode }) {
     [followUps, clients, logAudit],
   );
 
+  const rescheduleFollowUp = useCallback<Business["rescheduleFollowUp"]>(
+    async (id, dueOn) => {
+      const fu = followUps.find((f) => f.id === id);
+      if (!fu || fu.doneAt !== null || fu.dueOn === dueOn) return;
+      const next: FollowUp = { ...fu, dueOn };
+      await repos.followUps.save(next);
+      setFollowUps((list) => list.map((f) => (f.id === id ? next : f)));
+      logAudit({ entity: "follow-up", entityId: id, projectId: "", clientId: fu.clientId, action: "followup-scheduled", changes: [{ field: "dueOn", from: fu.dueOn, to: dueOn }], summary: `Follow-up for ${clientLabel(fu.clientId)} moved to ${formatDate(dueOn)}` });
+    },
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [followUps, clients, logAudit],
+  );
+
   const addNote = useCallback<Business["addNote"]>(
     async (clientId, text) => {
       const row: AuditEntry = { id: uid("audit"), studioId, at: Date.now(), actorId, entity: "client", entityId: clientId, projectId: "", clientId, action: "note", changes: [], summary: text.trim() };
@@ -482,6 +496,7 @@ export function BusinessProvider({ children }: { children: ReactNode }) {
     changeStage,
     scheduleFollowUp,
     completeFollowUp,
+    rescheduleFollowUp,
     addNote,
     logWhatsApp,
     saveSettings,

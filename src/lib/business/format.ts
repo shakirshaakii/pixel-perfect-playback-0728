@@ -72,6 +72,18 @@ export function telLink(e164: string): string {
   return `tel:${e164}`;
 }
 
+/** Short relative time for activity lines: "Just now", "5m ago", "2h ago", "3d ago", then the date. */
+export function timeAgo(at: number, now: number): string {
+  const mins = Math.floor((now - at) / 60_000);
+  if (mins < 1) return "Just now";
+  if (mins < 60) return `${mins}m ago`;
+  const hours = Math.floor(mins / 60);
+  if (hours < 24) return `${hours}h ago`;
+  const days = Math.floor(hours / 24);
+  if (days < 7) return `${days}d ago`;
+  return formatDate(new Date(at).toISOString().slice(0, 10));
+}
+
 /* ---------- Email ---------- */
 
 export function normalizeEmail(email: string): string {

@@ -109,6 +109,7 @@
   --color-home-bronze: var(--home-bronze);
   --color-home-bronze-soft: var(--home-bronze-soft);
   --color-home-attention: var(--home-attention);
+  --color-home-danger: var(--home-danger);
   --shadow-home-bar: var(--home-shadow-bar);
   --color-home-on-bronze: var(--home-on-bronze);
   --color-home-nav: var(--home-nav);
@@ -203,6 +204,7 @@
   --home-ink-faint: #766D61;
   --home-bronze: #8A6A3E;
   --home-bronze-soft: #F3EADB;
+  --home-danger: #B4533C; /* overdue money and follow-ups only (Business brief) */
   --home-attention: #9A6B1F; /* calm amber for upload warnings (upload page brief) */
   --home-shadow-bar: 0 -4px 16px rgba(60, 40, 20, 0.06);
   --home-on-bronze: #FFFFFF;
@@ -292,6 +294,7 @@
   --home-ink-faint: oklch(0.7200 0.0179 70.44);
   --home-bronze: oklch(0.7800 0.0682 75.49);
   --home-bronze-soft: oklch(0.2900 0.0200 75);
+  --home-danger: #E08A72;
   --home-attention: #E0B060;
   --home-shadow-bar: 0 -4px 16px rgba(0, 0, 0, 0.3);
   --home-on-bronze: oklch(0.2000 0.0100 61);
