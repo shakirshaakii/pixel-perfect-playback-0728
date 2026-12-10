@@ -178,7 +178,7 @@ function Home() {
           <h2 id="recent-work" className="text-xs font-semibold uppercase tracking-[0.08em] text-home-ink-faint">Recently worked on</h2>
           {recent.length ? <Link to="/projects" className="inline-flex min-h-10 items-center text-sm text-home-bronze hover:underline focus-visible:outline-2 focus-visible:outline-home-bronze">View all</Link> : null}
         </div>
-        <div className="overflow-hidden rounded-[20px] border border-home-line bg-home-surface shadow-home-card">
+        <div data-tour="recent" className="overflow-hidden rounded-[20px] border border-home-line bg-home-surface shadow-home-card">
           {hello === null ? (
             <RecentSkeleton />
           ) : recent.length ? (

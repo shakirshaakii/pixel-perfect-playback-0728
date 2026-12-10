@@ -181,7 +181,7 @@ export function ProjectLibrary({ title, description, lockedType, create, search,
   const dateInput = "h-10 rounded-full border border-border bg-panel px-3 text-[13px] text-foreground focus-visible:outline-2 focus-visible:outline-ring";
 
   const filters = (
-    <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
+    <div data-tour="library-filters" className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
       {!lockedType ? <Select label="Type" value={f.type} onChange={(v) => onSearch({ type: v, page: 0 })} options={[{ id: "", name: "All types" }, { id: "album", name: "Albums" }, { id: "invitation", name: "Invitations" }, { id: "website", name: "Websites" }, { id: "live", name: "Live Share" }]} /> : null}
       <Select label="Status" value={f.status} onChange={(v) => onSearch({ status: v, page: 0 })} options={[{ id: "", name: "Draft and published" }, ...statuses.map((s) => ({ id: s, name: s }))]} />
       <Select label="Event date" value={f.period} onChange={(v) => onSearch({ period: v, year: "", page: 0, ...(v === "custom" ? {} : { from: "", to: "" }) })} options={periodOptions} />

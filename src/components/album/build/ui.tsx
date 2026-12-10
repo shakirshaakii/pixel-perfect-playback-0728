@@ -1,12 +1,14 @@
 import { useState, type ReactNode } from "react";
 
+import { HelpIcon } from "@/components/assistant/HelpIcon";
+import type { HelpKey } from "@/lib/tutorials.config";
 import { cn } from "@/lib/utils";
 
-/** Options-column header: tool name plus up to two quiet gold text links. */
-export function PanelHeader({ title, links }: { title: string; links?: ReactNode }) {
+/** Options-column header: tool name, an optional tutorial "?" (helpKey), plus up to two quiet gold text links. */
+export function PanelHeader({ title, links, helpKey }: { title: string; links?: ReactNode; helpKey?: HelpKey }) {
   return (
     <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3">
-      <h2 className="truncate text-lg font-medium text-foreground">{title}</h2>
+      <h2 className="flex min-w-0 items-center gap-1 text-lg font-medium text-foreground"><span className="truncate">{title}</span>{helpKey ? <HelpIcon helpKey={helpKey} /> : null}</h2>
       {links ? <div className="flex items-center gap-4">{links}</div> : null}
     </div>
   );

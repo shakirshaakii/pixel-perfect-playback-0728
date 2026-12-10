@@ -9,6 +9,10 @@ export const HELP = {
   supportEmail: SUPPORT.supportEmail,
   /** A live-chat provider URL. Without one, Chat routes to Contact Support. */
   chatUrl: null as string | null,
+  /** Support hours line shown in the Assistant's Contact tab, e.g. "Mon–Sat, 10:00–19:00 IST". Hidden while null. */
+  supportHours: null as string | null,
+  /** WhatsApp contact link (https://wa.me/…). Hidden while null. */
+  whatsappUrl: null as string | null,
   /** Public ideas/roadmap need a backend (ideas, one vote per user, statuses). */
   voiceBackend: false,
 };

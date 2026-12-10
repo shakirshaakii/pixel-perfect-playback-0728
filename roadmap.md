@@ -85,3 +85,7 @@
 - [x] Phase 0: inspection + foundations (formatINR, phones, dates, money total, activity log, roles, side panel, thresholds already existed; added shared Business look in frame/ui.tsx, timeAgo, initials, follow-up reschedule).
 - [x] Phase 1: light side menu / rail / phone menu sheet, Overview (figures strip, Needs attention, Upcoming, Activity), /business/attention, empty states.
 - [ ] Waiting on "Proceed with Phase 2" (Enquiries & Clients restyle), then Phases 3–10 one at a time. Projects and Outstanding figures, the Projects card, Create proposal / New project and the other ⋯ actions stay hidden until their phases.
+- [x] Global features Part 1: Dreamshooter Assistant (Ask from help articles, Tutorials for this page, Contact), guided on-screen tours, inline help icons, tutorial progress.
+- [ ] Global features Part 2: Ideas (share, vote, roadmap, released, mine, /admin/ideas) — waiting on the user's go-ahead.
+- [ ] Global features Part 3: redesigned deep-navy dark mode with Light · Dark · Auto — waiting on Part 2.
+- [ ] Tutorial videos, thumbnails and captions (waiting on recorded files), a support email address and optional support hours / WhatsApp link (help.config.ts), and an AI endpoint for Ask.

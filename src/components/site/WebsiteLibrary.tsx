@@ -45,7 +45,7 @@ function LazyThumb({ template, content }: { template: SiteTemplate; content: Sit
 
 function TemplateCard({ template, content, onOpen }: { template: SiteTemplate; content: SiteContent; onOpen: () => void }) {
   return (
-    <li className="group relative">
+    <li data-tour="template-card" className="group relative">
       <span className="pointer-events-none relative block aspect-[4/3] overflow-hidden rounded-[14px] bg-home-surface">
         <LazyThumb template={template} content={content} />
         <span aria-hidden="true" className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 rounded-full bg-home-scrim-strong px-4 py-1.5 text-[13px] uppercase tracking-[0.14em] text-home-on-bronze opacity-0 transition-opacity duration-300 group-hover:opacity-100 group-has-[:focus-visible]:opacity-100 motion-reduce:transition-none">
@@ -65,7 +65,7 @@ function CategoryIndex({ active, scrolled }: { active: SiteCategory; scrolled: b
   const go = (c: SiteCategory) => document.getElementById(sectionId(c))?.scrollIntoView({ behavior: reduceMotion() ? "auto" : "smooth", block: "start" });
   return (
     <div className={cn("sticky top-0 z-20 -mx-6 bg-home-sidebar px-6 transition-[border-color] duration-200 md:-mx-14 md:px-14", scrolled ? "border-b border-home-line" : "border-b border-transparent")}>
-      <nav aria-label="Template categories" className="mx-auto max-w-[1240px]">
+      <nav data-tour="website-index" aria-label="Template categories" className="mx-auto max-w-[1240px]">
         <ul className="-mx-1 flex gap-8 overflow-x-auto px-1 py-4 [scrollbar-width:none]">
           {siteCategories.map((c) => {
             const on = c.id === active;
@@ -238,7 +238,7 @@ export function WebsiteLibrary({ view, onView, onBack }: { view: "templates" | "
           <IconBtn label="Back to Home" onClick={onBack} className="-ml-2 size-10 rounded-full"><ArrowLeft className="size-[18px]" strokeWidth={1.4} aria-hidden="true" /></IconBtn>
           <h1 className="font-display text-[40px] leading-none">Website</h1>
         </div>
-        <div role="tablist" aria-label="Website views" className="flex items-center gap-6">
+        <div data-tour="website-tabs" role="tablist" aria-label="Website views" className="flex items-center gap-6">
           {tab("templates", "Templates")}
           {tab("mine", "My websites")}
         </div>

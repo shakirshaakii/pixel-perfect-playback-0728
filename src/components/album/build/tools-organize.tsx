@@ -1,4 +1,5 @@
 import { useRef, useState } from "react";
+import { HelpIcon } from "@/components/assistant/HelpIcon";
 import { FolderInput, ImagePlus, Repeat, RotateCcw, Star, Trash2, Wand2 } from "lucide-react";
 
 import { reorderModes, type ReorderMode } from "@/lib/build-presets";
@@ -128,6 +129,7 @@ export function OrganizeTool({ initialView = "photos" }: { initialView?: "photos
 
   return (
     <div className="space-y-6">
+      <div className="flex items-center justify-between gap-2"><span className="text-sm font-medium text-foreground">Organize</span><HelpIcon helpKey="organize" /></div>
       <Tabs label="Organize view" value={view} onChange={(value) => { setView(value); setSelected([]); }} options={[{ id: "photos", name: "Photos" }, { id: "trash", name: `Trash (${trashed.length})` }]} />
 
       {view === "trash" ? (

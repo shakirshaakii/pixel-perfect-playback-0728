@@ -96,7 +96,7 @@ export function TemplatesTool() {
 
   return (
     <div className="space-y-8">
-      <PanelHeader title="Templates" />
+      <PanelHeader title="Templates" helpKey="looks" />
       {state.myTemplates.length ? (
         <Field label="My templates">
           <div className="-mx-6 flex gap-2 overflow-x-auto px-6">
@@ -468,7 +468,7 @@ export function WatermarkTool() {
 
   return (
     <div className="space-y-8">
-      <PanelHeader title="Watermark" links={mark.enabled ? <TextLink onClick={() => patch({ enabled: false })}>Turn off</TextLink> : null} />
+      <PanelHeader title="Watermark" helpKey="watermark" links={mark.enabled ? <TextLink onClick={() => patch({ enabled: false })}>Turn off</TextLink> : null} />
       <OptionGrid>
         <OptionCard name="Logo" selected={mark.enabled && mark.mode === "logo"} onClick={() => patch({ mode: "logo", enabled: true })}>
           {tile(mark.logoUrl ? <WatermarkMark watermark={{ ...on, mode: "logo", position: 4, opacity: 100 }} scale={0.8} /> : <span className="absolute inset-0 flex items-center justify-center"><Upload aria-hidden="true" className="size-5 text-panel" strokeWidth={1.5} /></span>)}

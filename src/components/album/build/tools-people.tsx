@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { ArrowDown, ArrowLeft, ArrowUp, GripVertical, Merge, RotateCcw, Trash2, Users } from "lucide-react";
 
+import { HelpIcon } from "@/components/assistant/HelpIcon";
 import { Input } from "@/components/ui/input";
 import { formatAlbumDate } from "@/lib/album-model";
 import { findTemplate, frames, lockups } from "@/lib/build-presets";
@@ -98,6 +99,7 @@ export function FacesTool() {
 
   return (
     <div className="space-y-6">
+      <div className="flex items-center justify-between gap-2"><span className="text-sm font-medium text-foreground">Faces</span><HelpIcon helpKey="faces" /></div>
       <Tabs label="Faces" value={tab} onChange={(value) => { setTab(value); setMerging(false); setPicked([]); }} options={[{ id: "people", name: `People (${people.length})` }, { id: "trash", name: `Face trash (${trashed.length})` }]} />
 
       {tab === "people" ? (

@@ -1,4 +1,5 @@
 import { findTemplate } from "@/lib/build-presets";
+import { HelpIcon } from "@/components/assistant/HelpIcon";
 import { useEffect, useRef, useState } from "react";
 import { CalendarClock, CircleCheck, CircleX, Globe, Link2, Loader2 } from "lucide-react";
 import { LimitNotice } from "@/components/plan/LimitNotice";
@@ -157,7 +158,7 @@ export function PublishStep({ draft, update, error, onNotice, onPublish }: Publi
 
           {draft.domainMode === "subdomain" ? (
             <div className="space-y-2">
-              <label htmlFor="subdomain" className="block text-sm font-semibold text-foreground">Subdomain</label>
+              <div className="flex items-center gap-1"><label htmlFor="subdomain" className="block text-sm font-semibold text-foreground">Subdomain</label><HelpIcon helpKey="domain" /></div>
               <div className="flex flex-col gap-2 sm:flex-row">
                 <div className="flex h-11 min-w-0 flex-1 items-center rounded-md border border-border bg-panel focus-within:ring-2 focus-within:ring-primary">
                   <input

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { chatDestination, helpFor, supportMailto } from "@/lib/help.config";
-import { TUTORIAL_GROUPS } from "@/lib/tutorials.config";
+import { TUTORIALS, TUTORIAL_SECTIONS } from "@/lib/tutorials.config";
 
 describe("help & support", () => {
   it("chat routes to Contact Support without a provider", () => {
@@ -12,9 +12,9 @@ describe("help & support", () => {
     expect(supportMailto("s@x.com", "problem", { name: "A", email: "a@b.c", message: "x" })).toMatch(/^mailto:s@x\.com\?subject=Problem%20report/);
   });
   it("never invents tutorial videos", () => {
-    const all = TUTORIAL_GROUPS.flatMap((g) => g.tutorials);
-    expect(all.every((t) => t.videoUrl === null && t.durationLabel === null)).toBe(true);
-    expect(TUTORIAL_GROUPS.map((g) => g.title)).toEqual(["Getting Started", "Albums", "Invitations", "Live Share", "Websites", "Business Management"]);
+    // No video is recorded yet, so no duration or chapter time may be shown.
+    expect(TUTORIALS.every((t) => t.videoUrl === null && t.durationSec === null && t.chapters.every((c) => c.at === null))).toBe(true);
+    expect(TUTORIALS.every((t) => TUTORIAL_SECTIONS.some((s) => s.id === t.section))).toBe(true);
   });
   it("each page gets one help entry", () => {
     expect(helpFor("/settings")?.title).toBe("Settings");

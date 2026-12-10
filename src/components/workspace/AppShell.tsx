@@ -2,7 +2,7 @@ import { useEffect, useLayoutEffect, useState, type ReactNode } from "react";
 import { Link, useRouterState } from "@tanstack/react-router";
 import { Bell, BookOpen, Bug, ChevronRight, CircleHelp, MessageCircle, MessageCircleQuestion, FlaskConical, Lightbulb, LifeBuoy, Loader2, Menu, PlayCircle, RotateCcw, Search, Sparkles } from "lucide-react";
 import { directionOf } from "@/lib/i18n";
-import { chatDestination, helpFor, HELP } from "@/lib/help.config";
+import { helpFor } from "@/lib/help.config";
 import { resolveTheme } from "@/lib/preferences";
 
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
@@ -16,6 +16,8 @@ import { switchBackend } from "@/lib/repos/backend-choice";
 
 import { useBusiness } from "@/components/business/BusinessStore";
 import { formatDay } from "@/lib/business/dates";
+
+import { useAssistant } from "@/components/assistant/AssistantProvider";
 
 import { SidebarNav, navTitle } from "./AppSidebar";
 import { CommandPalette } from "./CommandPalette";
@@ -81,35 +83,20 @@ function DemoModeBadge() {
   );
 }
 
-/** Header Help panel. Every item opens a real destination; unconfigured ones say "Coming soon". */
+/** Header Help (?): opens the Dreamshooter Assistant on the Tutorials tab; a plain link where the Assistant isn't mounted. */
 export function HelpMenu() {
-  const row = "flex min-h-11 items-center justify-between gap-3 rounded-xl px-3 text-sm";
-  const live = cn(row, "text-foreground hover:bg-selected/60 focus-visible:outline-2 focus-visible:outline-ring");
-  const chat = chatDestination(HELP.chatUrl);
-  return (
-    <Popover>
-      <PopoverTrigger className={iconButton} aria-label="Help">
+  const assistant = useAssistant();
+  if (!assistant) {
+    return (
+      <Link to="/tutorials" className={iconButton} aria-label="Help">
         <CircleHelp aria-hidden="true" className="size-5" strokeWidth={1.6} />
-      </PopoverTrigger>
-      <PopoverContent align="end" className={cn(glassPopover, "w-64")}>
-        <p className="px-3 pb-1 pt-2 text-[11px] font-semibold uppercase tracking-[0.14em] text-text-muted">Help</p>
-        {HELP.helpCentreUrl ? (
-          <a href={HELP.helpCentreUrl} target="_blank" rel="noreferrer" className={live}><span className="flex items-center gap-3"><BookOpen aria-hidden="true" className="size-4" />Help Centre</span></a>
-        ) : (
-          <div className={cn(row, "text-text-secondary")}><span className="flex items-center gap-3"><BookOpen aria-hidden="true" className="size-4" />Help Centre</span><Chip tone="soon">Coming soon</Chip></div>
-        )}
-        <Link to="/tutorials" className={live}><span className="flex items-center gap-3"><PlayCircle aria-hidden="true" className="size-4" />Tutorials</span></Link>
-        <Link to="/help" search={{ form: "support" }} className={live}><span className="flex items-center gap-3"><LifeBuoy aria-hidden="true" className="size-4" />Contact Support</span></Link>
-        <Link to="/help" search={{ form: "question" }} className={live}><span className="flex items-center gap-3"><MessageCircleQuestion aria-hidden="true" className="size-4" />Ask a Question</span></Link>
-        <Link to="/help" search={{ form: "problem" }} className={live}><span className="flex items-center gap-3"><Bug aria-hidden="true" className="size-4" />Report a Problem</span></Link>
-        {chat.kind === "external" ? (
-          <a href={chat.url} target="_blank" rel="noreferrer" className={live}><span className="flex items-center gap-3"><MessageCircle aria-hidden="true" className="size-4" />Chat</span></a>
-        ) : (
-          <Link to="/help" search={{ form: "support" }} className={live}><span className="flex items-center gap-3"><MessageCircle aria-hidden="true" className="size-4" />Chat</span></Link>
-        )}
-        <Link to="/help" hash="voice" className={live}><span className="flex items-center gap-3"><Lightbulb aria-hidden="true" className="size-4" />Dreamshooter Voice</span></Link>
-      </PopoverContent>
-    </Popover>
+      </Link>
+    );
+  }
+  return (
+    <button type="button" className={iconButton} aria-label="Help" onClick={() => assistant.openAssistant({ tab: "tutorials", tutorialId: null })}>
+      <CircleHelp aria-hidden="true" className="size-5" strokeWidth={1.6} />
+    </button>
   );
 }
 
@@ -126,10 +113,16 @@ export function PageHelp() {
       <PopoverContent align="start" className={cn(glassPopover, "w-72 p-4")}>
         <p className="text-sm font-medium text-foreground">{entry.title}</p>
         <p className="mt-1 text-xs leading-5 text-text-secondary">{entry.body}</p>
-        <Link to="/tutorials" className="mt-3 inline-flex text-xs text-accent-text hover:underline">Tutorials</Link>
+        <PageTutorialsLink />
       </PopoverContent>
     </Popover>
   );
+}
+
+function PageTutorialsLink() {
+  const assistant = useAssistant();
+  if (!assistant) return <Link to="/tutorials" className="mt-3 inline-flex text-xs text-accent-text hover:underline">Tutorials</Link>;
+  return <button type="button" onClick={() => assistant.openAssistant({ tab: "tutorials", tutorialId: null })} className="mt-3 inline-flex text-xs text-accent-text hover:underline">Tutorials for this page</button>;
 }
 
 function Notifications() {
@@ -365,7 +358,7 @@ function ShellHeader({ title, onMenu, onSearch }: { title: string; onMenu: () =>
         </div>
         <div className="flex items-center gap-1">
           <SaveStatus />
-          <button type="button" onClick={onSearch} className="hidden h-10 w-56 items-center gap-2.5 rounded-full border border-border bg-panel/80 px-3.5 text-left text-sm text-text-muted transition-colors hover:border-border-strong focus-visible:outline-2 focus-visible:outline-ring lg:flex">
+          <button type="button" data-tour="search" onClick={onSearch} className="hidden h-10 w-56 items-center gap-2.5 rounded-full border border-border bg-panel/80 px-3.5 text-left text-sm text-text-muted transition-colors hover:border-border-strong focus-visible:outline-2 focus-visible:outline-ring lg:flex">
             <Search aria-hidden="true" className="size-4 shrink-0" strokeWidth={1.7} />
             <span className="min-w-0 flex-1 truncate">Search projects</span>
             <kbd className="shrink-0 rounded-md border border-border px-1.5 py-0.5 font-sans text-[11px] text-text-secondary">⌘K</kbd>

@@ -72,6 +72,7 @@ export function UploadTray() {
 
   return (
     <section
+      data-upload-tray
       aria-label="Upload manager"
       onMouseEnter={() => setHover(true)}
       onMouseLeave={() => setHover(false)}

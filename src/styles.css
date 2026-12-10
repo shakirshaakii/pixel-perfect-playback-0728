@@ -510,3 +510,8 @@
 @media (prefers-reduced-motion: reduce) {
   .home-card, .home-card:hover, .home-card:active { transform: none; transition: none; }
 }
+
+/* Assistant typing indicator: three still dots fading in sequence, no movement. */
+@keyframes ds-typing { 0%, 100% { opacity: 0.25; } 50% { opacity: 1; } }
+.ds-typing-dot { animation: ds-typing 1.2s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) { .ds-typing-dot { animation: none; opacity: 0.6; } }

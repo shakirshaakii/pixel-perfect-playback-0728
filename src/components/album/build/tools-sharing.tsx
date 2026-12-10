@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { HelpIcon } from "@/components/assistant/HelpIcon";
 import { Download, Heart, X } from "lucide-react";
 
 import { Input } from "@/components/ui/input";
@@ -43,6 +44,7 @@ export function PrivacyTool({ part }: { part: "downloads" | "privacy" }) {
       </Section> : null}
 
       {part === "privacy" ? <>
+      <div className="flex items-center justify-between gap-2"><span className="text-sm font-medium text-foreground">Privacy</span><HelpIcon helpKey="privacy" /></div>
       <Section title="PIN protection">
         <ToggleRow label="Require a PIN" helper="Guests enter a 4–6 digit PIN before viewing." checked={privacy.pinEnabled} onChange={(value) => patch({ pinEnabled: value })} />
         {privacy.pinEnabled ? (
