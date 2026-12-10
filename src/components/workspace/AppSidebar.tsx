@@ -52,31 +52,30 @@ function NavLink({ item, expanded, active, onNavigate }: { item: NavItem; expand
 }
 
 /**
- * Compact plan card. Without a plan: "Choose a plan" + "Unlock storage and credits". With one (demo or
- * real billing) it names that plan and its storage counted from real file sizes; it never invents a plan.
+ * Slim storage meter. Usage is counted from real file sizes; the bar and "of …" appear only when a
+ * live plan sets a storage limit, so nothing is invented. Opens Plan & Usage.
  */
 function PlanIndicator({ expanded, onNavigate }: { expanded: boolean; onNavigate?: (() => void) | undefined }) {
   const plan = usePlan();
   const storage = useStorage();
-  const title = plan.isPending ? "Checking plan…" : plan.data ? plan.data.name : "Choose a plan";
-  const line = plan.data ? `${formatBytes(storage.used)} used` : "Unlock storage and credits";
+  const limit = storage.limit;
+  const pct = limit ? Math.min(100, Math.round((storage.used / limit) * 100)) : null;
+  const line = limit ? `${formatBytes(storage.used)} of ${formatBytes(limit)}` : `${formatBytes(storage.used)} used`;
   return (
-    <div className={cn("rounded-xl border border-home-line bg-home-surface p-4", expanded ? "" : "max-xl:border-0 max-xl:bg-transparent max-xl:p-0")}>
-      <div className={cn(expanded ? "" : "max-xl:hidden")}>
-        <div className="flex min-w-0 items-center justify-between gap-2">
-          <p className="truncate text-sm font-semibold text-home-ink">{title}</p>
-          {plan.data ? <DemoTag className="h-5 px-1.5 text-[10px]" /> : null}
-        </div>
-        <p className="mt-0.5 truncate text-[13px] text-home-ink-muted">{line}</p>
-        <Link to="/plan" onClick={onNavigate} className="mt-3 inline-flex h-8 items-center rounded-full bg-home-bronze px-3.5 text-[13px] font-medium text-home-on-bronze transition-opacity hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-home-bronze">View plans</Link>
-      </div>
-      {expanded ? null : (
-        <Link to="/plan" title={`${title} · ${line}`} className="hidden h-11 items-center justify-center rounded-xl text-home-nav hover:bg-home-nav-hover hover:text-home-ink focus-visible:outline-2 focus-visible:outline-home-bronze max-xl:flex">
-          <HardDrive aria-hidden="true" className="size-5" strokeWidth={1.5} />
-          <span className="sr-only">View plans: {title}, {line}</span>
-        </Link>
-      )}
-    </div>
+    <Link to="/plan" onClick={onNavigate} title={expanded ? undefined : `Storage · ${line}`} className={cn("block rounded-xl px-3 py-2.5 text-home-nav hover:bg-home-nav-hover hover:text-home-ink focus-visible:outline-2 focus-visible:outline-home-bronze", expanded ? "" : "max-xl:flex max-xl:h-11 max-xl:items-center max-xl:justify-center max-xl:p-0")}>
+      <span className={cn("flex min-w-0 items-center gap-2 text-[13px]", expanded ? "" : "max-xl:hidden")}>
+        <HardDrive aria-hidden="true" className="size-4 shrink-0" strokeWidth={1.5} />
+        <span className="truncate">Storage · {line}</span>
+        {plan.data ? <DemoTag className="ml-auto h-5 px-1.5 text-[10px]" /> : null}
+      </span>
+      {pct !== null ? (
+        <span aria-hidden="true" className={cn("mt-2 block h-1 overflow-hidden rounded-full bg-home-line", expanded ? "" : "max-xl:hidden")}>
+          <span className="block h-full rounded-full bg-home-bronze" style={{ width: `${pct}%` }} />
+        </span>
+      ) : null}
+      <HardDrive aria-hidden="true" className={cn("hidden size-5", expanded ? "" : "max-xl:block")} strokeWidth={1.5} />
+      <span className="sr-only">Storage: {line}. Open Plan &amp; Usage</span>
+    </Link>
   );
 }
 

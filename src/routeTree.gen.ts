@@ -30,6 +30,13 @@ import { Route as BusinessIndexRouteImport } from './routes/business.index'
 import { Route as BusinessAnalyticsRouteImport } from './routes/business.analytics'
 import { Route as BusinessAttentionRouteImport } from './routes/business.attention'
 import { Route as BusinessCalendarRouteImport } from './routes/business.calendar'
+import { Route as BusinessEquipmentRouteImport } from './routes/business.equipment'
+import { Route as BusinessMarketingRouteImport } from './routes/business.marketing'
+import { Route as BusinessMoneyRouteImport } from './routes/business.money'
+import { Route as BusinessOverviewRouteImport } from './routes/business.overview'
+import { Route as BusinessProjectsRouteImport } from './routes/business.projects'
+import { Route as BusinessProposalsRouteImport } from './routes/business.proposals'
+import { Route as BusinessTeamRouteImport } from './routes/business.team'
 import { Route as InvitationsNewRouteImport } from './routes/invitations_.new'
 import { Route as LegalSlugRouteImport } from './routes/legal.$slug'
 import { Route as LiveShareNewRouteImport } from './routes/live-share.new'
@@ -154,6 +161,41 @@ const BusinessCalendarRoute = BusinessCalendarRouteImport.update({
   path: '/calendar',
   getParentRoute: () => BusinessRoute,
 } as any)
+const BusinessEquipmentRoute = BusinessEquipmentRouteImport.update({
+  id: '/equipment',
+  path: '/equipment',
+  getParentRoute: () => BusinessRoute,
+} as any)
+const BusinessMarketingRoute = BusinessMarketingRouteImport.update({
+  id: '/marketing',
+  path: '/marketing',
+  getParentRoute: () => BusinessRoute,
+} as any)
+const BusinessMoneyRoute = BusinessMoneyRouteImport.update({
+  id: '/money',
+  path: '/money',
+  getParentRoute: () => BusinessRoute,
+} as any)
+const BusinessOverviewRoute = BusinessOverviewRouteImport.update({
+  id: '/overview',
+  path: '/overview',
+  getParentRoute: () => BusinessRoute,
+} as any)
+const BusinessProjectsRoute = BusinessProjectsRouteImport.update({
+  id: '/projects',
+  path: '/projects',
+  getParentRoute: () => BusinessRoute,
+} as any)
+const BusinessProposalsRoute = BusinessProposalsRouteImport.update({
+  id: '/proposals',
+  path: '/proposals',
+  getParentRoute: () => BusinessRoute,
+} as any)
+const BusinessTeamRoute = BusinessTeamRouteImport.update({
+  id: '/team',
+  path: '/team',
+  getParentRoute: () => BusinessRoute,
+} as any)
 const InvitationsNewRoute = InvitationsNewRouteImport.update({
   id: '/invitations_/new',
   path: '/invitations/new',
@@ -271,6 +313,13 @@ export interface FileRoutesByFullPath {
   '/business/analytics': typeof BusinessAnalyticsRoute
   '/business/attention': typeof BusinessAttentionRoute
   '/business/calendar': typeof BusinessCalendarRoute
+  '/business/equipment': typeof BusinessEquipmentRoute
+  '/business/marketing': typeof BusinessMarketingRoute
+  '/business/money': typeof BusinessMoneyRoute
+  '/business/overview': typeof BusinessOverviewRoute
+  '/business/projects': typeof BusinessProjectsRoute
+  '/business/proposals': typeof BusinessProposalsRoute
+  '/business/team': typeof BusinessTeamRoute
   '/invitations/new': typeof InvitationsNewRoute
   '/legal/$slug': typeof LegalSlugRoute
   '/live-share/new': typeof LiveShareNewRoute
@@ -311,6 +360,13 @@ export interface FileRoutesByTo {
   '/business/analytics': typeof BusinessAnalyticsRoute
   '/business/attention': typeof BusinessAttentionRoute
   '/business/calendar': typeof BusinessCalendarRoute
+  '/business/equipment': typeof BusinessEquipmentRoute
+  '/business/marketing': typeof BusinessMarketingRoute
+  '/business/money': typeof BusinessMoneyRoute
+  '/business/overview': typeof BusinessOverviewRoute
+  '/business/projects': typeof BusinessProjectsRoute
+  '/business/proposals': typeof BusinessProposalsRoute
+  '/business/team': typeof BusinessTeamRoute
   '/invitations/new': typeof InvitationsNewRoute
   '/legal/$slug': typeof LegalSlugRoute
   '/live-share/new': typeof LiveShareNewRoute
@@ -353,6 +409,13 @@ export interface FileRoutesById {
   '/business/analytics': typeof BusinessAnalyticsRoute
   '/business/attention': typeof BusinessAttentionRoute
   '/business/calendar': typeof BusinessCalendarRoute
+  '/business/equipment': typeof BusinessEquipmentRoute
+  '/business/marketing': typeof BusinessMarketingRoute
+  '/business/money': typeof BusinessMoneyRoute
+  '/business/overview': typeof BusinessOverviewRoute
+  '/business/projects': typeof BusinessProjectsRoute
+  '/business/proposals': typeof BusinessProposalsRoute
+  '/business/team': typeof BusinessTeamRoute
   '/invitations_/new': typeof InvitationsNewRoute
   '/legal/$slug': typeof LegalSlugRoute
   '/live-share/new': typeof LiveShareNewRoute
@@ -396,6 +459,13 @@ export interface FileRouteTypes {
     | '/business/analytics'
     | '/business/attention'
     | '/business/calendar'
+    | '/business/equipment'
+    | '/business/marketing'
+    | '/business/money'
+    | '/business/overview'
+    | '/business/projects'
+    | '/business/proposals'
+    | '/business/team'
     | '/invitations/new'
     | '/legal/$slug'
     | '/live-share/new'
@@ -436,6 +506,13 @@ export interface FileRouteTypes {
     | '/business/analytics'
     | '/business/attention'
     | '/business/calendar'
+    | '/business/equipment'
+    | '/business/marketing'
+    | '/business/money'
+    | '/business/overview'
+    | '/business/projects'
+    | '/business/proposals'
+    | '/business/team'
     | '/invitations/new'
     | '/legal/$slug'
     | '/live-share/new'
@@ -477,6 +554,13 @@ export interface FileRouteTypes {
     | '/business/analytics'
     | '/business/attention'
     | '/business/calendar'
+    | '/business/equipment'
+    | '/business/marketing'
+    | '/business/money'
+    | '/business/overview'
+    | '/business/projects'
+    | '/business/proposals'
+    | '/business/team'
     | '/invitations_/new'
     | '/legal/$slug'
     | '/live-share/new'
@@ -683,6 +767,55 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof BusinessCalendarRouteImport
       parentRoute: typeof BusinessRoute
     }
+    '/business/equipment': {
+      id: '/business/equipment'
+      path: '/equipment'
+      fullPath: '/business/equipment'
+      preLoaderRoute: typeof BusinessEquipmentRouteImport
+      parentRoute: typeof BusinessRoute
+    }
+    '/business/marketing': {
+      id: '/business/marketing'
+      path: '/marketing'
+      fullPath: '/business/marketing'
+      preLoaderRoute: typeof BusinessMarketingRouteImport
+      parentRoute: typeof BusinessRoute
+    }
+    '/business/money': {
+      id: '/business/money'
+      path: '/money'
+      fullPath: '/business/money'
+      preLoaderRoute: typeof BusinessMoneyRouteImport
+      parentRoute: typeof BusinessRoute
+    }
+    '/business/overview': {
+      id: '/business/overview'
+      path: '/overview'
+      fullPath: '/business/overview'
+      preLoaderRoute: typeof BusinessOverviewRouteImport
+      parentRoute: typeof BusinessRoute
+    }
+    '/business/projects': {
+      id: '/business/projects'
+      path: '/projects'
+      fullPath: '/business/projects'
+      preLoaderRoute: typeof BusinessProjectsRouteImport
+      parentRoute: typeof BusinessRoute
+    }
+    '/business/proposals': {
+      id: '/business/proposals'
+      path: '/proposals'
+      fullPath: '/business/proposals'
+      preLoaderRoute: typeof BusinessProposalsRouteImport
+      parentRoute: typeof BusinessRoute
+    }
+    '/business/team': {
+      id: '/business/team'
+      path: '/team'
+      fullPath: '/business/team'
+      preLoaderRoute: typeof BusinessTeamRouteImport
+      parentRoute: typeof BusinessRoute
+    }
     '/invitations_/new': {
       id: '/invitations_/new'
       path: '/invitations/new'
@@ -816,6 +949,13 @@ interface BusinessRouteChildren {
   BusinessAnalyticsRoute: typeof BusinessAnalyticsRoute
   BusinessAttentionRoute: typeof BusinessAttentionRoute
   BusinessCalendarRoute: typeof BusinessCalendarRoute
+  BusinessEquipmentRoute: typeof BusinessEquipmentRoute
+  BusinessMarketingRoute: typeof BusinessMarketingRoute
+  BusinessMoneyRoute: typeof BusinessMoneyRoute
+  BusinessOverviewRoute: typeof BusinessOverviewRoute
+  BusinessProjectsRoute: typeof BusinessProjectsRoute
+  BusinessProposalsRoute: typeof BusinessProposalsRoute
+  BusinessTeamRoute: typeof BusinessTeamRoute
   BusinessIndexRoute: typeof BusinessIndexRoute
   BusinessClientsIdRoute: typeof BusinessClientsIdRoute
   BusinessClientsIndexRoute: typeof BusinessClientsIndexRoute
@@ -825,6 +965,13 @@ const BusinessRouteChildren: BusinessRouteChildren = {
   BusinessAnalyticsRoute: BusinessAnalyticsRoute,
   BusinessAttentionRoute: BusinessAttentionRoute,
   BusinessCalendarRoute: BusinessCalendarRoute,
+  BusinessEquipmentRoute: BusinessEquipmentRoute,
+  BusinessMarketingRoute: BusinessMarketingRoute,
+  BusinessMoneyRoute: BusinessMoneyRoute,
+  BusinessOverviewRoute: BusinessOverviewRoute,
+  BusinessProjectsRoute: BusinessProjectsRoute,
+  BusinessProposalsRoute: BusinessProposalsRoute,
+  BusinessTeamRoute: BusinessTeamRoute,
   BusinessIndexRoute: BusinessIndexRoute,
   BusinessClientsIdRoute: BusinessClientsIdRoute,
   BusinessClientsIndexRoute: BusinessClientsIndexRoute,

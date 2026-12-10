@@ -89,3 +89,6 @@
 - [ ] Global features Part 2: Ideas (share, vote, roadmap, released, mine, /admin/ideas) — waiting on the user's go-ahead.
 - [ ] Global features Part 3: redesigned deep-navy dark mode with Light · Dark · Auto — waiting on Part 2.
 - [ ] Tutorial videos, thumbnails and captions (waiting on recorded files), a support email address and optional support hours / WhatsApp link (help.config.ts), and an AI endpoint for Ask.
+
+- [x] Complete Business brief, step 1: nine-section menu (phone tab row), "being set up" pages, Business Overview header + Today line, Quick add on N, load/remove sample studio data, sidebar storage meter.
+- [ ] Complete Business brief, next steps in order: Enquiries & Clients upgrades · Packages + Quick Proposal + advance · Projects · Calendar · Money · Team · Equipment & Rentals · Marketing · automations · ⌘K over Business records (each waits on the user saying continue).

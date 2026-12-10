@@ -370,3 +370,17 @@ export function getStarted(input: { studioName: string; enquiries: Enquiry[]; cl
 export function isBrandNew(input: { enquiries: Enquiry[]; clients: Client[]; entries: CalendarEntry[] }): boolean {
   return input.enquiries.length === 0 && input.clients.length === 0 && input.entries.length === 0;
 }
+
+/* ---------- Today line (complete Business brief) ---------- */
+
+export type TodayPart = { key: "shoots" | "follow-ups"; count: number; text: string };
+
+/** "Today: 1 shoot, 3 follow-ups". Only parts with a count appear; money joins once Money is built. */
+export function todayParts(entries: CalendarEntry[], followUps: FollowUp[], today: Day): TodayPart[] {
+  const shoots = entries.filter((e) => e.date === today && (e.status === "Booked" || e.status === "Tentative")).length;
+  const due = dueFollowUps(followUps, today).length;
+  const parts: TodayPart[] = [];
+  if (shoots > 0) parts.push({ key: "shoots", count: shoots, text: `${shoots} shoot${shoots === 1 ? "" : "s"}` });
+  if (due > 0) parts.push({ key: "follow-ups", count: due, text: `${due} follow-up${due === 1 ? "" : "s"}` });
+  return parts;
+}

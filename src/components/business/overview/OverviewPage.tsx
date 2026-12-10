@@ -11,11 +11,12 @@ import { useBusinessUi } from "@/components/business/frame/BusinessUi";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { Skeleton } from "@/components/workspace/kit";
 import { useWorkspace } from "@/components/workspace/WorkspaceStore";
-import { attentionItems, isBrandNew, overviewStrip, upcomingShoots } from "@/lib/business/crm";
+import { attentionItems, isBrandNew, overviewStrip, todayParts, upcomingShoots } from "@/lib/business/crm";
 import { formatDay, formatTime } from "@/lib/business/dates";
 import { timeAgo } from "@/lib/business/format";
 import { canEditBookings, visibleEntries, type AuditEntry, type CalendarEntry } from "@/lib/business/model";
 import { cn } from "@/lib/utils";
+import { toast } from "sonner";
 
 import { BizCard, QuietEmpty, bizLink, bizPrimary, bizQuiet } from "../frame/ui";
 import { QuickBookSheet } from "../studio/QuickBookSheet";
@@ -40,6 +41,20 @@ export function OverviewPage() {
   const upcoming = useMemo(() => upcomingShoots(mine, biz.today, UPCOMING_ROWS), [mine, biz.today]);
   const brandNew = biz.canManage && isBrandNew({ enquiries: biz.enquiries, clients: biz.clients, entries: biz.entries });
   const canBook = canEditBookings(biz.viewer);
+  const today = useMemo(() => todayParts(mine, biz.canManage ? biz.followUps : [], biz.today), [mine, biz.canManage, biz.followUps, biz.today]);
+  const [sampleBusy, setSampleBusy] = useState(false);
+  const sample = async (add: boolean) => {
+    setSampleBusy(true);
+    try {
+      if (add) await biz.addSampleData();
+      else await biz.removeSampleData();
+      toast.success(add ? "Sample studio data loaded" : "Sample data removed");
+    } catch {
+      toast.error("That didn’t work. Nothing was changed — try again.");
+    } finally {
+      setSampleBusy(false);
+    }
+  };
 
   if (biz.status === "loading") {
     return (
@@ -63,7 +78,10 @@ export function OverviewPage() {
   return (
     <div className="mx-auto max-w-[1200px] space-y-12 pb-8">
       <header className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3">
-        <h1 className="truncate font-display text-[36px] leading-tight text-home-ink lg:text-[40px]">Overview</h1>
+        <div className="min-w-0">
+          <h1 className="font-display text-[32px] leading-tight text-home-ink sm:text-[36px] lg:text-[40px]">Business Overview</h1>
+          <p className="mt-1 text-[15px] text-home-ink-muted">Your studio, clients and upcoming work in one place.</p>
+        </div>
         {biz.canManage ? (
           <div className="flex items-center gap-1">
             <button type="button" className={bizPrimary} onClick={() => ui.openForm({ mode: "enquiry" })}>Add enquiry</button>
@@ -75,20 +93,46 @@ export function OverviewPage() {
                 <DropdownMenuItem className="min-h-11" onSelect={() => ui.openForm({ mode: "client" })}>Add client</DropdownMenuItem>
                 {canBook ? <DropdownMenuItem className="min-h-11" onSelect={() => setAdding(true)}>Add event</DropdownMenuItem> : null}
                 <DropdownMenuItem asChild className="min-h-11"><Link to="/business/calendar">Open calendar</Link></DropdownMenuItem>
+                {biz.hasSampleData ? null : <DropdownMenuItem className="min-h-11" disabled={sampleBusy} onSelect={() => void sample(true)}>Load sample studio data</DropdownMenuItem>}
               </DropdownMenuContent>
             </DropdownMenu>
           </div>
         ) : null}
       </header>
 
+      <p className="-mt-6 text-[15px] text-home-ink">
+        <span className="font-medium">Today:</span>{" "}
+        {today.length === 0 ? <span className="text-home-ink-muted">nothing due</span> : today.map((part, i) => (
+          <span key={part.key}>
+            {i > 0 ? ", " : null}
+            {part.key === "shoots"
+              ? <Link to="/business/calendar" search={{ view: "day", date: biz.today }} className="underline decoration-home-line underline-offset-4 hover:decoration-home-bronze focus-visible:outline-2 focus-visible:outline-home-bronze">{part.text}</Link>
+              : <Link to="/business/attention" search={{ type: "follow-up" }} className="underline decoration-home-line underline-offset-4 hover:decoration-home-bronze focus-visible:outline-2 focus-visible:outline-home-bronze">{part.text}</Link>}
+          </span>
+        ))}
+      </p>
+
       {brandNew ? (
         <div className="-mt-6 grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 border-y border-home-line py-3">
-          <p className="truncate font-display text-[20px] text-home-ink">Start with your first enquiry</p>
-          <button type="button" className={bizLink} onClick={() => ui.openForm({ mode: "enquiry" })}>Add enquiry<ArrowRight aria-hidden="true" className="size-3.5" /></button>
+          <div className="min-w-0">
+            <p className="truncate font-display text-[20px] text-home-ink">Start with your first enquiry</p>
+            <p className="text-[13px] text-home-ink-muted">Or load sample studio data to see how Business works.</p>
+          </div>
+          <div className="flex flex-wrap items-center justify-end gap-1">
+            <button type="button" className={bizQuiet} disabled={sampleBusy} onClick={() => void sample(true)}>Load sample studio data</button>
+            <button type="button" className={bizLink} onClick={() => ui.openForm({ mode: "enquiry" })}>Add enquiry<ArrowRight aria-hidden="true" className="size-3.5" /></button>
+          </div>
         </div>
       ) : null}
 
       {biz.canManage ? <Figures strip={strip} /> : null}
+
+      {biz.canManage && biz.hasSampleData ? (
+        <div className="-mt-6 flex flex-wrap items-center gap-x-3 gap-y-1 text-[13px] text-home-ink-muted">
+          <span>You’re looking at sample studio data, tagged “Sample”.</span>
+          <button type="button" className={cn(bizLink, "-ml-2")} disabled={sampleBusy} onClick={() => void sample(false)}>Remove sample data</button>
+        </div>
+      ) : null}
 
       <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]">
         {biz.canManage ? (

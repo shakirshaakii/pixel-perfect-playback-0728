@@ -1,11 +1,10 @@
 /**
- * Business layout (Minimal Luxury brief): a light 208px side menu at 1440px and wider,
- * a 64px icon rail below that, and on phones the current section name with a menu
- * that opens the section list, plus a floating "+". Only built sections appear.
+ * Business layout: a light 208px side menu at 1440px and wider, a 64px icon rail below
+ * that, and on phones a horizontal scrolling tab row plus a floating "+". "N" opens Quick add.
  */
 import { useEffect, useState, type ComponentType, type ReactNode } from "react";
 import { Link, useRouterState } from "@tanstack/react-router";
-import { CalendarDays, ChevronsLeft, ChevronsRight, LayoutDashboard, Menu, Plus, UserPlus, Users } from "lucide-react";
+import { CalendarDays, Camera, ChevronsLeft, ChevronsRight, FileText, FolderOpen, LayoutDashboard, Megaphone, Plus, UserPlus, Users, UsersRound, Wallet } from "lucide-react";
 
 import { useBusiness } from "@/components/business/BusinessStore";
 import { Sheet, SheetContent, SheetDescription, SheetTitle } from "@/components/ui/sheet";
@@ -17,14 +16,21 @@ import { cn } from "@/lib/utils";
 import { EnquiryForm } from "../clients/EnquiryForm";
 import { BusinessUiContext, type FormRequest } from "./BusinessUi";
 
-type Item = { label: string; to: "/business" | "/business/clients" | "/business/calendar"; icon: ComponentType<{ className?: string; strokeWidth?: number }>; exact?: boolean; manage?: boolean };
+type Item = { label: string; to: "/business" | "/business/clients" | "/business/proposals" | "/business/projects" | "/business/calendar" | "/business/money" | "/business/team" | "/business/equipment" | "/business/marketing"; icon: ComponentType<{ className?: string; strokeWidth?: number }>; exact?: boolean; manage?: boolean };
 
-/** The brief's order: Overview, Enquiries & Clients, Proposals & Packages, Projects, Calendar, Money, Team, Equipment & Rentals, Marketing. Sections join as they are built. */
+/** The brief's nine sections in its order; sections not built yet open a calm "being set up" page. */
 const ITEMS: Item[] = [
   { label: "Overview", to: "/business", icon: LayoutDashboard, exact: true },
   { label: "Enquiries & Clients", to: "/business/clients", icon: Users, manage: true },
+  { label: "Proposals & Packages", to: "/business/proposals", icon: FileText, manage: true },
+  { label: "Projects", to: "/business/projects", icon: FolderOpen },
   { label: "Calendar", to: "/business/calendar", icon: CalendarDays },
+  { label: "Money", to: "/business/money", icon: Wallet, manage: true },
+  { label: "Team", to: "/business/team", icon: UsersRound, manage: true },
+  { label: "Equipment & Rentals", to: "/business/equipment", icon: Camera },
+  { label: "Marketing", to: "/business/marketing", icon: Megaphone, manage: true },
 ];
+
 
 function useWide(): boolean {
   const [wide, setWide] = useState(true);
@@ -48,12 +54,10 @@ export function BusinessFrame({ children }: { children: ReactNode }) {
   const [peek, setPeek] = useState(false);
   const [form, setForm] = useState<FormRequest | null>(null);
   const [quick, setQuick] = useState(false);
-  const [menu, setMenu] = useState(false);
   const saved = ws.preferences.businessNav ?? "expanded";
   const expanded = wide ? saved === "expanded" : peek;
   const toggle = () => (wide ? ws.updatePreferences({ businessNav: expanded ? "collapsed" : "expanded" }) : setPeek((p) => !p));
   const items = ITEMS.filter((i) => !i.manage || biz.canManage);
-  const current = items.find((i) => isActive(path, i))?.label ?? (path.startsWith("/business/attention") ? "Needs attention" : "Business");
 
   // Lift the upload pop-up above the floating "+" while Business is open.
   useEffect(() => {
@@ -61,18 +65,33 @@ export function BusinessFrame({ children }: { children: ReactNode }) {
     return () => document.documentElement.removeAttribute("data-upload-bar");
   }, []);
 
-  const navLink = (item: Item, onPick?: () => void, forceLabel = false) => {
+  // "N" opens Quick add anywhere in Business, unless the user is typing or a window is open.
+  useEffect(() => {
+    if (!biz.canManage) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== "n" && e.key !== "N") return;
+      if (e.metaKey || e.ctrlKey || e.altKey || e.defaultPrevented) return;
+      const t = e.target as HTMLElement | null;
+      if (t && (t.isContentEditable || ["INPUT", "TEXTAREA", "SELECT"].includes(t.tagName))) return;
+      if (document.querySelector('[role="dialog"]')) return;
+      e.preventDefault();
+      setQuick(true);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [biz.canManage]);
+
+  const navLink = (item: Item) => {
     const active = isActive(path, item);
-    const showLabel = expanded || forceLabel;
+    const showLabel = expanded;
     return (
       <Link
         to={item.to}
         aria-current={active ? "page" : undefined}
-        onClick={() => { setPeek(false); onPick?.(); }}
+        onClick={() => setPeek(false)}
         className={cn(
           "flex min-h-11 items-center gap-3 rounded-xl text-[15px] transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-home-bronze motion-reduce:transition-none",
           showLabel ? "px-3" : "justify-center",
-          forceLabel && "min-h-12",
           active ? "bg-home-bronze-soft font-medium text-home-ink" : "text-home-nav hover:bg-home-nav-hover hover:text-home-ink",
         )}
       >
@@ -86,15 +105,21 @@ export function BusinessFrame({ children }: { children: ReactNode }) {
     <BusinessUiContext.Provider value={{ openForm: setForm }}>
       <TooltipProvider delayDuration={200}>
         <AppShell wide contentClassName="max-md:pb-28">
-          {/* Phones: current section + a menu that opens the section list */}
-          <div className="-mt-2 mb-6 flex items-center md:hidden">
-            <button type="button" onClick={() => setMenu(true)} aria-haspopup="dialog" className="inline-flex min-h-12 items-center gap-2 rounded-full pr-3 text-[15px] font-medium text-home-ink focus-visible:outline-2 focus-visible:outline-home-bronze">
-              <Menu aria-hidden="true" className="size-5 text-home-bronze" strokeWidth={1.5} />
-              <span className="text-home-ink-muted">Business</span>
-              <span aria-hidden="true" className="text-home-ink-faint">/</span>
-              {current}
-            </button>
-          </div>
+          {/* Phones: the sections as one horizontal scrolling tab row */}
+          <nav aria-label="Business sections" className="-mx-4 -mt-2 mb-6 overflow-x-auto px-4 [scrollbar-width:none] md:hidden">
+            <ul className="flex w-max gap-2">
+              {items.map((item) => {
+                const active = isActive(path, item);
+                return (
+                  <li key={item.to}>
+                    <Link to={item.to} aria-current={active ? "page" : undefined} className={cn("inline-flex min-h-12 items-center whitespace-nowrap rounded-full px-4 text-[14px] focus-visible:outline-2 focus-visible:outline-home-bronze", active ? "bg-home-bronze-soft font-medium text-home-ink" : "text-home-nav hover:bg-home-nav-hover")}>
+                      {item.label}
+                    </Link>
+                  </li>
+                );
+              })}
+            </ul>
+          </nav>
           <div className={cn("md:grid md:items-start md:gap-10", expanded ? "md:grid-cols-[208px_minmax(0,1fr)]" : "md:grid-cols-[64px_minmax(0,1fr)]")}>
             <nav aria-label="Business sections" className="sticky top-20 hidden min-h-[calc(100vh-7rem)] border-r border-home-line pr-3 md:block">
               <p className={cn("mb-4 px-3 font-display text-[22px] leading-none text-home-ink", !expanded && "sr-only")}>Business</p>
@@ -120,24 +145,15 @@ export function BusinessFrame({ children }: { children: ReactNode }) {
         </AppShell>
       </TooltipProvider>
 
-      <Sheet open={menu} onOpenChange={setMenu}>
-        <SheetContent side="bottom" className="rounded-t-[20px] border-home-line bg-home-surface px-4 pt-5 pb-[max(1rem,env(safe-area-inset-bottom))]">
-          <SheetTitle className="px-3 font-display text-[22px] font-normal text-home-ink">Business</SheetTitle>
-          <SheetDescription className="sr-only">Business sections</SheetDescription>
-          <ul className="mt-3 space-y-1">
-            {items.map((item) => <li key={item.to}>{navLink(item, () => setMenu(false), true)}</li>)}
-          </ul>
-        </SheetContent>
-      </Sheet>
 
       {biz.canManage ? (
-        <button type="button" onClick={() => setQuick(true)} aria-label="Quick actions" className="fixed right-4 bottom-[calc(1rem+env(safe-area-inset-bottom))] z-40 grid size-14 place-items-center rounded-full bg-home-bronze text-home-on-bronze shadow-home-lift focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-home-bronze md:hidden">
+        <button type="button" onClick={() => setQuick(true)} aria-label="Quick add" className="fixed right-4 bottom-[calc(1rem+env(safe-area-inset-bottom))] z-40 grid size-14 place-items-center rounded-full bg-home-bronze text-home-on-bronze shadow-home-lift focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-home-bronze md:hidden">
           <Plus aria-hidden="true" className="size-6" strokeWidth={1.5} />
         </button>
       ) : null}
       <Sheet open={quick} onOpenChange={setQuick}>
         <SheetContent side="bottom" className="rounded-t-[20px] border-home-line bg-home-surface px-4 pt-5 pb-[max(1rem,env(safe-area-inset-bottom))]">
-          <SheetTitle className="px-3 font-display text-[22px] font-normal text-home-ink">Quick actions</SheetTitle>
+          <SheetTitle className="px-3 font-display text-[22px] font-normal text-home-ink">Quick add</SheetTitle>
           <SheetDescription className="sr-only">Add an enquiry or a client</SheetDescription>
           <QuickActionList onPick={(req) => { setQuick(false); setForm(req); }} />
         </SheetContent>

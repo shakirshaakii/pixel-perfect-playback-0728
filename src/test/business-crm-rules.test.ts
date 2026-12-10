@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { agenda, attentionItems, clientRows, initials, overviewStrip, upcomingShoots, defaultBusinessSettings, dueFollowUps, findDuplicates, followUpDay, isGstin, overviewFigures, setStage, type Enquiry, type FollowUp } from "@/lib/business/crm";
+import { agenda, attentionItems, todayParts, clientRows, initials, overviewStrip, upcomingShoots, defaultBusinessSettings, dueFollowUps, findDuplicates, followUpDay, isGstin, overviewFigures, setStage, type Enquiry, type FollowUp } from "@/lib/business/crm";
 import { financialYear, formatDate, formatINR, normalizePhoneE164, timeAgo, whatsappLink } from "@/lib/business/format";
 import type { CalendarEntry, Client } from "@/lib/business/model";
 import { balanceDue, computeTotals, receivedFrom } from "@/lib/business/totals";
@@ -178,6 +178,12 @@ describe("Overview strip (Minimal Luxury brief)", () => {
   it("Shoots = booked or tentative from today through the next 6 days", () => expect(strip.shootsNext7).toBe(2));
   it("Upcoming lists the soonest shoots from today, skipping cancelled and enquiries", () => {
     expect(upcomingShoots([...entries, entry("g", "2026-12-09", "Booked", "09:00")], today, 3).map((e) => e.id)).toEqual(["g", "a", "b"]);
+  });
+  it("Today line counts today's booked or tentative shoots and due follow-ups, skipping zeros", () => {
+    const fu = (id: string, dueOn: string, doneAt: number | null = null): FollowUp => ({ id, studioId: "s", enquiryId: "e1", clientId: "c1", dueOn, type: "call", note: "", doneAt, doneNote: "", createdAt: now, isSample: false });
+    const parts = todayParts([...entries, entry("t", "2026-12-09", "Cancelled")], [fu("1", today), fu("2", "2026-12-01"), fu("3", "2026-12-12"), fu("4", today, now)], today);
+    expect(parts.map((p) => p.text)).toEqual(["1 shoot", "2 follow-ups"]);
+    expect(todayParts([], [], today)).toEqual([]);
   });
   it("initials", () => {
     expect(initials("Priya & Arjun")).toBe("PA");
